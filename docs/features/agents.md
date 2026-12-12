@@ -2,7 +2,7 @@
 
 ::reviewed{date="2026-11-08"}
 
-Claude, or any agent that speaks MCP, signs in as one of your users and does what that person can do, after a consent page in plain words. People see every agent they allowed and cut one off in a click.
+An MCP client such as Claude asks for permission to use your app. After approval, it calls tools with that person’s permissions. Open **Dashboard → Connections → Connected agents** to review access or disconnect a client.
 
 For a script that only needs Notes, a workspace owner can issue an [expiring API key](../guides/how-to-use-api-keys.md). The key limits the script to one workspace. Use the consent flow below for interactive access to other tools.
 
@@ -22,7 +22,7 @@ For a script that only needs Notes, a workspace owner can issue an [expiring API
 
 - The agent registers itself and opens your app's sign-in. You sign in and see what it asks for, in words.
 - It gets a token for `/mcp`, tied to you and to the browser that allowed it. Every call reloads both, so your workspaces and permissions apply as in the browser.
-- Every action the app can do has a tool. A test fails the build when one is missing.
+- Every tRPC procedure has a tool or a [documented exception](../reference/agent-tools.md#procedures-without-a-tool). For example, an owner creates API keys and rotates webhook signing keys in the browser.
 
 ## Turn it on
 
@@ -54,8 +54,13 @@ Settings › Connected agents
 ```
 ```ts title="API"
 // The same procedures the tools call, from the app's typed client.
-const agents = await trpc.account.agents.list.query();
-await trpc.account.agents.disconnect.mutate({ clientId: agents[0].clientId });
+const { items } = await trpc.account.agents.list.query();
+// Call only after the user selects a connection and confirms removal.
+async function disconnectSelected(clientId: string) {
+  const agent = items.find((item) => item.clientId === clientId);
+  if (!agent) return;
+  await trpc.account.agents.disconnect.mutate({ clientId: agent.clientId });
+}
 ```
 ```json title="MCP"
 { "method": "tools/call", "params": { "name": "list_connected_agents", "arguments": {} } }
@@ -64,7 +69,7 @@ await trpc.account.agents.disconnect.mutate({ clientId: agents[0].clientId });
 :::
 
 :::decision{title="Why access ends at once"}
-Every call to `/mcp` checks that your consent for that agent still exists and is older than its token. Disconnecting deletes the consent, so even an unexpired token is refused from its next call.
+Each OAuth call to `/mcp` checks that the original consent and granting session are still valid. Disconnecting deletes the consent, so even an unexpired token is refused from its next call.
 :::
 
 :::gotcha{title="Agents can't reach localhost"}

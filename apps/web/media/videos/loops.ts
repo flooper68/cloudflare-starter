@@ -4,7 +4,14 @@
  * agent) is cut, so the loop is only the moment itself.
  */
 import { LIVE } from "../lib/seed";
-import { connect, go, settle, summary } from "./scenes";
+import {
+  connect,
+  go,
+  noteTitle,
+  requireLocalDemo,
+  settle,
+  summary,
+} from "./scenes";
 import type { VideoScript } from "./types";
 
 /** Smaller than the walkthroughs, so the UI is still legible in a 250 px card. */
@@ -14,7 +21,8 @@ export const loopAgentNote: VideoScript = {
   id: "loop-agent-note",
   signedIn: true,
   viewport: LOOP_VIEWPORT,
-  async record({ d, page, agent: newAgent }) {
+  async record({ d, page, baseURL, agent: newAgent }) {
+    requireLocalDemo(baseURL);
     const agent = newAgent();
     await connect(d, agent);
     await go(page, "/app/notes");
@@ -24,17 +32,17 @@ export const loopAgentNote: VideoScript = {
     await d.step(0, "An agent adds a note", "An agent adds a note.");
     await d.pause(900);
     const created = await agent.call("create_note", LIVE.agentNote);
+    if (!created.ok) throw new Error("The demo agent could not write a note");
     await d.agentSays({
       call: `create_note  "${LIVE.agentNote.title}"`,
       result: summary(created, () => "created"),
       ok: created.ok,
     });
     await d.pause(700);
-    await d.click(page.getByRole("link", { name: "Notes", exact: true }));
     await page.reload();
     await settle(page);
     await d.showConsole();
-    await d.moveToLocator(page.getByText(LIVE.agentNote.title).first());
+    await d.moveToLocator(noteTitle(page, LIVE.agentNote.title));
     await d.end(8);
   },
 };
@@ -43,7 +51,8 @@ export const loopInvite: VideoScript = {
   id: "loop-invite",
   signedIn: true,
   viewport: LOOP_VIEWPORT,
-  async record({ d, page }) {
+  async record({ d, page, baseURL }) {
+    requireLocalDemo(baseURL);
     await go(page, "/app/members");
     await d.placeCursor(900, 500);
 
@@ -52,7 +61,10 @@ export const loopInvite: VideoScript = {
     const dialog = page.getByRole("dialog", { name: "Invite people" });
     await d.type(dialog.getByLabel("Email"), LIVE.invitee);
     await d.click(dialog.getByRole("button", { name: "Send invitation" }));
-    await page.getByText(`Invitation sent to ${LIVE.invitee}`).waitFor();
+    await page
+      .getByRole("table", { name: "Members" })
+      .getByText(LIVE.invitee, { exact: true })
+      .waitFor();
     await d.end(8);
   },
 };
@@ -61,28 +73,32 @@ export const loopJobMail: VideoScript = {
   id: "loop-job-mail",
   signedIn: true,
   viewport: LOOP_VIEWPORT,
-  async record({ d, page }) {
+  async record({ d, page, baseURL }) {
+    requireLocalDemo(baseURL);
     await go(page, "/app/settings/privacy");
     await d.placeCursor(900, 600);
 
     await d.step(
       0,
-      "A job runs, the mail arrives",
-      "A job runs, the mail arrives."
+      "A data export runs in the background",
+      "Request a personal export and download it when it is ready."
     );
     await d.click(
       page.getByRole("button", { name: "Request personal export" })
     );
     await page.getByText("Data export queued").waitFor();
     // The queue consumer builds it in a few seconds (batches wait up to 5 s locally).
-    const download = page.getByRole("button", { name: /Download/ }).first();
-    for (let attempt = 0; attempt < 8; attempt++) {
-      await d.pause(1500);
+    const download = page.getByRole("button", {
+      name: "Download",
+      exact: true,
+    });
+    for (let attempt = 0; attempt < 6; attempt++) {
+      await d.pause(950);
       await d.click(page.getByRole("button", { name: "Refresh exports" }));
       if (await download.isVisible()) break;
     }
     await d.moveToLocator(download);
-    await d.end(10);
+    await d.end(9.8);
   },
 };
 
@@ -90,10 +106,14 @@ export const loopHealth: VideoScript = {
   id: "loop-health",
   signedIn: true,
   viewport: LOOP_VIEWPORT,
-  async record({ d, page }) {
+  async record({ d, page, baseURL }) {
+    requireLocalDemo(baseURL);
     await go(page, "/admin/overview");
     await d.placeCursor(900, 500);
 
+    await page
+      .getByRole("button", { name: "Check again", exact: true })
+      .waitFor();
     await d.step(0, "A health check goes green", "A health check goes green.");
     await d.click(page.getByRole("button", { name: "Check again" }));
     await d.pause(1200);
@@ -109,7 +129,8 @@ export const loopConsent: VideoScript = {
   id: "loop-consent",
   signedIn: true,
   viewport: LOOP_VIEWPORT,
-  async record({ d, page, agent: newAgent }) {
+  async record({ d, page, baseURL, agent: newAgent }) {
+    requireLocalDemo(baseURL);
     const agent = newAgent();
     await agent.register();
     const url = await agent.authorizeUrl(page);
@@ -118,10 +139,11 @@ export const loopConsent: VideoScript = {
 
     await d.step(0, "Consent, then Allow", "An agent asks; you allow it.");
     await d.moveToLocator(page.getByText("It will be able to"));
-    await d.pause(3400);
+    await d.pause(2000);
+    await d.poster();
     await d.click(page.getByRole("button", { name: "Allow" }));
     await page.waitForURL((url) => url.hostname === "agent.demo.test");
     await d.pause(1000);
-    await d.end(0);
+    await d.end(8);
   },
 };

@@ -4,8 +4,7 @@
  * in the docs shell (layouts/DocsLayout.astro: navigation from docs/README.md, "On this
  * page", edit link, search). The rendered Markdown is what Pagefind indexes. The
  * changelog has its own page (changelog.astro); the roadmap page renders the planned
- * features of the feature data under its Markdown (DocsRoadmap.astro). docs/guides/how-to-publish-docs-and-landing.md
- * changelog has its own page (changelog.astro). A doc with a recorded `::video`
+ * features under its Markdown (DocsRoadmap.astro). A doc with a recorded `::video`
  * (src/docs/walkthroughs.ts) also loads the video player's script. docs/guides/how-to-publish-docs-and-landing.md
  */
 import { getCollection, render } from "astro:content";
@@ -45,29 +44,66 @@ const { Content, headings } = await render(entry);
 const isHome = entry.id === DOCS.navSource;
 const isRoadmap = entry.id === DOCS.roadmap;
 // The roadmap's items are headings of the page too, for "On this page".
-const tocHeadings = isRoadmap
+const tocHeadings = isHome
   ? [
-      ...headings,
-      ...roadmap().map((item) => ({
-        depth: 2,
-        slug: item.id,
-        text: item.name,
-      })),
+      { depth: 2, slug: "docs-integrations", text: "Try the integrations" },
+      { depth: 2, slug: "docs-map-title", text: "Feature map" },
+      { depth: 2, slug: "docs-directory", text: "Full documentation index" },
+      ...headings
+        .filter((heading) => heading.depth === 2)
+        .map((heading) => ({ ...heading, depth: 3 })),
     ]
-  : headings;
+  : isRoadmap
+    ? [
+        ...headings,
+        ...roadmap().map((item) => ({
+          depth: 2,
+          slug: item.id,
+          text: item.name,
+        })),
+      ]
+    : headings;
 ---
 
 <DocsLayout
   path={entry.id}
-  title={title}
-  description={docDescription(entry.body ?? "")}
+  title={isHome ? "Overview" : title}
+  description={isHome ? "Create a Cloudflare project, run it locally or deploy it. Explore video guides for MCP, API keys, webhooks and feedback." : docDescription(entry.body ?? "")}
   nav={nav}
   headings={tocHeadings}
 >
-  {isHome && <DocsHome />}
-  <Prose className={isHome ? "docs-index" : undefined}>
-    <Content />
-  </Prose>
+  {isHome ? (
+    <>
+      <DocsHome />
+      <details id="docs-directory" class="rounded-lg border border-line bg-surface-raised open:pb-4">
+        <summary class="cursor-pointer rounded-lg px-4 py-4 font-semibold text-fg focus-visible:outline-2 focus-visible:outline-focus">
+          Full documentation index
+        </summary>
+        <div class="px-4 sm:px-6"><Prose className="docs-index"><Content /></Prose></div>
+      </details>
+    </>
+  ) : <Prose><Content /></Prose>}
   {isRoadmap && <DocsRoadmap />}
   {hasRecordedVideo(entry.body ?? "") && <PlayerAssets />}
 </DocsLayout>
+
+
+<script>
+  // Browsers differ on opening a closed disclosure for a fragment target.
+  const directory = document.querySelector<HTMLDetailsElement>("#docs-directory");
+  if (directory) {
+    const reveal = () => {
+      const target = document.getElementById(location.hash.slice(1));
+      if (!target || !directory.contains(target) || directory.open) return;
+      directory.open = true;
+      target.scrollIntoView();
+    };
+    reveal();
+    window.addEventListener("hashchange", reveal);
+    directory.addEventListener("toggle", () => {
+      if (!directory.open && location.hash && directory.contains(document.getElementById(location.hash.slice(1)))) {
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+    });
+  }
+</script>

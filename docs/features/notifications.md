@@ -2,15 +2,15 @@
 
 ::reviewed{date="2026-11-08"}
 
-Tell people what happened, in the app and by email, the way they prefer: an inbox with an unread badge, a choice per type and channel, a daily digest, and one-click unsubscribe. Security notices always get through.
-
-::video{id="platform" poster="notifications" title="App platform in 75 seconds"}
+The inbox brings together account and workspace updates. Choose which updates also arrive by email, either immediately or in a daily digest. Security notices stay enabled.
 
 ## Where to find it
 
-::shot{id="notifications" alt="The notifications inbox"}
+Open the bell in the app header for recent updates. Choose **View all** for the full inbox, or select **Notifications** under **Account and support** on the dashboard.
 
-Each type can reach people in the app, by email, or both:
+::shot{id="notifications" alt="Inbox with Unread and Archived views, Mark all read and Notification settings"}
+
+Choose **Notification settings** in the inbox or **Settings** inside the bell menu. Change a channel or email frequency to save it immediately. Select **Back to inbox** to return.
 
 ::shot{id="notification-preferences" alt="Notification preferences per type and channel"}
 
@@ -20,7 +20,7 @@ Each type can reach people in the app, by email, or both:
 
 - A feature calls `notify` with a type and recipients; a background job does the rest, so the action never waits for email.
 - The person's preferences decide the channels; email goes out at once or in a digest at 08:00 UTC.
-- New sign-ins, changed passwords and factors, and finished data exports are security notices: always in the app and by email, never in a digest.
+- Security notices include new sign-ins, password or factor changes and completed exports. They appear in the app and use immediate email delivery when a sender is configured.
 
 ## Turn it on
 
@@ -38,9 +38,10 @@ and add it to the notification catalog with tests.
 
 :::tabs
 ```text title="In the app"
-The bell in the top bar      unread count, latest entries
-Notifications                the inbox: mark read, archive
-Notifications › Preferences  per type: in the app, by email; email now or daily
+Bell                              unread count and recent entries
+Bell › View all                   read and archive updates
+Bell › Settings                   choose channels and email frequency
+Bell › View all › Notification settings   the same controls from the inbox
 ```
 ```ts title="API"
 const inbox = await trpc.notifications.list.query({});
@@ -54,7 +55,7 @@ const inbox = await trpc.notifications.list.query({});
 :::
 
 :::decision{title="Why notifications go through a job"}
-Sending happens after the action commits, with retries and no duplicates. A slow mail server never slows down the person who acted.
+The queue handles sending and retries after the action completes. A completed [idempotency key](../reference/background-jobs.md#idempotency) helps prevent duplicate sends. Interrupted deliveries can still repeat.
 :::
 
 :::gotcha{title="The actor is not notified"}
@@ -63,7 +64,7 @@ Sending happens after the action commits, with retries and no duplicates. A slow
 
 ## Limits
 
-- Read entries are kept 90 days, unread ones a year.
+- Read or archived entries stay for 90 days. Unread entries stay for a year.
 - A digest lists up to 90 entries.
 
 ## Related

@@ -15,6 +15,7 @@ import {
   Bot,
   Boxes,
   Check,
+  CirclePlay,
   GitBranch,
   Layers,
   Rss,
@@ -27,11 +28,12 @@ import FeatureMap from "@/components/site/FeatureMap.astro";
 import HeroScene from "@/components/site/HeroScene.astro";
 import SiteFooter from "@/components/site/SiteFooter.astro";
 import SiteHeader from "@/components/site/SiteHeader.astro";
-import { docsHref, PILLARS, type PillarId, roadmap } from "@/content/features";
+import { PILLARS, type PillarId, roadmap } from "@/content/features";
 import { formatDuration, mediaEntry } from "@/content/media";
-import { HOME_CLIPS, HOME_WALKTHROUGH, VIDEOS } from "@/content/videos";
+import { HOME_CLIPS, HOME_WALKTHROUGH } from "@/content/videos";
 import { CHANGELOG_PATH, parseChangelog } from "@/docs/changelog";
 import { DOCS } from "@/docs/docs.config";
+import { WALKTHROUGH_GUIDES } from "@/docs/walkthroughs";
 import {
   HERO,
   LINKS,
@@ -51,21 +53,11 @@ const PILLAR_ICONS: Record<PillarId, typeof Bot> = {
   platform: Boxes,
   infra: ShieldCheck,
 };
-// Walkthroughs recorded so far, besides the tour, and the docs page each opens on.
-const DOCS_WALKTHROUGHS: Record<string, string> = {
-  agents: "features/agents",
-  "api-keys": "guides/how-to-use-api-keys",
-  webhooks: "features/webhooks",
-  feedback: "features/feedback",
-};
-const moreWalkthroughs = VIDEOS.filter(
-  (entry) =>
-    entry.kind === "walkthrough" &&
-    entry.id !== HOME_WALKTHROUGH &&
-    mediaEntry(entry.id) &&
-    DOCS_WALKTHROUGHS[entry.id]
+const moreWalkthroughs = WALKTHROUGH_GUIDES.flatMap(({ href, video }) =>
+  video ? [{ href, title: video.title, duration: video.duration }] : []
 );
 
+const tour = HOME_WALKTHROUGH && mediaEntry(HOME_WALKTHROUGH);
 const entries = await getCollection("docs");
 const changelog = parseChangelog(
   entries.find((entry) => entry.id === CHANGELOG_PATH)?.body ?? ""
@@ -122,7 +114,13 @@ const inlineLink =
             <GitBranch aria-hidden="true" />View on GitHub
           </a>
         </div>
-        <p class="text-xs text-fg-subtle">
+        {tour && (
+          <a class="inline-flex min-h-9 w-fit items-center gap-2 rounded-md text-sm font-medium text-accent-text hover:underline focus-visible:outline-2 focus-visible:outline-focus" href="#feature-tour">
+            <CirclePlay className="size-5" aria-hidden="true" />Watch the tour
+            <span class="font-mono text-xs tabular-nums text-fg-muted">{formatDuration(tour.duration)}</span>
+          </a>
+        )}
+        <p class="text-xs text-fg-muted">
           {HERO.demoLine}{" "}
           <a class={inlineLink} href={LINKS.signIn}>Sign in</a>
         </p>
@@ -191,7 +189,7 @@ const inlineLink =
 
     {HOME_WALKTHROUGH && (
     <section
-      id="feature-tour"
+      id="feature-tour" style="scroll-margin-top: 5rem"
       aria-labelledby="tour-title"
       class="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 pt-16 sm:px-6"
     >
@@ -203,17 +201,18 @@ const inlineLink =
       <VideoPlayer id={HOME_WALKTHROUGH} />
       {
         moreWalkthroughs.length > 0 && (
-          <p class="text-sm text-fg-muted">
-            {SECTIONS.tour.more}{" "}
-            {moreWalkthroughs.map((entry, index) => (
-              <>
-                {index > 0 && ", "}
-                <a class={inlineLink} href={docsHref(DOCS_WALKTHROUGHS[entry.id] as string)}>
-                  {entry.title} ({formatDuration(mediaEntry(entry.id)?.duration ?? 0)})
-                </a>
-              </>
+          <nav aria-label={SECTIONS.tour.more} class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {moreWalkthroughs.map((entry) => (
+              <a class="group flex items-center gap-3 rounded-xl border border-line bg-surface-raised p-4 hover:border-line-strong focus-visible:outline-2 focus-visible:outline-focus" href={entry.href}>
+                <CirclePlay className="size-5 shrink-0 text-accent-text" aria-hidden="true" />
+                <span class="flex flex-1 flex-col gap-1">
+                  <span class="text-sm font-semibold text-fg group-hover:underline">{entry.title}</span>
+                  <span class="text-xs tabular-nums text-fg-muted">{formatDuration(entry.duration)} · Watch in docs</span>
+                </span>
+                <ArrowRight className="size-4 shrink-0 text-fg-muted" aria-hidden="true" />
+              </a>
             ))}
-          </p>
+          </nav>
         )
       }
     </section>
@@ -239,7 +238,7 @@ const inlineLink =
         <p class="max-w-md text-base leading-7 text-fg-muted">{SECTIONS.costs.lead}</p>
         <p class="text-xs text-fg-subtle">
           {SECTIONS.costs.note}{" "}
-          <a class={inlineLink} href={LINKS.costs}>Cloudflare's pricing</a>
+          <a class={inlineLink} href="/docs/start/what-it-costs/">Usage and pricing details</a>
         </p>
       </div>
       <figure class="receipt">
@@ -258,7 +257,7 @@ const inlineLink =
             ))
           }
         </ul>
-        <p class="receipt-total"><span>Total</span><span>$5.00 / month</span></p>
+        <p class="receipt-total"><span>Base price</span><span>$5.00 / month</span></p>
         <p class="receipt-note">+ usage above allowances</p>
       </figure>
     </section>
@@ -286,7 +285,7 @@ const inlineLink =
       class="mx-auto flex w-full max-w-6xl flex-wrap gap-8 px-4 pt-14 pb-6 sm:px-6"
     >
       <h2 id="ready-title" class="flex-[1_1_280px] text-xl font-semibold text-fg">
-        Production-ready from day one, so you don't have to think about it
+        Checks built into the starter
       </h2>
       <ul class="grid flex-[2_1_560px] grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
         {
@@ -381,7 +380,7 @@ const inlineLink =
             <GitBranch aria-hidden="true" />View on GitHub
           </a>
         </div>
-        <p class="text-xs text-fg-subtle">
+        <p class="text-xs text-fg-muted">
           {HERO.demoLine}{" "}
           <a class={inlineLink} href={LINKS.signIn}>Sign in</a>
         </p>
@@ -433,12 +432,13 @@ const inlineLink =
   }
   .receipt-included {
     text-align: right;
-    white-space: nowrap;
+    text-wrap: balance;
   }
   .receipt-above {
     grid-column: 1 / -1;
     justify-self: end;
-    color: var(--ui-fg-subtle);
+    text-align: right;
+    color: var(--ui-fg-muted);
     font-size: 12px;
     line-height: 16px;
   }
@@ -456,6 +456,12 @@ const inlineLink =
     color: var(--ui-fg-muted);
     font-size: 12px;
     text-align: right;
+  }
+  @media (max-width: 520px) {
+    .receipt-line { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .receipt-dots { display: none; }
+    .receipt-item { font-weight: 600; }
+    .receipt-included, .receipt-above { text-align: left; justify-self: start; }
   }
   @media (max-width: 420px) {
     .receipt {

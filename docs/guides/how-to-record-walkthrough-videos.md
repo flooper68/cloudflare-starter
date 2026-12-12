@@ -13,7 +13,7 @@ The home page and the docs show short videos of the app at work: walkthroughs of
 | Serve     | `apps/web/src/pages/media/[...path].ts`     | The Worker streams `/media/<hash>/<file>` from R2: byte ranges, a year of immutable caching, the type from the extension                                         |
 | Show      | `VideoPlayer.astro`, the docs' `::video`    | The player on a page, or in a doc                                                                                                                                |
 
-Only `media-manifest.json` is committed: the media itself is never in git. Each video's files are named by a content hash, so a re-recorded video gets a new folder, the old one keeps serving until the new manifest is deployed, and cached copies never go stale.
+Commit `media-manifest.json` for the site. Keep the MP4, WebM, poster and caption bundles in R2. The README uses separate animated WebP previews in Git. Each video's files are named by a content hash, so a re-recorded video gets a new folder, the old one keeps serving until the new manifest is deployed, and cached copies never go stale.
 
 ## Requirements
 
@@ -106,7 +106,7 @@ import VideoPlayer from "@/components/media/VideoPlayer.astro";
 <VideoPlayer id="agents" />
 ```
 
-The home page shows `HOME_CLIPS` in the pillar cards and `HOME_WALKTHROUGH` in "Watch each part work" ([docs site reference](../reference/docs-site.md#the-landing-page)).
+The home page shows `HOME_CLIPS` in the pillar cards and `HOME_WALKTHROUGH` in "Watch the app in action" ([docs site reference](../reference/docs-site.md#the-landing-page)).
 
 ### In the docs
 
@@ -116,7 +116,9 @@ The docs kit's video directive shows a video in a doc ([how-to-publish-docs-and-
 ::video{id="agents" poster="connected-agents" title="Agents & MCP in 75 seconds"}
 ```
 
-`id` is a video of `VIDEOS`. While the manifest has no entry for it, the doc shows the `poster` screenshot with "Video coming soon"; once it is recorded, the same player as the home page, with the manifest's title, chapters and captions (`apps/web/src/docs/kit/render.ts`), and the page loads the player's script (`src/docs/walkthroughs.ts`). The home page and the docs read one manifest, `apps/web/src/content/media-manifest.json`; a changed manifest renders every doc again. `media.test.ts` checks that every `::video` names a video of `VIDEOS`. The feature pages under `docs/features/` carry one each; `agents` plays on `/docs/features/agents/`.
+The current guides for [agents](../features/agents.md), [API keys](how-to-use-api-keys.md), [webhooks](../features/webhooks.md) and [feedback](../features/feedback.md) embed recorded walkthroughs. The home page and docs share `apps/web/src/content/media-manifest.json`. A changed manifest renders every doc again. The player reads the title, chapters, duration and captions from the recording.
+
+Use a screenshot while a walkthrough is planned. Add the video directive only after the video is in the manifest. The starter checks this in `media.test.ts`. If a project strips the recordings, the docs kit can still display a fallback poster.
 
 ### Content-Security-Policy and caching
 
@@ -124,13 +126,21 @@ The videos, posters and captions come from this origin, so every page policy alr
 
 ## Re-record after a UI change
 
-Run `bun run media:record` (or `--only` the videos that show the change), check the output, upload and commit the manifest. `rerecordAfter` in `VIDEOS` names the UI work in flight each video shows:
-
-| Change in flight            | Re-record                                                        |
-| --------------------------- | ---------------------------------------------------------------- |
-| The container workflow demo | `loop-job-mail`; the planned `platform` walkthrough waits for it |
+Changes to the shared sidebar, top bar or theme affect most recordings. Run `bun run media:record` for the whole catalogue. For a change to a single feature, pass `--only` with the affected IDs. Review the posters, both encodings and chapter timing, then upload and commit the manifest. The clip with the stable ID `loop-job-mail` demonstrates a personal data export completing in the background.
 
 The recordings run with `DEMO_MODE=off` from `.dev.vars.example`: they show the app as a project runs it, without the public demo's banner. Demo mode's sample data could replace the seed (`DEMO_SAMPLE_DATA`); the seed stays separate so the videos do not change when the demo's data does.
+
+### Refresh the README previews
+
+The README embeds five animated WebP files from `docs/assets/readme/`. Changing the website manifest alone leaves these previews untouched. Export the recorded MP4s at 800 × 500 and eight frames per second with FFmpeg and `img2webp` from the WebP tools. Keep their existing names so the README and older links keep working.
+
+| Recording         | README preview  |
+| ----------------- | --------------- |
+| `tour`            | `tour.webp`     |
+| `loop-agent-note` | `agents.webp`   |
+| `loop-invite`     | `scaffold.webp` |
+| `loop-job-mail`   | `platform.webp` |
+| `loop-health`     | `infra.webp`    |
 
 ## Planned videos
 

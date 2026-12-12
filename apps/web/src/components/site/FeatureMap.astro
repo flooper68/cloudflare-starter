@@ -260,7 +260,9 @@ const readDocs = cn(
             <h3 class="fm-title">{pillar.title}</h3>
             <p class="fm-text">{pillar.benefit}</p>
             <ul class="fm-list-items">
-              {groupsOf(pillar.id).map((group) => <li>{group.title}</li>)}
+              {groupsOf(pillar.id).map((group) => (
+                <li><a href={docsHref(group.docs)}>{group.title}</a></li>
+              ))}
             </ul>
             <a class={readDocs} href={docsHref(groupsOf(pillar.id)[0]?.docs ?? "")}>
               <BookOpen aria-hidden="true" />Read the docs
@@ -279,7 +281,7 @@ const readDocs = cn(
             <ul class="fm-list-items">
               {group.highlights.map((item) => (
                 <li>
-                  {item.name}
+                  <a href={docsHref(item.docs)}>{item.name}</a>
                   {statusLabel(item.status) && (
                     <Badge tone="warning" className="ml-1.5">
                       {statusLabel(item.status)}
@@ -288,7 +290,11 @@ const readDocs = cn(
                 </li>
               ))}
             </ul>
-            {group.more > 0 && <p class="fm-hint">And {group.more} more in the docs.</p>}
+            {group.more > 0 && (
+              <button type="button" class="fm-more" data-fm-more={group.id}>
+                See all {group.highlights.length + group.more} features
+              </button>
+            )}
             <a class={readDocs} href={docsHref(group.docs)}>
               <BookOpen aria-hidden="true" />Read the docs
             </a>
@@ -300,7 +306,7 @@ const readDocs = cn(
     <div class="fm-list">
       {
         PILLARS.map((pillar) => (
-          <details class="fm-row">
+          <details class="fm-row" data-fm-row={pillar.id}>
             <summary class="fm-summary">
               <span class="fm-dot" style={`background:${pillarTone[pillar.id]}`} />
               <span class="fm-n">{pillar.n}</span>
@@ -310,7 +316,7 @@ const readDocs = cn(
             <div class="fm-row-body">
               <p class="fm-text">{pillar.benefit}</p>
               {groupsOf(pillar.id).map((group) => (
-                <section class="fm-group-list" aria-label={group.title}>
+                <section class="fm-group-list" data-fm-group={group.id} aria-label={group.title}>
                   <h3 class="fm-group-title">
                     <a href={docsHref(group.docs)}>{group.title}</a>
                   </h3>
@@ -342,11 +348,18 @@ const readDocs = cn(
 </script>
 
 <style>
+  .fm {
+    container: featuremap / inline-size;
+  }
   .fm-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 300px;
     gap: 20px;
     align-items: start;
+  }
+  @container featuremap (max-width: 1019px) {
+    .fm-body { grid-template-columns: minmax(0, 1fr); }
+    .fm-card { position: static; }
   }
   @media (max-width: 767px) {
     .fm-body {
@@ -600,6 +613,31 @@ const readDocs = cn(
   }
   .fm:not([data-ready]) .fm-list {
     margin-top: 20px;
+  }
+  @media (min-width: 768px) {
+    .fm-row.is-filtered { display: none; }
+  }
+  @container featuremap (max-width: 669px) {
+    .fm .fm-stage, .fm .fm-card, .fm .fm-controls { display: none; }
+    .fm .fm-list { display: block; }
+    .fm .fm-row.is-filtered { display: block; }
+  }
+  .fm-list-items a, .fm-more {
+    color: var(--ui-accent-text);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+    text-underline-offset: 3px;
+  }
+  .fm-more {
+    cursor: pointer;
+    align-self: flex-start;
+    font-weight: 500;
+    font-size: 13px;
+  }
+  .fm-list-items a:hover, .fm-more:hover { text-decoration-color: currentColor; }
+  .fm-list-items a:focus-visible, .fm-more:focus-visible {
+    outline: 2px solid var(--ui-focus);
+    outline-offset: 3px;
   }
   .fm-row + .fm-row {
     border-top: 1px solid var(--ui-line);

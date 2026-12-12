@@ -732,10 +732,3 @@
   font-size: 0.75rem;
   color: var(--ui-fg-muted);
 }
-
-/* ---------- The docs home ---------- */
-
-/* DocsHome.astro has the page's h1; the index's own "# Docs" is for GitHub readers. */
-.docs-index > h1:first-child {
-  display: none;
-}

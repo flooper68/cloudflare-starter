@@ -2,22 +2,22 @@
 
 ::reviewed{date="2026-11-08"}
 
-Notes is a small, real feature wired end to end: screens, an API, agent tools, permissions, limits, the trash and the audit log. Copy its shape for your own product, then delete it.
-
-::video{id="platform" poster="notes" title="App platform in 75 seconds"}
+Notes is a small, real feature wired end to end: screens, an API, agent tools, permissions, limits, the trash and the audit log. Use it as a working example for your own product. The starter’s API keys and outgoing webhooks also use Notes.
 
 ## Where to find it
 
-:::screenshot{shot="notes" alt="Notes: the list of the workspace's notes"}
-- **New note**
-- Search by title and body
+Choose **New note** on the dashboard or open **Workspace → Notes** in the sidebar. The **Example** badge marks this as a feature you can adapt. Notes and comments are saved in the current workspace.
+
+:::screenshot{shot="notes" alt="Workspace notes with the New note action and a title search"}
+- **New note** opens the editor. Enter a title and select **Create note**.
+- **Search notes** filters titles. Open the **command palette** with ⌘K or Ctrl+K to search both titles and bodies.
 
 :::
 
 :::screenshot{shot="note-detail" alt="A note with its comment"}
-- **Edit** the body
-- **Move to trash**: restore it for 30 days
-- Comments from anyone in the workspace
+- **Edit** the title or body and save your changes.
+- **Move to trash** lets you restore the note for 30 days unless an owner permanently deletes it sooner.
+- Add a comment to discuss the note with other workspace members.
 
 :::
 
@@ -25,7 +25,7 @@ Notes is a small, real feature wired end to end: screens, an API, agent tools, p
 
 ::flow[Screen -> Typed API -> Use case -> Database]{title="One feature, four layers: the screen calls the typed API, which runs a use case against the database"}
 
-- One use case per action checks the role's permission, the plan's limit and records an audit event.
+- Use cases check the member’s permissions. Creating a note checks the workspace limit, and changes produce audit events.
 - Each procedure has an agent tool, so an agent can do what the screen does.
 - Deleting moves a note to the trash; billing counts only live notes.
 
@@ -45,8 +45,8 @@ Follow docs/guides/how-to-add-a-feature.md.
 
 :::tabs
 ```text title="In the app"
-Notes (sidebar)   list, search, create, edit, comment, move to trash
-Command palette   type a note's title to jump to it
+Notes             filter by title, create, edit, comment or move to trash
+Command palette   enter at least two characters from the title or body
 ```
 ```ts title="API"
 const notes = await trpc.notes.list.query({});
@@ -77,6 +77,8 @@ A working example shows every rule the architecture tests check (audit, privacy,
 
 ## Related
 
+- [Give a script scoped access to Notes](../guides/how-to-use-api-keys.md)
+- [Subscribe to note creation and updates](webhooks.md)
 - [Add a feature](../guides/how-to-add-a-feature.md)
 - [Command palette](command-palette.md)
 - [Privacy and data](privacy.md): the trash

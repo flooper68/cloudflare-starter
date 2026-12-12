@@ -2,16 +2,14 @@
  * A workspace owner grants a reporting script temporary read access, then revokes it.
  * Only record against the disposable local seed. Never reveal or copy the generated value.
  */
-import { go } from "./scenes";
+import { go, requireLocalDemo } from "./scenes";
 import type { VideoScript } from "./types";
 
 export const apiKeys: VideoScript = {
   id: "api-keys",
   signedIn: true,
   async record({ d, page, baseURL }) {
-    if (!["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) {
-      throw new Error("Record API keys only on the local demo");
-    }
+    requireLocalDemo(baseURL);
     await go(page, "/app/settings/api-keys");
     await page.getByText("No keys yet").waitFor();
     await d.placeCursor(540, 230);
@@ -21,7 +19,9 @@ export const apiKeys: VideoScript = {
       "Give a script access to one workspace’s notes."
     );
     await d.moveToLocator(
-      page.getByRole("link", { name: "API keys", exact: true })
+      page
+        .getByRole("navigation", { name: "Settings" })
+        .getByRole("link", { name: "API keys", exact: true })
     );
 
     await d.step(
@@ -41,6 +41,10 @@ export const apiKeys: VideoScript = {
     await d.step(17, "Short expiry", "Limit access to the next seven days.");
     await d.click(page.getByRole("combobox", { name: "Expires in" }));
     await d.click(page.getByRole("option", { name: "7 days", exact: true }));
+    await page
+      .getByRole("combobox", { name: "Expires in" })
+      .getByText("7 days", { exact: true })
+      .waitFor();
     await d.poster();
 
     await d.step(
@@ -53,6 +57,7 @@ export const apiKeys: VideoScript = {
       .getByLabel("API key", { exact: true })
       .and(page.locator('input[type="password"]'))
       .waitFor();
+    await page.getByRole("button", { name: "Show key", exact: true }).waitFor();
     await d.moveToLocator(page.getByRole("button", { name: "Copy key" }));
     await d.pause(1100);
     await d.click(page.getByRole("button", { name: "Done" }));

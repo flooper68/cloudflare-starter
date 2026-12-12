@@ -8,7 +8,7 @@ A workspace owner can give a server-side integration access to Notes through tRP
 
 ## Create and use a key
 
-1. Sign in, open the workspace, then choose **Settings → API keys**. Creation requires a sign-in within the last 15 minutes. If you have two-factor authentication, verify a fresh factor at sign-in. Impersonation cannot manage keys.
+1. Sign in and select the workspace. Open **Settings → API keys** or choose **API keys** under **Connections** on the dashboard. Creation requires a sign-in within the last 15 minutes. If you have two-factor authentication, verify a fresh factor at sign-in. Impersonation cannot manage keys.
 2. Enter a recognizable name. Choose **Read notes** for list, search and get. **Read and write notes** also permits create, update and comment. Neither scope grants deletion, other features, key management or admin access.
 3. Choose an expiry of up to 90 days. Select **Create key**, copy it into your server's secret manager, then select **Done**. You cannot recover the value later. Keep it out of browser bundles, logs and URLs.
 4. Send it as a bearer token over HTTPS. In this example the secret manager supplies the environment variable and the app origin comes from your configuration.

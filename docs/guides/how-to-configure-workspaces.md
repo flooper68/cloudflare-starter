@@ -2,7 +2,7 @@
 
 ::reviewed{date="2026-11-09"}
 
-Decide how people are grouped, who may sign up, and what each role may do. Data belongs to workspaces, never to one person: someone reaches it through a membership with a role, and the role's permissions come from one map in the code. What it looks like in the app: [Workspaces](../features/workspaces.md).
+Decide how people are grouped, who may sign up, and what each role may do. Membership and role control access to shared records such as notes and files. Personal preferences and [feedback](../features/feedback.md) stay with the account. What it looks like in the app: [Workspaces](../features/workspaces.md).
 
 ::flow[Choose the mode -> Choose who may sign up -> Deploy -> Invite people]{title="Setting up workspaces: choose the mode, choose who may sign up, deploy, invite people"}
 

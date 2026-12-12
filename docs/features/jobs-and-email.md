@@ -2,23 +2,25 @@
 
 ::reviewed{date="2026-11-08"}
 
-Do slow work after the response: send email, build exports, end trials. Jobs retry on their own and never run twice, schedules live in one list, and email works locally with nothing to set up.
-
-::video{id="platform" poster="queue-demo" title="App platform in 75 seconds"}
+Queue email, data exports and trial updates so people can keep working. Jobs retry automatically and may run more than once. Keep each handler safe to repeat.
 
 ## Where to find it
 
-::shot{id="queue-demo" alt="The background jobs demo"}
+Open **Developer demos → Queue**, enter a name and choose **Queue hello**. The local server log shows the background worker processing the message.
 
-::shot{id="email-demo" alt="The email demo"}
+::shot{id="queue-demo" alt="Queue demo with a name field and Queue hello button"}
+
+Open **Developer demos → Email** and choose **Send test email**. The local server logs the message. A configured deployment sends it to your signed-in address.
+
+::shot{id="email-demo" alt="Email demo with a Send test email button"}
 
 ## How it works
 
 ::flow[Action or schedule -> Job queue -> Job runs -> Retry, then dead-letter]{title="Job flow: an action or a schedule enqueues a job, it runs, a failure retries and, after the last try, lands in the dead-letter queue"}
 
 - A job is typed: a name, a checked payload and a handler. The only way onto the queue is `enqueueJob`.
-- An idempotency key stops a retried or repeated job from running twice for 7 days.
-- After the last retry a job lands in a dead-letter queue, kept 14 days for replay.
+- A [completed idempotency key](../reference/background-jobs.md#idempotency) suppresses repeat deliveries for seven days. A worker can stop after sending an email but before recording completion. If the recipient service accepts an idempotency key, pass it the same key on every attempt.
+- A job that exhausts its retries moves to a dead-letter queue for replay. Check the queue’s retention period before relying on an old message.
 - Schedules are one catalog; a test checks it against the deployed config.
 - Email goes through one port: the Cloudflare binding when deployed, a simulation locally.
 

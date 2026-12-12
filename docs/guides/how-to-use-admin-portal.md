@@ -2,7 +2,7 @@
 
 ::reviewed{date="2026-11-09"}
 
-The admin portal lets platform admins run the app: find and inspect users, suspend and reinstate them, sign them out, reset their passwords, change their role, impersonate them, rescue and delete workspaces, change feature flags, and read the audit log, at `/admin` and through the `admin_*` agent tools. Use this guide to turn it on, make someone an admin, or add an admin action. What admins see: [The admin portal](../features/admin.md).
+Open **Admin** in the sidebar or **Admin portal** on the dashboard. Under **Insights**, review analytics and feedback. Use **People** for users, workspaces and data requests, and **Platform** for the audit log, feature flags and deployment settings. [The admin portal](../features/admin.md) shows the screens and [the tool catalog](../reference/agent-tools.md) lists the actions available to agents.
 
 ::flow[Admin signs in -> Portal or agent -> Fresh sign-in for destructive actions -> Audit entry]{title="Admin flow: an admin acts from the portal or an agent; destructive actions need a fresh sign-in; every action is audited"}
 
@@ -29,7 +29,7 @@ Make <address> a platform admin on production: run `bun run setup:admin --email 
 - Everyone who is not an active admin gets "not found": the portal does not reveal that it exists.
 - An admin never acts on their own account; the last active admin cannot be demoted, suspended or deleted.
 - Destructive actions need a sign-in from the last 15 minutes and, for an admin with two-factor, a fresh code.
-- Every action is audited with the admin as the actor.
+- The audit log records administrative changes and who made them.
 
 :::gotcha{title="Every admin locked out?"}
 `bun run setup:admin --email <address>` restores one: promoting also lifts a suspension.

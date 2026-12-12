@@ -30,10 +30,10 @@
 
 ## Try a complete workflow
 
-1. Create a note in the [demo](https://starter.flooper.me/sign-up). Demo accounts and data expire after seven days.
-2. As a workspace owner, give a script [read access to Notes](docs/guides/how-to-use-api-keys.md). Revoke the key when you finish.
-3. Subscribe to note changes in [Webhooks](docs/features/webhooks.md). The demo uses a simulator. Your own deployment can deliver to approved HTTPS receivers.
-4. Choose [Send feedback](docs/features/feedback.md) to share an idea privately with platform admins. A screenshot is optional.
+1. Sign up for the [demo](https://starter.flooper.me/sign-up) and select **New note** on the dashboard. Use sample data. Demo accounts expire after seven days.
+2. Under **Connections**, open [API keys](docs/guides/how-to-use-api-keys.md) as a workspace owner. Give a script **Read notes** access and revoke its key when you finish.
+3. Open [Webhooks](docs/features/webhooks.md), select **Simulator** and **A note is updated**, then **Add webhook**. Edit the note and check **Recent deliveries**. The public demo keeps events inside the app.
+4. Select [Send feedback](docs/features/feedback.md) in the sidebar. Attach a screenshot if it helps explain your idea to the platform admins.
 
 ## What you get
 
@@ -41,14 +41,14 @@
   <tr>
     <td width="50%" valign="top">
       <h3>01 · Agent-native</h3>
-      <p>Your agents use the app the way your users do, with access already solved.</p>
+      <p>Connect an MCP client with the same workspace permissions as its user.</p>
       <p><sub>MCP with OAuth · a consent page · the same permissions as the user · see and disconnect agents</sub></p>
       <img src="docs/assets/readme/agents.webp" alt="An agent writes a note through MCP and it appears in the app" width="100%">
       <p><a href="https://starter.flooper.me/docs/features/agents/">Agents and MCP →</a></p>
     </td>
     <td width="50%" valign="top">
-      <h3>02 · Full scaffold, ready</h3>
-      <p>The parts every app needs are built, tested and documented. Keep what you use.</p>
+      <h3>02 · Accounts & teams</h3>
+      <p>Invite teammates, assign roles and manage plan limits from the app.</p>
       <p><sub>Passkeys and two-factor · workspaces, invites and roles · plans, trials and limits · admin portal</sub></p>
       <img src="docs/assets/readme/scaffold.webp" alt="Inviting a teammate to a workspace" width="100%">
       <p><a href="https://starter.flooper.me/docs/features/workspaces/">Workspaces, roles and billing →</a></p>
@@ -56,15 +56,15 @@
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>03 · Everything a full app needs</h3>
-      <p>Background work, email, files and flags without adding another service.</p>
+      <h3>03 · Jobs & storage</h3>
+      <p>Run background jobs, send email and store files on Cloudflare.</p>
       <p><sub>Scheduled tasks · a job queue with retries · email · file storage · feature flags · containers (demo)</sub></p>
-      <img src="docs/assets/readme/platform.webp" alt="A job is queued, the consumer runs it and the mail arrives" width="100%">
+      <img src="docs/assets/readme/platform.webp" alt="A personal data export runs in the background and becomes available to download" width="100%">
       <p><a href="https://starter.flooper.me/docs/features/jobs-and-email/">Jobs, schedules and email →</a></p>
     </td>
     <td width="50%" valign="top">
-      <h3>04 · Infra solved</h3>
-      <p>Production-ready from day one, so you don't have to think about it.</p>
+      <h3>04 · Operations</h3>
+      <p>Check service health, follow a request and review product usage.</p>
       <p><sub>Cookieless analytics · logs, metrics and traces · health checks · 30-day database restore</sub></p>
       <img src="docs/assets/readme/infra.webp" alt="The admin overview with every health check passing" width="100%">
       <p><a href="https://starter.flooper.me/docs/features/observability/">Analytics, logs and health →</a></p>
@@ -81,20 +81,20 @@
 
 **Agent-native**
 
-- [Agents & MCP](https://starter.flooper.me/docs/features/agents/): Agent endpoint · Agent sign-in and consent · Tokens tied to the browser · Connected agents · A tool for every API · Admin tools for agents · Untrusted-data wrapping · API keys
+- [Agents & MCP](https://starter.flooper.me/docs/features/agents/): Agent endpoint · Agent sign-in and consent · Tokens tied to the browser · Connected agents · MCP coverage checks · Admin tools for agents · Untrusted-data wrapping · API keys
 - [Built for coding agents](https://starter.flooper.me/docs/start/): AGENTS.md and the docs index · Agent skills · Setup scripts and doctor · Tests at every layer · Architecture tests · Accessible component library · Docs site with search · Smoke suite and QA checklist · CI, with optional self-hosted runners · Pinned dependencies and a bundle budget
 
-**Full scaffold, ready**
+**Accounts & teams**
 
-- [Accounts & security](https://starter.flooper.me/docs/features/accounts/): Email, password and Google sign-in · Email verification and password reset · Passkeys · Two-factor · Fresh second factor for admin actions · Account settings · Rate limits on every action · Bot check on sign-up and sign-in · Strict security headers
+- [Accounts & security](https://starter.flooper.me/docs/features/accounts/): Email, password and Google sign-in · Email verification and password reset · Passkeys · Two-factor · Fresh second factor for admin actions · Account settings · Rate-limit policies · Bot check on sign-up and sign-in · Strict security headers
 - [Workspaces, billing & admin](https://starter.flooper.me/docs/features/workspaces/): Workspaces · Open or invite-only sign-up · Invitations by email · Roles from one permission map · Members page and workspace switcher · Workspace settings · Plans and usage limits · Trials · Billing off, manual or a provider · Admin portal · Impersonation · Workspace rescue
 - [Privacy & data](https://starter.flooper.me/docs/features/privacy/): Data export · Account erasure · Privacy data catalog · Trash · Storage reconciliation · Audit log · Security notices
 
-**Everything a full app needs**
+**Jobs & storage**
 
-- [App platform](https://starter.flooper.me/docs/features/notes/): Notes, the example feature · Command palette · Notifications · Email · File storage · Background jobs · Outgoing webhooks · Scheduled tasks · Feature flags · Typed API and a REST example · Containers _(demo)_ · Feedback
+- [App platform](https://starter.flooper.me/docs/features/jobs-and-email/): Notes, the example feature · Command palette · Notifications · Email · File storage · Background jobs · Outgoing webhooks · Scheduled tasks · Feature flags · Typed API and a REST example · Containers _(demo)_ · Feedback
 
-**Infra solved**
+**Operations**
 
 - [Observability & ops](https://starter.flooper.me/docs/features/observability/): Product analytics · Cookieless web analytics · Logs and error reports · Metrics and traces · Health checks · 30-day database restore
 
@@ -116,22 +116,23 @@ It creates your repository from the template, strips what only the starter needs
 
 ## What it costs
 
-**$5 a month**, Cloudflare's Workers Paid plan. A small app stays inside the included allowances; above them you pay per use.
+The Workers Paid plan starts at **$5 a month**. Usage beyond the included allowances and optional services can increase your bill.
 
 <!-- generated:costs -->
 
-| What                  | Included every month          | Above that               |
-| --------------------- | ----------------------------- | ------------------------ |
-| App, API and agents   | 10M requests                  | then $0.30 / million     |
-| Database              | 5 GB · 25B reads · 50M writes | then $1 / million writes |
-| File storage          | 10 GB · free egress           | then $0.015 / GB-month   |
-| Jobs and schedules    | 1M queue ops                  | then $0.40 / million     |
-| Email                 | 3,000 emails                  | then $0.35 / 1,000       |
-| Analytics and metrics | 10M data points               | not billed yet           |
-| Logs                  | 20M events                    | then $0.60 / million     |
-| Bot checks            | unlimited                     | free                     |
+| What                  | Included every month              | Above that                                   |
+| --------------------- | --------------------------------- | -------------------------------------------- |
+| App, API and agents   | 10M requests                      | then $0.30 / million requests                |
+| Worker CPU            | 30M CPU ms                        | then $0.02 / million CPU ms                  |
+| Database              | 5 GB · 25B row reads · 50M writes | then $1 / million writes                     |
+| File storage          | 10 GB · free egress               | then $0.015 / GB-month                       |
+| Queue operations      | 1M queue ops                      | then $0.40 / million                         |
+| Email                 | 3,000 emails                      | then $0.35 / 1,000                           |
+| Analytics and metrics | 10M data points                   | not billed yet                               |
+| Logs and traces       | 50 GB in · 10 GB-month stored     | then $0.25 / GB in · $0.10 / GB-month stored |
+| Bot checks            | Unlimited challenges              | up to 20 widgets on Free                     |
 
-Prices from Cloudflare's docs, checked 8 Nov 2026. Your domain is extra.
+Selected Cloudflare rates checked 12 December 2026. Domain registration and additional usage cost extra.
 
 <!-- /generated:costs -->
 

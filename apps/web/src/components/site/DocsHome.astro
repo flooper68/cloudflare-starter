@@ -1,119 +1,107 @@
 ---
 /**
- * The top of the docs home (/docs/, docs/README.md): "What do you want to do?", one card
- * per section of the docs, and the feature map from the home page (FeatureMap.astro,
- * the same data as the docs' Features section). The index's own Markdown follows it:
- * "Start in three steps" and every doc with when to read it.
+ * Quickstart tasks, integration guides and the shared feature map. The page renders
+ * the complete Markdown directory in a disclosure below this overview.
  */
 import {
+  ArrowRight,
   BookOpen,
   Bot,
   Boxes,
+  CirclePlay,
+  CloudUpload,
   History,
   Library,
   Network,
   Rocket,
+  Terminal,
 } from "lucide-react";
-
 import FeatureMap from "@/components/site/FeatureMap.astro";
+import { formatDuration } from "@/content/media";
+import { WALKTHROUGH_GUIDES } from "@/docs/walkthroughs";
 
-const INTENTS = [
+const START = [
   {
-    title: "Start",
-    line: "Run locally, then deploy to Cloudflare.",
-    href: "/docs/start/run-locally/",
+    title: "Create a project",
+    line: "Use the GitHub template with a coding agent or set it up by hand.",
+    href: "/docs/start/",
     icon: Rocket,
   },
   {
-    title: "Features",
-    line: "What each part does, with screenshots.",
-    href: "#features",
-    icon: Boxes,
+    title: "Run locally",
+    line: "Install the tools, start the app and create your first workspace.",
+    href: "/docs/start/run-locally/",
+    icon: Terminal,
   },
   {
-    title: "Guides",
-    line: "Step by step: add a feature, a job, a tool.",
-    href: "#guides",
-    icon: BookOpen,
+    title: "Deploy to Cloudflare",
+    line: "Set up resources, review the dry run and publish your app.",
+    href: "/docs/start/deploy/",
+    icon: CloudUpload,
   },
+];
+const INTENTS = [
+  { title: "Features", href: "#features", icon: Boxes },
+  { title: "Guides", href: "#guides", icon: BookOpen },
   {
     title: "Architecture",
-    line: "How it fits together, and why.",
     href: "/docs/architecture/overview/",
     icon: Network,
   },
-  {
-    title: "Reference",
-    line: "Processes, code layout, conventions.",
-    href: "#reference",
-    icon: Library,
-  },
-  {
-    title: "Changelog",
-    line: "What changed in each release.",
-    href: "/docs/changelog/",
-    icon: History,
-  },
+  { title: "Reference", href: "#reference", icon: Library },
+  { title: "Changelog", href: "/docs/changelog/", icon: History },
   {
     title: "Working with agents",
-    line: "How coding agents build this repository.",
     href: "/docs/processes/agentic-workflow/",
     icon: Bot,
   },
-] as const;
+];
 ---
 
 <div class="docs-home">
   <header class="flex flex-col gap-2">
-    <h1 class="text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
-      What do you want to do?
-    </h1>
-    <p class="text-sm text-fg-muted">
-      Start a project or explore a working integration in the demo.
-    </p>
+    <h1 class="text-2xl font-semibold tracking-tight text-fg sm:text-3xl">What do you want to do?</h1>
+    <p class="text-sm text-fg-muted">Start a project or explore a working example in the demo.</p>
   </header>
-
-  <nav aria-label="Docs sections">
-    <ul class="docs-intents">
-      {
-        INTENTS.map(({ title, line, href, icon: Icon }) => (
-          <li>
-            <a href={href} class="docs-intent">
-              <Icon className="size-5 text-accent-text" aria-hidden="true" />
-              <span class="text-sm font-semibold text-fg">{title}</span>
-              <span class="text-xs text-fg-muted">{line}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+  <nav aria-label="Start building" class="grid gap-3 sm:grid-cols-3">
+    {START.map(({title,line,href,icon:Icon})=>(
+      <a class="docs-intent" href={href}>
+        <Icon className="size-5 text-accent-text" aria-hidden="true"/>
+        <span class="text-sm font-semibold text-fg">{title}</span>
+        <span class="text-sm text-fg-muted">{line}</span>
+      </a>
+    ))}
   </nav>
-
+  <nav aria-label="Browse the docs" class="flex flex-wrap gap-2">
+    {INTENTS.map(({title,href,icon:Icon})=>(
+      <a class="inline-flex min-h-9 items-center gap-2 rounded-md border border-line px-3 text-sm text-fg-muted hover:bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-focus" href={href}>
+        <Icon className="size-4" aria-hidden="true"/>{title}
+      </a>
+    ))}
+  </nav>
   <section aria-labelledby="docs-integrations" class="flex flex-col gap-3">
-    <h2 id="docs-integrations" class="text-lg font-semibold tracking-tight text-fg">
-      Try the integrations
-    </h2>
-    <div class="grid gap-3 sm:grid-cols-3">
-      {[
-        { href: "/docs/guides/how-to-use-api-keys/", title: "API keys", detail: "Let a script read notes in one workspace." },
-        { href: "/docs/features/webhooks/", title: "Outgoing webhooks", detail: "Follow a signed event from edit to delivery." },
-        { href: "/docs/features/feedback/", title: "Feedback", detail: "Send an idea privately to the app admins." },
-      ].map(({ href, title, detail }) => (
+    <h2 id="docs-integrations" class="text-lg font-semibold tracking-tight text-fg">Try the integrations</h2>
+    <div class="grid gap-3 sm:grid-cols-2">
+      {WALKTHROUGH_GUIDES.map(({title,href,detail,video})=>(
         <a class="docs-intent" href={href}>
-          <span class="text-sm font-semibold text-accent-text">{title} →</span>
+          <span class="flex items-center justify-between gap-2 text-sm font-semibold text-fg">
+            {title}<ArrowRight aria-hidden="true" className="size-4 text-accent-text"/>
+          </span>
           <span class="text-sm text-fg-muted">{detail}</span>
+          {video && <span class="mt-auto inline-flex items-center gap-1.5 pt-1 text-xs font-medium text-accent-text">
+            <CirclePlay className="size-4" aria-hidden="true"/>Video and guide · {formatDuration(video.duration)}
+          </span>}
         </a>
       ))}
     </div>
   </section>
-
   <section aria-labelledby="docs-map-title" class="flex flex-col gap-3">
     <div class="flex flex-col gap-1">
       <h2 id="docs-map-title" class="text-lg font-semibold text-fg">
         Every feature, mapped
       </h2>
       <p class="text-sm text-fg-muted">
-        Pick a group to see its features and open its page.
+        Choose a group, then follow a feature link to its guide.
       </p>
     </div>
     <FeatureMap id="docs-fmap" />
@@ -124,7 +112,7 @@ const INTENTS = [
   .docs-home {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: 1.5rem;
     margin-bottom: 2.5rem;
   }
 
@@ -132,15 +120,6 @@ const INTENTS = [
      its card goes under it. */
   .docs-home :global(.fm-body) {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .docs-intents {
-    display: grid;
-    gap: 0.75rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-    list-style: none;
-    margin: 0;
-    padding: 0;
   }
 
   .docs-intent {
@@ -153,19 +132,6 @@ const INTENTS = [
     border-radius: 0.75rem;
     background: var(--ui-surface-raised);
     transition: border-color 0.15s;
-  }
-
-  @media (min-width: 640px) {
-    .docs-intents li:last-child {
-      grid-column: 1 / -1;
-    }
-
-    .docs-intents li:last-child .docs-intent {
-      flex-direction: row;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
   }
 
   .docs-intent:hover {

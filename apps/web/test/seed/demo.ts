@@ -104,6 +104,9 @@ export async function signInDemo(
 /** Switches to the demo workspace, creating it when it is missing. */
 async function switchToDemoWorkspace(page: Page) {
   await open(page, "/app/dashboard");
+  // Create workspace renders before the workspace list arrives. The dashboard
+  // only mounts after the active workspace is known, including on re-entry.
+  await page.getByRole("heading", { name: "Explore your workspace" }).waitFor();
   const menu = page.getByRole("button", { name: /workspace menu$/ });
   await menu.click();
   const existing = page

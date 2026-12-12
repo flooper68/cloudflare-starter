@@ -30,12 +30,17 @@ class FeatureMapElement extends HTMLElement {
     this.dataset.view = "map";
     const canvas = this.querySelector<HTMLElement>(".fm-canvas");
     for (const node of this.nodes()) {
-      node.addEventListener("pointerenter", () =>
-        this.show(node.dataset.fmNode)
-      );
+      node.addEventListener("pointerenter", () => {
+        if (
+          !node.classList.contains("is-filtered") &&
+          !this.querySelector(".fm-card:focus-within")
+        )
+          this.show(node.dataset.fmNode);
+      });
       node.addEventListener("focus", () => this.keep(node));
       node.addEventListener("click", () => {
         used("select");
+        if (node.classList.contains("is-filtered")) this.applyFilter("");
         this.keep(node);
         if (node.classList.contains("fm-pillar"))
           this.applyFilter(
@@ -45,7 +50,10 @@ class FeatureMapElement extends HTMLElement {
           );
       });
     }
-    canvas?.addEventListener("pointerleave", () => this.show(this.kept));
+    // The map and its detail card form a single hover target, including the gap.
+    this.addEventListener("pointerleave", () => {
+      if (!this.querySelector(".fm-card:focus-within")) this.show(this.kept);
+    });
     canvas?.addEventListener("keydown", (event) => this.onKey(event));
     for (const chip of this.querySelectorAll<HTMLElement>("[data-fm-filter]"))
       chip.addEventListener("click", () => {
@@ -53,11 +61,30 @@ class FeatureMapElement extends HTMLElement {
         this.applyFilter(chip.dataset.fmFilter ?? "");
       });
     for (const button of this.querySelectorAll<HTMLElement>("[data-fm-view]"))
+      button.addEventListener("click", () =>
+        this.switchView(button.dataset.fmView ?? "map")
+      );
+    for (const button of this.querySelectorAll<HTMLElement>("[data-fm-more]")) {
       button.addEventListener("click", () => {
-        this.dataset.view = button.dataset.fmView ?? "map";
-        for (const other of this.querySelectorAll("[data-fm-view]"))
-          other.setAttribute("aria-pressed", String(other === button));
+        const section = this.querySelector<HTMLElement>(
+          `[data-fm-group="${button.dataset.fmMore}"]`
+        );
+        const row = section?.closest("details");
+        if (!section || !row) return;
+        this.applyFilter("");
+        this.switchView("list");
+        row.open = true;
+        section.querySelector("a")?.focus({ preventScroll: true });
+        section.scrollIntoView({ block: "start" });
       });
+    }
+  }
+
+  private switchView(view: string): void {
+    this.dataset.view = view;
+    this.show(this.kept);
+    for (const other of this.querySelectorAll<HTMLElement>("[data-fm-view]"))
+      other.setAttribute("aria-pressed", String(other.dataset.fmView === view));
   }
 
   private nodes(): HTMLElement[] {
@@ -121,6 +148,8 @@ class FeatureMapElement extends HTMLElement {
       pillar !== "" && value !== "" && value !== pillar;
     for (const node of this.nodes())
       node.classList.toggle("is-filtered", out(node.dataset.pillar));
+    for (const row of this.querySelectorAll<HTMLElement>("[data-fm-row]"))
+      row.classList.toggle("is-filtered", out(row.dataset.fmRow));
     for (const area of this.querySelectorAll<HTMLElement>(".fm-area"))
       area.classList.toggle("is-filtered", out(area.dataset.pillar));
     for (const edge of this.querySelectorAll<SVGElement>("[data-fm-edge]"))
@@ -134,12 +163,9 @@ class FeatureMapElement extends HTMLElement {
         String(chip.getAttribute("data-fm-filter") === pillar)
       );
     const current = this.nodes().find(
-      (node) => node.dataset.fmNode === this.kept
+      (node) => node.dataset.fmNode === (pillar || "app")
     );
-    if (current?.classList.contains("is-filtered")) {
-      const app = this.nodes().find((node) => node.dataset.fmNode === "app");
-      if (app) this.keep(app);
-    }
+    if (current) this.keep(current);
   }
 
   private onKey(event: KeyboardEvent): void {

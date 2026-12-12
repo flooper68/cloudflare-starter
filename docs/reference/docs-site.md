@@ -60,23 +60,27 @@ Moving or renaming a doc changes its URL; old links from outside the site then r
 - **Header:** `apps/web/src/components/site/SiteHeader.astro`, on every public and account page: the logo and name, Docs, Changelog and GitHub, the theme switch, a small **Sign in** link and one **Try the demo** button (to `/sign-up`, which sends a signed-in visitor on to the app). Pages rendered per request pass `signedIn` and show **Open app** instead of both. Below 768 px the header is the logo, the button and a menu (`SiteMenu.astro`, a native `<details>`: the links, the theme as Dark, Light or System, and both calls to action). Storybook is linked from the footer and the docs.
 - **Account pages** (sign-in, sign-up, password reset, verification, invitations, consent, two-factor) are rendered per request on `apps/web/src/layouts/Layout.astro` with the same header and theme switch: their per-request policy allows `/site-theme.js` by its full URL, one file and nothing else beside `/_astro/` ([how-to-configure-security-headers.md](security-headers.md#page-policy)). Demo endpoints such as `/api/hello` are not in the public header; they are on the app's **Developer demos** page.
 
+### Docs overview
+
+The overview starts with links to create a project, run locally and deploy. The four integration guides show video lengths from the shared manifest. The full Markdown directory remains the navigation source. Opening a fragment such as [Guides](../README.md#guides) reveals the directory and jumps to that section. The docs kit removes the Markdown title on this page so the overview has a single top-level heading.
+
 ## The landing page
 
 > **Starter-only, removed by `starter:strip`** (`marketing`): the landing page's copy describes the starter. The strip retitles the docs and resets the changelog; you replace this page by [the steps below](#replace-the-landing-page) ([how-to-start-a-project.md](../guides/how-to-start-a-project.md)).
 
 `apps/web/src/pages/index.astro`, prerendered on `PublicLayout`. Its sections, top to bottom:
 
-| Section          | What it is                                                                                                                                                                                                                                                    |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hero             | The hook, the lead, **Try the demo app** and **View on GitHub**, and `HeroScene.astro`: the app in CSS 3D with requests flowing to the database, files, jobs and email, plain labels, one `role="img"` with a text label                                      |
-| Pillars          | The four pillars from the feature data, each with its muted loop (`HOME_CLIPS` in `src/content/videos.ts`), or the "Clip coming soon" poster while it is not recorded                                                                                         |
-| Feature map      | `FeatureMap.astro`, [below](#the-feature-map)                                                                                                                                                                                                                 |
-| Feature tour     | "Watch each part work": the `tour` walkthrough (`HOME_WALKTHROUGH`) with its chapters and transcript, and links to the other recorded walkthroughs in the docs                                                                                                |
-| What it costs    | "$5/month", one sentence on the Workers Paid plan and the source, beside one receipt (`RECEIPT`): each line is what the plan covers, its included allowance and the price above it, then "$5.00 / month + usage above allowances". Numbers exactly as sourced |
-| Start in minutes | One prompt to paste into a coding agent (`START_PROMPT`, `CopyPrompt.astro`): **Copy prompt** uses the Clipboard API, or selects the text where it is missing or refused. No manual steps on the page                                                         |
-| What's new       | The three newest titled entries of `CHANGELOG.md` (`src/landing/whats-new.ts`, read at build time), with the release notes and the feed                                                                                                                       |
-| What's next      | The roadmap (`ROADMAP`, [below](#roadmap)) as one numbered row of planned features, each linking to its entry, with **The roadmap**; left out when the roadmap is empty                                                                                       |
-| Closing, footer  | Both calls to action again; `SiteFooter.astro` with Product, Docs and Project links and the one place the page names its technology, a collapsed "Under the hood"                                                                                             |
+| Section          | What it is                                                                                                                                                                                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hero             | The hook, the lead, **Try the demo app**, **View on GitHub** and a **Watch the tour** link when recorded, and `HeroScene.astro`: the app in CSS 3D with requests flowing to the database, files, jobs and email, plain labels, one `role="img"` with a text label |
+| Pillars          | The four pillars from the feature data, each with its muted loop (`HOME_CLIPS` in `src/content/videos.ts`), or the "Clip coming soon" poster while it is not recorded                                                                                             |
+| Feature map      | `FeatureMap.astro`, [below](#the-feature-map)                                                                                                                                                                                                                     |
+| Feature tour     | "Watch the app in action": the `tour` walkthrough (`HOME_WALKTHROUGH`) with its chapters and transcript, and links to the other recorded walkthroughs in the docs                                                                                                 |
+| What it costs    | "$5/month", one sentence on the Workers Paid plan and the source, beside one receipt (`RECEIPT`): each line is what the plan covers, its included allowance and the price above it, then "$5.00 / month + usage above allowances". Numbers exactly as sourced     |
+| Start in minutes | One prompt to paste into a coding agent (`START_PROMPT`, `CopyPrompt.astro`): **Copy prompt** uses the Clipboard API, or selects the text where it is missing or refused. No manual steps on the page                                                             |
+| What's new       | The three newest titled entries of `CHANGELOG.md` (`src/landing/whats-new.ts`, read at build time), with the release notes and the feed                                                                                                                           |
+| What's next      | The roadmap (`ROADMAP`, [below](#roadmap)) as one numbered row of planned features, each linking to its entry, with **The roadmap**; left out when the roadmap is empty                                                                                           |
+| Closing, footer  | Both calls to action again; `SiteFooter.astro` with Product, Docs and Project links and the one place the page names its technology, a collapsed "Under the hood"                                                                                                 |
 
 What the starter does is data ([feature data](#feature-data)); the page's own words and links are in `apps/web/src/landing/content.ts`. Keep the copy honest: planned features are always marked **Planned**, never built; the hook says "today" because a local app was measured (about 45 s from a fresh clone with Bun's cache warm, 80 s cold) and a deploy was not; the costs come from Cloudflare's pricing pages with the date checked; Containers is a demo, never "built".
 
@@ -135,9 +139,9 @@ A product built from the starter replaces this page with its own:
 `apps/web/src/components/site/FeatureMap.astro`, generated from the data and shared (`<FeatureMap />` on any page; pass `id` when a page has two). It draws the app, the four pillars as areas and the seven groups as nodes, with the `FLOWS` between them; individual features are in the cards, not on the map.
 
 - Hover, focus or tap a node: its flows and neighbours light up, the rest dims, and the card beside the map (`aria-live="polite"`) lists the group's highlights with **Read the docs**.
-- The pillar chips, or a pillar's label, filter the map; **List** shows the same content as rows.
-- Keyboard: the map is one tab stop; arrow keys, Home and End move between nodes, Escape goes back to the app and clears the filter, Tab moves on to the card's link.
-- Below 768 px: four pillar rows (`<details>`), each expanding to its groups and every feature with a docs link.
+- The pillar chips, or a pillar's label, filter both views. **List** shows the matching groups as expandable rows. **See all** opens the full list at the selected group.
+- Keyboard: the map is one tab stop; arrow keys, Home and End move between nodes, Escape goes back to the app and clears the filter, Tab moves to the first feature link.
+- Below 768 px or when the map has less than 670 px of space, visitors get four pillar rows (`<details>`), each expanding to its groups and every feature with a docs link.
 - Without JavaScript the map and the list both show.
 
 Its script is `feature-map.ts`, the `<feature-map>` custom element. Positions are set in the component (a 1000 × 560 box); a new group needs a position there.

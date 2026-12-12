@@ -8,9 +8,9 @@ A workspace owner can subscribe a service to `note.created` and `note.updated`. 
 
 ## Try it in Settings
 
-1. Open **Settings → Webhooks**. Choose **Simulator**, select events and click **Add webhook**. The simulator makes no network requests.
-2. Copy the signing key into your receiver's secret storage. Once you close the prompt you can only rotate the key. Rotation immediately changes the signature on subsequent attempts, including retries. Changing the deployment's `BETTER_AUTH_SECRET` also changes all derived keys.
-3. Choose **Send test** for a `webhook.test` event with empty data, or create a note. **Recent deliveries** lists the newest 50 deliveries in the last seven days. The simulator shows **simulated**. A live receiver should return a 2xx response within eight seconds.
+1. Open **Settings → Webhooks** or choose **Webhooks** under **Connections** on the dashboard. Select **Simulator**, pick events and choose **Add webhook**. The simulator records deliveries without contacting a receiver.
+2. For the simulator, select **Done**. For a live receiver, copy the signing key into its secret storage first. Once you close the prompt you can only rotate the key. Rotation immediately changes the signature on subsequent attempts, including retries. Changing the deployment's `BETTER_AUTH_SECRET` also changes all derived keys.
+3. Choose **Send test** for a `webhook.test` event with empty data, or trigger an event you selected by creating or editing a note. **Recent deliveries** lists the newest 50 deliveries in the last seven days. The simulator shows **simulated**. A live receiver should return a 2xx response within eight seconds.
 4. Use **Redeliver** to send a completed event again. Its event ID stays the same. To change the subscription, remove the receiver and add it again. Removing it also clears history and stops pending work. A request already in flight can finish.
 
 ## Approve a live receiver

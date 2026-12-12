@@ -985,7 +985,7 @@
         },
         {
           "file": "apps/web/src/content/features.ts",
-          "find": "\"Containers: a workflow demo you can run in the app\"",
+          "find": "\"A workflow demo using Containers\"",
           "replace": "\"Containers: a demo today, not yet wired in\""
         },
         {

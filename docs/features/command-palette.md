@@ -2,15 +2,13 @@
 
 ::reviewed{date="2026-11-08"}
 
-Press ⌘K (Ctrl+K elsewhere) and jump anywhere: any page, any note, another workspace, or an action like inviting a member. Your own features add their search with one entry.
-
-::video{id="platform" poster="command-palette" title="App platform in 75 seconds"}
+Press ⌘K on a Mac or Ctrl+K on Windows and Linux to open **Search and jump**. Enter at least two characters to find notes by title or body in the active workspace.
 
 ## Where to find it
 
 :::screenshot{shot="command-palette" alt="The command palette, searching for settings"}
-- Type to filter pages, records and actions
-- Enter opens the highlighted result
+- Type `set` to see the settings pages available to you.
+- Use the arrow keys to highlight a result and press Enter to open it. Escape closes the palette.
 
 :::
 
@@ -19,7 +17,7 @@ Press ⌘K (Ctrl+K elsewhere) and jump anywhere: any page, any note, another wor
 ::flow[⌘K -> Type -> Pages, notes, workspaces, actions -> Enter]{title="Command palette: press the shortcut, type, pick a page, a note, a workspace or an action, press Enter"}
 
 - The pages come from the same list as the sidebar, filtered by your role, mode and plan, so the palette never offers what you cannot open.
-- Each feature that has records adds a search provider; Notes is the example.
+- Notes supplies title and body matches. Switching workspaces changes which notes you can search. Other features can add their own search providers.
 - Typing is debounced and stale searches are cancelled.
 
 ## Turn it on
@@ -39,14 +37,31 @@ paletteSearchProviders, with tests. Follow docs/guides/how-to-add-a-feature.md.
 :::tabs
 ```text title="In the app"
 ⌘K or Ctrl+K, or Search in the top bar (full screen on phones)
-Groups: Navigate · Notes · Workspaces · Actions
+Groups vary by role and workspace mode.
+Try “New note”, “Notification settings” or “Send feedback”.
 ```
 ```ts title="Add a search"
-// A sketch: copy the Notes entry in
-// apps/web/src/components/app/command-palette/search-providers.ts
-{ id: "bookmarks", heading: "Bookmarks", kind: "bookmark", minQueryLength: 2,
-  visible: (ctx) => clientCan(ctx, "bookmarks.read"),
-  search: (query, { workspaceId, signal }) => searchBookmarks(query, workspaceId, signal) }
+// Pattern from the Notes search provider. Register the permission, icon
+// and item kind before using the same pattern for a new feature.
+const notesSearch = {
+  id: "notes",
+  heading: "Notes",
+  kind: "note",
+  icon: "notes",
+  minQueryLength: 2,
+  visible: (ctx) => clientCan(ctx.workspace?.role, "notes.read"),
+  search: async (query, { workspaceId, signal }) => {
+    const { items } = await trpc.notes.search.query(
+      { workspaceId, query, limit: 8 },
+      { signal }
+    );
+    return items.map(({ id, title }) => ({
+      id,
+      label: title,
+      to: `/app/notes/${id}`,
+    }));
+  },
+} satisfies PaletteSearchProvider;
 ```
 ```json title="MCP"
 {
