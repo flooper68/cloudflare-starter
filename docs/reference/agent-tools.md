@@ -38,6 +38,7 @@ Every tool an agent can call at `<APP_URL>/mcp`, generated from the tool registr
 | `get_workspace_settings`          | Workspace settings              | read               | `workspace.settings`                              |
 | `invite_member`                   | Invite member                   | write, outward     | `workspace.invitations.create`                    |
 | `leave_workspace`                 | Leave workspace                 | write, destructive | `workspace.leave`                                 |
+| `list_api_keys`                   | List API keys                   | read               | `apiKeys.list`                                    |
 | `list_connected_agents`           | List connected agents           | read               | `account.agents.list`                             |
 | `list_container_runs`             | List container runs             | read               | `containerRuns.list`                              |
 | `list_data_exports`               | List your data exports          | read               | `privacy.list`                                    |
@@ -60,9 +61,11 @@ Every tool an agent can call at `<APP_URL>/mcp`, generated from the tool registr
 | `remove_workspace_logo`           | Remove workspace logo           | write              | `workspace.removeLogo`                            |
 | `request_data_export`             | Request a data export           | write              | `privacy.requestExport`                           |
 | `restore_from_trash`              | Restore from trash              | write              | `trash.restore`                                   |
+| `revoke_api_key`                  | Revoke an API key               | write, destructive | `apiKeys.revoke`                                  |
 | `revoke_invitation`               | Revoke invitation               | write, destructive | `workspace.invitations.revoke`                    |
 | `revoke_session`                  | Sign out a session              | write, destructive | `account.sessions.revoke`                         |
 | `search_notes`                    | Search notes                    | read               | `notes.search`                                    |
+| `send_feedback`                   | Send feedback                   | write, outward     | `feedback.send`                                   |
 | `send_test_email`                 | Send test email                 | write, outward     | `email.sendTest`                                  |
 | `start_container_run`             | Start a container run           | write              | `containerRuns.start`                             |
 | `switch_workspace`                | Switch workspace                | write              | `workspace.switch`                                |
@@ -93,6 +96,7 @@ Every tool an agent can call at `<APP_URL>/mcp`, generated from the tool registr
 | `admin_get_workspace_usage`    | Admin: get workspace usage      | read               | `admin.billing.usage`           |
 | `admin_list_audit_events`      | Admin: audit log                | read               | `admin.audit.list`              |
 | `admin_list_data_requests`     | List data requests              | read               | `admin.privacy.list`            |
+| `admin_list_feedback`          | Admin: list feedback            | read               | `admin.feedback.list`           |
 | `admin_list_users`             | Admin: list users               | read               | `admin.users.list`              |
 | `admin_list_workspaces`        | Admin: list workspaces          | read               | `admin.workspaces.list`         |
 | `admin_reconcile_storage`      | Inspect dangling storage        | write              | `admin.storage.reconcile`       |
@@ -117,15 +121,17 @@ The parity test (`apps/web/src/server/mcp/parity.test.ts`) fails when a procedur
 
 <!-- generated:agent-tool-exemptions -->
 
-| Procedure                       | Why it has no tool                                                                                                |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `webhooks.create`               | Creates a signing key shown once to the owner in Settings. Signing material stays out of agent conversations.     |
-| `webhooks.rotate`               | Replaces the endpoint signing key. Only the owner's browser receives signing material.                            |
-| `admin.users.resetSecondFactor` | Recovery resets authentication and is deliberately browser-only with fresh administrator assurance.               |
-| `admin.users.remove`            | Legacy web alias of privacy.eraseUser; permanent erasure requires an interactive browser with fresh assurance.    |
-| `admin.privacy.eraseUser`       | Permanent account erasure requires an interactive administrator with fresh second-factor assurance; browser only. |
-| `analytics.track`               | client telemetry, not an agent capability                                                                         |
-| `admin.impersonation.start`     | creates a browser cookie session; an MCP client has no browser session to swap                                    |
-| `admin.impersonation.stop`      | creates a browser cookie session (restores the admin's); only an impersonated browser session can call it         |
+| Procedure                       | Why it has no tool                                                                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `webhooks.create`               | Creates a signing key shown once to the owner in Settings. Signing material stays out of agent conversations.                        |
+| `webhooks.rotate`               | Replaces the endpoint signing key. Only the owner's browser receives signing material.                                               |
+| `apiKeys.create`                | A new credential must be shown only in a recently authenticated browser session.                                                     |
+| `admin.feedback.screenshot`     | Private attachment bytes require a signed-in admin browser. admin_list_feedback returns the message and whether it has a screenshot. |
+| `admin.users.resetSecondFactor` | Recovery resets authentication and is deliberately browser-only with fresh administrator assurance.                                  |
+| `admin.users.remove`            | Legacy web alias of privacy.eraseUser; permanent erasure requires an interactive browser with fresh assurance.                       |
+| `admin.privacy.eraseUser`       | Permanent account erasure requires an interactive administrator with fresh second-factor assurance; browser only.                    |
+| `analytics.track`               | client telemetry, not an agent capability                                                                                            |
+| `admin.impersonation.start`     | creates a browser cookie session; an MCP client has no browser session to swap                                                       |
+| `admin.impersonation.stop`      | creates a browser cookie session (restores the admin's); only an impersonated browser session can call it                            |
 
 <!-- /generated:agent-tool-exemptions -->

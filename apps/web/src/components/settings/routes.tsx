@@ -1,6 +1,7 @@
 import { createRoute, redirect } from "@tanstack/react-router";
 import { appLayoutRoute } from "@/components/app/layout-route";
 import { AccountSettingsPage } from "./pages/AccountSettingsPage";
+import { ApiKeysSettingsPage } from "./pages/ApiKeysSettingsPage";
 import { AppearanceSettingsPage } from "./pages/AppearanceSettingsPage";
 import { ConnectedAgentsSettingsPage } from "./pages/ConnectedAgentsSettingsPage";
 import { PrivacySettingsPage } from "./pages/PrivacySettingsPage";
@@ -46,6 +47,11 @@ const workspace = createRoute({
   path: "workspace",
   component: WorkspaceSettingsPage,
 });
+const apiKeys = createRoute({
+  getParentRoute: () => settingsLayoutRoute,
+  path: "api-keys",
+  component: ApiKeysSettingsPage,
+});
 const privacy = createRoute({
   getParentRoute: () => settingsLayoutRoute,
   path: "privacy",
@@ -64,5 +70,6 @@ export const settingsRoutes = [
   security,
   connectedAgents,
   workspace,
+  apiKeys,
   privacy,
 ];

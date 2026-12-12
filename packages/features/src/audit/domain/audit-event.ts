@@ -20,9 +20,11 @@ export const AUDIT_TARGET_TYPES = [
   "user",
   "email",
   "workspace",
+  "api_key",
   "invitation",
   "feature_flag",
   "file",
+  "feedback",
   "note",
   "webhook",
   "storage",
@@ -143,6 +145,12 @@ export const auditEventSchema = z.discriminatedUnion("action", [
     ...common,
     action: z.literal("account.session_revoked"),
     target: target("user"),
+    metadata: noMetadata,
+  }),
+  z.object({
+    ...common,
+    action: z.literal("feedback.sent"),
+    target: target("feedback"),
     metadata: noMetadata,
   }),
   z.object({
@@ -535,6 +543,29 @@ export const auditEventSchema = z.discriminatedUnion("action", [
       .strict(),
   }),
 
+  z.object({
+    ...inWorkspace,
+    action: z.literal("api_key.created"),
+    target: target("api_key"),
+    metadata: z
+      .object({
+        scope: z.enum(["notes.read", "notes.write"]),
+        days: z.number().int().min(1).max(90),
+      })
+      .strict(),
+  }),
+  z.object({
+    ...inWorkspace,
+    action: z.literal("api_key.revoked"),
+    target: target("api_key"),
+    metadata: noMetadata,
+  }),
+  z.object({
+    ...inWorkspace,
+    action: z.literal("api_key.authenticated"),
+    target: target("api_key"),
+    metadata: noMetadata,
+  }),
   z.object({
     ...inWorkspace,
     action: z.literal("webhook.configured"),

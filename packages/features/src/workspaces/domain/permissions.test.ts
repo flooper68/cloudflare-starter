@@ -18,6 +18,7 @@ describe("permissions", () => {
     for (const action of Object.keys(ACTIONS) as Action[]) {
       expect(can("owner", action)).toBe(true);
     }
+    expect(can("member", "apiKeys.manage")).toBe(false);
     expect(can("member", "files.read")).toBe(true);
     expect(can("member", "files.write")).toBe(true);
     expect(can("member", "members.read")).toBe(true);

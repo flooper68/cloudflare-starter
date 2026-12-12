@@ -58,6 +58,15 @@ export const DATA_CATALOG: readonly DataEntity[] = [
     reason: "Own session metadata; never session tokens.",
   },
   {
+    table: "feedback",
+    scope: "user",
+    columns: ["id", "message", "created_at"],
+    userColumn: "user_id",
+    erase: "user-cascade",
+    reason:
+      "Personal feedback and any screenshot are exported to the sender alone and erased with their account.",
+  },
+  {
     table: "user_settings",
     scope: "user",
     columns: ["theme", "timezone", "locale", "avatar_key"],
@@ -90,6 +99,24 @@ export const DATA_CATALOG: readonly DataEntity[] = [
     erase: "user-cascade",
     reason:
       "Own memberships; owner workspace export includes membership roster.",
+  },
+  {
+    table: "workspace_api_keys",
+    scope: "workspace",
+    columns: [
+      "id",
+      "workspace_id",
+      "user_id",
+      "name",
+      "scope",
+      "created_at",
+      "expires_at",
+    ],
+    workspaceColumn: "workspace_id",
+    userColumn: "user_id",
+    erase: "user-cascade",
+    reason:
+      "Membership cascade removes credentials on departure, workspace or account deletion. Exports include metadata only.",
   },
   {
     table: "workspace_invitations",

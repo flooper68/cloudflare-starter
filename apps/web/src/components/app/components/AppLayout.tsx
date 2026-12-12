@@ -154,7 +154,8 @@ export function AppLayout() {
         />
         <div className="flex-1 overflow-y-auto">
           <div className="mx-auto flex max-w-5xl flex-col gap-8 px-6 py-8">
-            {pathname.startsWith("/app/settings") ? (
+            {pathname.startsWith("/app/settings") ||
+            pathname === "/app/feedback" ? (
               <Outlet />
             ) : (
               <WorkspaceGate />

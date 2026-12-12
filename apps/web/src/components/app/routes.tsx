@@ -13,6 +13,7 @@ import { ContainerDemoPage } from "./pages/ContainerDemoPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { DemosPage } from "./pages/DemosPage";
 import { EmailDemoPage } from "./pages/EmailDemoPage";
+import { FeedbackPage } from "./pages/FeedbackPage";
 import { MembersPage } from "./pages/MembersPage";
 import { NotificationPreferencesPage } from "./pages/NotificationPreferencesPage";
 import { NotificationsPage } from "./pages/NotificationsPage";
@@ -52,6 +53,12 @@ const membersRoute = createRoute({
   validateSearch: (search: Record<string, unknown>): { invite?: true } =>
     search.invite === true ? { invite: true } : {},
   component: MembersPage,
+});
+
+const feedbackRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "/app/feedback",
+  component: FeedbackPage,
 });
 
 const billingRoute = createRoute({
@@ -142,6 +149,7 @@ const routeTree = rootRoute.addChildren([
     membersRoute,
     billingRoute,
     trashRoute,
+    feedbackRoute,
     notesRoute,
     noteRoute,
     tasksRoute,

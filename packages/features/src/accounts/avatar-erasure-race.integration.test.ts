@@ -131,7 +131,7 @@ describe("avatar upload across account erasure", () => {
     await rememberErasureStorage(deps, {
       userId: person.id,
       workspaceIds: [],
-      includeAvatar: true,
+      includePersonalImages: true,
     });
     const later = {
       ...deps,

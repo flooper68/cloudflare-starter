@@ -51,6 +51,10 @@ const VALID: Record<AuditAction, AuditEventInput> = {
     action: "account.session_revoked",
     target: user,
   },
+  "feedback.sent": {
+    action: "feedback.sent",
+    target: { type: "feedback", id: "entry" },
+  },
   "account.avatar_updated": { action: "account.avatar_updated", target: user },
   "account.avatar_removed": { action: "account.avatar_removed", target: user },
   "workspace.updated": {
@@ -302,6 +306,22 @@ const VALID: Record<AuditAction, AuditEventInput> = {
       status: "active",
       provider: "stripe",
     },
+  },
+  "api_key.created": {
+    action: "api_key.created",
+    workspaceId: workspace,
+    target: { type: "api_key", id: "key-1" },
+    metadata: { scope: "notes.read", days: 30 },
+  },
+  "api_key.revoked": {
+    action: "api_key.revoked",
+    workspaceId: workspace,
+    target: { type: "api_key", id: "key-1" },
+  },
+  "api_key.authenticated": {
+    action: "api_key.authenticated",
+    workspaceId: workspace,
+    target: { type: "api_key", id: "key-1" },
   },
   "webhook.configured": {
     action: "webhook.configured",

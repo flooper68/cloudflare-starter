@@ -149,7 +149,8 @@ export const RATE_LIMIT_POLICIES = {
     scope: "user",
     enforcer: "edge",
     binding: "RL_UPLOAD",
-    description: "File uploads: POST /api/files and storage.createUpload",
+    description:
+      "File uploads: POST /api/files, storage.createUpload and feedback.send",
   },
   "mcp.ip": {
     // High: MCP clients such as Claude call from shared server IPs.
@@ -158,8 +159,7 @@ export const RATE_LIMIT_POLICIES = {
     scope: "ip",
     enforcer: "edge",
     binding: "RL_MCP_IP",
-    description:
-      "Every /mcp request, per IP, before the token is verified (MCP clients share server IPs)",
+    description: "MCP and API key requests per IP before authentication",
   },
   "mcp.user": {
     limit: 120,
@@ -168,7 +168,7 @@ export const RATE_LIMIT_POLICIES = {
     enforcer: "edge",
     binding: "RL_MCP_USER",
     description:
-      "Every /mcp request, per token user; tool calls that mutate also count against their mutation policy",
+      "MCP and API key requests per user. Writes also count against their mutation policy.",
   },
   "token.lookup": {
     limit: 30,
@@ -276,6 +276,7 @@ export type RateLimitPolicyId = keyof typeof RATE_LIMIT_POLICIES;
 
 /** The policy of a tRPC mutation that is not `mutation.user`, by procedure path. */
 export const PROCEDURE_POLICIES: Readonly<Record<string, RateLimitPolicyId>> = {
+  "feedback.send": "upload.user",
   "storage.createUpload": "upload.user",
   // Mails a link to a typed-in address.
   "workspace.invitations.create": "invitation.send",

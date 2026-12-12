@@ -10,6 +10,7 @@ import { createMcpHandler } from "@modelcontextprotocol/server";
 import { createLocalJWKSet, type JWTPayload, jwtVerify } from "jose";
 
 import { buildRequiredConfig } from "@/lib/env";
+import { apiKeyContext } from "@/server/api-key-context";
 import { AUTH_BASE_PATH, mcpResource, readyAuth } from "@/server/auth";
 import { getDb } from "@/server/db";
 import type { AppEnv } from "@/server/env";
@@ -119,6 +120,18 @@ export async function handleMcp(
     ?.trim();
   if (!token) return unauthorized(appUrl);
 
+  if (token.startsWith("wk_")) {
+    const ctx = await apiKeyContext(token, env, requestContext, refuse);
+    if (!ctx) return unauthorized(appUrl, "invalid_token");
+    if (ctx instanceof Response) return ctx;
+    return serveMcp(request, appUrl, ctx, {
+      token,
+      clientId: ctx.apiKey.id,
+      scopes: [ctx.apiKey.scope],
+      expiresAt: Math.floor(ctx.apiKey.expiresAt.getTime() / 1000),
+    });
+  }
+
   let claims: JWTPayload;
   try {
     claims = await verifyAccessToken(env, appUrl, token);
@@ -182,6 +195,25 @@ export async function handleMcp(
     authSessionId,
     agentClientId,
   });
+  return serveMcp(request, appUrl, context, {
+    token,
+    clientId: agentClientId,
+    scopes: typeof claims.scope === "string" ? claims.scope.split(" ") : [],
+    ...(typeof claims.exp === "number" ? { expiresAt: claims.exp } : {}),
+  });
+}
+
+async function serveMcp(
+  request: Request,
+  appUrl: string,
+  context: ReturnType<typeof createAppContext>,
+  authInfo: {
+    token: string;
+    clientId: string;
+    scopes: string[];
+    expiresAt?: number;
+  }
+) {
   const handler = createMcpHandler(
     () => buildMcpServer(callerInSpan(context), context),
     {
@@ -192,10 +224,7 @@ export async function handleMcp(
 
   const response = await handler.fetch(request, {
     authInfo: {
-      token,
-      clientId: agentClientId,
-      scopes: typeof claims.scope === "string" ? claims.scope.split(" ") : [],
-      ...(typeof claims.exp === "number" ? { expiresAt: claims.exp } : {}),
+      ...authInfo,
       resource: new URL(mcpResource(appUrl)),
     },
   });

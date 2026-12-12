@@ -568,7 +568,7 @@ index 95c808f..233fea6 100644
 @@ -15,3 +15,2 @@ import {
    getAnalyticsReport,
 -  getDemoStats,
-   getUserDetail,
+   getFeedbackImage,
 @@ -115,13 +114,5 @@ export const adminRouter = router({
    overview: router({
 -    get: adminProcedure.query(async ({ ctx }) => ({

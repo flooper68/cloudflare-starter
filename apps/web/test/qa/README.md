@@ -271,13 +271,14 @@ Mail: the notification mails above; **digest** (next day); none after unsubscrib
 
 ### Settings: profile, avatar, email change, sessions, connected accounts
 
-Guides: [how-to-use-settings.md](../../../../docs/guides/how-to-use-settings.md), [how-to-define-branding.md](../../../../docs/guides/how-to-define-branding.md) (appearance only).
+Guides: [how-to-use-settings.md](../../../../docs/guides/how-to-use-settings.md), [workspace API keys](../../../../docs/guides/how-to-use-api-keys.md), [how-to-define-branding.md](../../../../docs/guides/how-to-define-branding.md) (appearance only).
 
 1. Settings → Account: change the name; upload an avatar (PNG under the size limit), then remove it.
 2. Change the email to `qa+<runId>-a2@qa.flooper.me`. A verified account gets **Confirm email change** at its current address; its link sends **Verify your email** to the new address, and that link changes the address (marked verified) and signs in. Sign out and sign in with the new address. (An unverified account gets only the **Verify your email** at the new address. If the new address already has an account, no mail is sent and the page answers the same.)
 3. Settings → Security: sessions lists this browser context and a second one A signed in from; revoke the other one (that context is signed out on its next request).
 4. Connected accounts: lists the email/password method (and Google if it is enabled for the environment).
 5. Settings → Appearance: dark, light and system theme; the change persists after a reload.
+6. Settings → API keys on a new owner account shows no keys. Enter a name and confirm creation is enabled without issuing a production credential.
 
 Expected: the header avatar and name update at once; an oversize or non-image avatar is refused.
 Mail: **Confirm email change** (to the current address), then **Verify your email** (to the new address).
@@ -333,6 +334,10 @@ Guides: [how-to-use-admin-portal.md](../../../../docs/guides/how-to-use-admin-po
 
 Expected: destructive actions ask for a recent sign-in (and the admin's second factor when enrolled); an admin cannot act on their own account.
 Mail: **Your password was changed** or security notices only if those actions are taken; none for suspension.
+
+### Feedback
+
+Using the run’s account, send a message and a test PNG from **Send feedback**. Open **Admin › Feedback** as the QA admin. Check that the run’s own message appears and its screenshot opens. The [feedback guide](../../../../docs/features/feedback.md) covers storage and access.
 
 ### Analytics
 
