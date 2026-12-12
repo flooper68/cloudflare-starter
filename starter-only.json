@@ -440,12 +440,15 @@
     {
       "id": "walkthrough-videos",
       "title": "The starter's walkthrough videos",
-      "why": "The recorded videos show the starter itself (its tour, Agents & MCP, the home page's loops): their scripts, catalogue entries and manifest entries; the docs' ::video directives stay and show their posters. A project records videos of its own product, or none. The pipeline stays: the recorder, the seed's structure, the upload, the /media route, the player and the workflow.",
+      "why": "The recorded videos show the starter itself (its tour, Agents & MCP, API keys, webhooks, feedback and the home page's loops): their scripts, catalogue entries and manifest entries; the docs' ::video directives stay and show their posters. A project records videos of its own product, or none. The pipeline stays: the recorder, the seed's structure, the upload, the /media route, the player and the workflow.",
       "status": "active",
       "default": true,
       "delete": [
         "apps/web/media/videos/tour.ts",
         "apps/web/media/videos/agents.ts",
+        "apps/web/media/videos/api-keys.ts",
+        "apps/web/media/videos/feedback.ts",
+        "apps/web/media/videos/webhooks.ts",
         "apps/web/media/videos/loops.ts"
       ],
       "files": [

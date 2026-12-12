@@ -95,9 +95,30 @@ test("settings persists profile, image and preferences, then renames and deletes
   await expect(page.getByLabel("Time zone")).toHaveValue("Europe/Prague");
   // A palette choice must survive the open form's next save, including its unsaved edits.
   await page.getByLabel("Time zone").fill("Europe/Paris");
+  let releaseTheme: () => void = () => {};
+  const waitForTheme = new Promise<void>((resolve) => {
+    releaseTheme = resolve;
+  });
+  await page.route(
+    /account\.settings\.update/,
+    async (route) => {
+      await waitForTheme;
+      await route.continue();
+    },
+    { times: 1 }
+  );
   await page.keyboard.press("ControlOrMeta+k");
   await page.keyboard.type("switch to the dark theme");
   await page.keyboard.press("Enter");
+  try {
+    await expect(page.getByLabel("Theme", { exact: true })).toBeDisabled();
+    await expect(page.getByLabel("Time zone")).toBeEditable();
+    await expect(
+      page.getByRole("button", { name: "Save preferences" })
+    ).toBeDisabled();
+  } finally {
+    releaseTheme();
+  }
   await expect(page.getByLabel("Theme", { exact: true })).toContainText("Dark");
   await expect(page.getByLabel("Time zone")).toHaveValue("Europe/Paris");
   await Promise.all([

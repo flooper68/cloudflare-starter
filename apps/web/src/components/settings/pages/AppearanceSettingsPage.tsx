@@ -76,6 +76,7 @@ export function AppearanceSettingsPage() {
               >
                 <Field label="Theme">
                   <Select
+                    disabled={switching || saving}
                     value={theme}
                     onValueChange={(value) =>
                       setTheme(value as "system" | "light" | "dark")

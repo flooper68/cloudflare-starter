@@ -149,6 +149,19 @@ function missing(component: Component): string[] {
 }
 
 describe("starter-only.json", () => {
+  it("removes all registered starter walkthrough implementations", () => {
+    const videos = active.find(
+      (component) => component.id === "walkthrough-videos"
+    );
+    if (!videos) return;
+    const directory = "apps/web/media/videos";
+    const source = read(`${directory}/index.ts`);
+    for (const [, module] of source.matchAll(/from "\.\/([\w-]+)"/g)) {
+      if (module !== "types")
+        expect(videos.delete).toContain(`${directory}/${module}.ts`);
+    }
+  });
+
   it("is well formed", () => {
     expect(validateManifest(manifest)).toEqual([]);
     expect(manifest.components.length).toBeGreaterThan(0);

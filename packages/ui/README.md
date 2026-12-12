@@ -42,7 +42,7 @@ server code belongs in [`packages/features`](../features/README.md).
 A React component that an Astro page server-renders and hydrates (`client:load`,
 `client:idle`, `client:visible`) shows its buttons before React can handle them; a click in
 that window used to do nothing. Export such an island through `hydrationGated`
-(`src/lib/hydration.tsx`): inside it, `Button` (and `IconButton`) and `Checkbox` render
+(`src/lib/hydration.tsx`): inside it, `Button`, `IconButton`, `Input` and `Checkbox` render
 `disabled` with `aria-busy` until React has hydrated, and dim only after 400 ms, so a fast load does
 not flicker. A disabled submit button also blocks the browser's own submission of the form
 (Enter in a field), which would put the fields in the URL. Outside a gate nothing changes:

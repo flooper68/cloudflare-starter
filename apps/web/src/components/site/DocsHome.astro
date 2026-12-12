@@ -155,6 +155,19 @@ const INTENTS = [
     transition: border-color 0.15s;
   }
 
+  @media (min-width: 640px) {
+    .docs-intents li:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .docs-intents li:last-child .docs-intent {
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+  }
+
   .docs-intent:hover {
     border-color: var(--ui-line-strong);
   }
