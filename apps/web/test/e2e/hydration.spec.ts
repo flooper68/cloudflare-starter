@@ -40,12 +40,18 @@ test("a click before the island hydrates waits for it and takes effect", async (
     page.getByRole("button", { name: "Verify", exact: true })
   ).toBeDisabled();
 
+  const code = page.getByLabel("Verification code");
+  await expect(code).toBeDisabled();
+  await expect(code).toHaveAttribute("aria-busy", "true");
   // Click first, then let the scripts (and hydration) through.
   const click = toggle.click();
   release();
   await click;
 
-  await expect(page.getByLabel("Recovery code")).toBeVisible();
+  const recovery = page.getByLabel("Recovery code");
+  await expect(recovery).toBeEditable();
+  await recovery.fill("example-code");
+  await expect(recovery).toHaveValue("example-code");
   await expect(
     page.getByRole("button", { name: "Use authenticator" })
   ).toBeEnabled();

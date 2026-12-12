@@ -12,6 +12,7 @@ import {
   toast,
 } from "@cloudflare-starter/ui";
 import { useEffect, useState } from "react";
+import { themeUpdates } from "@/components/shared/spa/theme-updates";
 import { trpc } from "@/lib/trpc/client";
 import { useAsync } from "@/lib/use-async";
 
@@ -24,6 +25,15 @@ export function AppearanceSettingsPage() {
   const [timezone, setTimezone] = useState("UTC");
   const [locale, setLocale] = useState("en");
   const [saving, setSaving] = useState(false);
+  const [switching, setSwitching] = useState(themeUpdates.pending);
+  useEffect(
+    () =>
+      themeUpdates.subscribe((pending, saved) => {
+        setSwitching(pending);
+        if (saved) setTheme(saved);
+      }),
+    []
+  );
   useEffect(() => {
     if (loaded.data) {
       setTheme(loaded.data.theme);
@@ -52,6 +62,7 @@ export function AppearanceSettingsPage() {
                 className="space-y-4"
                 onSubmit={(event) => {
                   event.preventDefault();
+                  if (themeUpdates.pending || saving) return;
                   setSaving(true);
                   void trpc.account.settings.update
                     .mutate({ theme, timezone, locale })
@@ -95,7 +106,7 @@ export function AppearanceSettingsPage() {
                     onChange={(event) => setLocale(event.target.value)}
                   />
                 </Field>
-                <Button type="submit" disabled={saving}>
+                <Button type="submit" disabled={saving || switching}>
                   Save preferences
                 </Button>
               </form>

@@ -74,12 +74,19 @@ function Destination({
   readonly children: ReactNode;
 }) {
   return (
-    <Card className="flex flex-col gap-3">
-      <div className="flex items-center gap-2 text-fg-muted [&_svg]:size-4">
-        {icon}
+    <Card className="flex flex-col gap-3 sm:p-5">
+      <div className="flex items-center gap-3">
+        <span
+          className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-subtle text-accent-text [&_svg]:size-4"
+          aria-hidden
+        >
+          {icon}
+        </span>
         <CardTitle>{title}</CardTitle>
       </div>
-      <CardDescription className="grow">{description}</CardDescription>
+      <CardDescription className="grow leading-6">
+        {description}
+      </CardDescription>
       <div>{children}</div>
     </Card>
   );
@@ -97,14 +104,13 @@ export function DashboardPage() {
   const checklist = useChecklist(active?.id ?? "", shared);
 
   return (
-    <section className="space-y-8">
+    <section className="space-y-6">
       <div className="space-y-1">
-        <h2 className="text-xl font-semibold text-fg">
+        <h2 className="text-2xl font-semibold tracking-tight text-fg [overflow-wrap:anywhere] sm:text-3xl">
           Welcome{user?.name ? `, ${user.name}` : ""}
         </h2>
-        <p className="text-sm text-fg-muted">
-          Everything the starter sets up, working in{" "}
-          {active?.name ?? "your workspace"}.
+        <p className="text-sm text-fg-muted [overflow-wrap:anywhere]">
+          {active?.name ?? "Your workspace"}
         </p>
       </div>
 
@@ -123,7 +129,7 @@ export function DashboardPage() {
               id: "verify-email",
               title: "Verify your email",
               description:
-                "Confirms the address that password resets and notifications go to.",
+                "Get password resets and notifications at this address.",
               done: state.emailVerified,
               action: action("/verify-email", "Verify"),
             },
@@ -134,7 +140,7 @@ export function DashboardPage() {
                     id: "invite",
                     title: "Invite a teammate",
                     description: shared
-                      ? "Members share the workspace's files and trash, and get notified."
+                      ? "Share files and updates in this workspace."
                       : "Create a shared workspace from the workspace menu, then invite people to it.",
                     done: state.members > 1,
                     action: shared
@@ -153,8 +159,7 @@ export function DashboardPage() {
             {
               id: "note",
               title: "Write your first note",
-              description:
-                "Notes is a placeholder app: a full feature with its API, MCP tools, audit, limits and trash.",
+              description: "Save an idea and try finding it with Search.",
               done: state.notes > 0,
               action: action("/app/notes", "Open Notes"),
             },
@@ -162,7 +167,7 @@ export function DashboardPage() {
           return (
             <GettingStartedChecklist
               steps={steps}
-              description="A few steps that show each part of the starter working."
+              description="Set up your account and explore your workspace."
             />
           );
         }}

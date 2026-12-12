@@ -1,5 +1,6 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from "react";
 
+import { useHydrating } from "../lib/hydration";
 import { controlBase, controlSize } from "../lib/styles";
 import { cn } from "../lib/utils";
 
@@ -21,11 +22,18 @@ export function Input({
   trailing,
   ...props
 }: InputProps) {
+  const hydrating = useHydrating();
+  const field = {
+    ...props,
+    disabled: hydrating || props.disabled,
+    "aria-busy": hydrating || props["aria-busy"],
+    "data-hydrating": hydrating || undefined,
+  };
   if (!leading && !trailing) {
     return (
       <input
         className={cn(controlBase, controlSize[size], className)}
-        {...props}
+        {...field}
       />
     );
   }
@@ -44,7 +52,7 @@ export function Input({
           leading && "pl-8",
           trailing && "pr-8"
         )}
-        {...props}
+        {...field}
       />
       {trailing ? (
         <span className="absolute right-2 flex text-fg-subtle [&_svg]:size-4">

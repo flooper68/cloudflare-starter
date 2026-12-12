@@ -13,7 +13,7 @@ export const controlBase = [
   "placeholder:text-fg-subtle transition-[border-color,box-shadow] duration-100",
   "hover:border-line-strong focus-visible:border-accent",
   "aria-invalid:border-danger aria-invalid:focus-visible:ring-danger/40",
-  "disabled:cursor-not-allowed disabled:opacity-50",
+  "disabled:cursor-not-allowed disabled:opacity-50 data-hydrating:opacity-100 data-hydrating:animate-hydrating",
   focusRing,
 ].join(" ");
 

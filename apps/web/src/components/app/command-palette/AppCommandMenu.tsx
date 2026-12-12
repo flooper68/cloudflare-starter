@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { useAuth } from "@/components/shared/spa/auth-context";
+import { themeUpdates } from "@/components/shared/spa/theme-updates";
 import { useWorkspace } from "@/components/shared/spa/workspace-context";
 import { trackClientEvent } from "@/lib/analytics";
 import { trpc } from "@/lib/trpc/client";
@@ -62,7 +62,6 @@ export function AppCommandMenu() {
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const auth = useAuth();
   const { mode, list, active, switchTo } = useWorkspace();
   const navContext = useNavContext();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -70,7 +69,6 @@ export function AppCommandMenu() {
   const closedBySelection = useRef(false);
   const [shortcut] = useState(shortcutKeys);
   const [theme, setTheme] = useState(currentTheme);
-  const settings = useRef(auth.settings);
 
   useEffect(() => {
     if (!open) return;
@@ -106,18 +104,25 @@ export function AppCommandMenu() {
   }
 
   async function toggleTheme() {
+    if (themeUpdates.pending) return;
+    themeUpdates.start();
+    const previous = document.documentElement.dataset.theme;
     const next = currentTheme() === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     setTheme(next);
-    const saved = settings.current;
-    if (!saved) return;
     try {
-      await trpc.account.settings.update.mutate({ ...saved, theme: next });
-      settings.current = { ...saved, theme: next };
+      const { locale, timezone } = await trpc.account.settings.get.query();
+      const preferences = { locale, timezone, theme: next } as const;
+      await trpc.account.settings.update.mutate(preferences);
+      themeUpdates.finish(next);
     } catch (error) {
+      if (previous === undefined) delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = previous;
+      setTheme(currentTheme());
       toast.error(
         error instanceof Error ? error.message : "Couldn't save the theme"
       );
+      themeUpdates.finish();
     }
   }
 

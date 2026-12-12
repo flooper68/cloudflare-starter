@@ -551,8 +551,8 @@ export function SidebarItem({
         if (isMobile) setMobileOpen(false);
       }}
       className={cn(
-        "relative flex h-7 items-center gap-2 rounded-md text-sm text-fg-muted transition-colors",
-        "hover:bg-hover hover:text-fg data-[active]:bg-active data-[active]:text-fg",
+        "relative flex h-8 items-center gap-2.5 rounded-md text-sm text-fg-muted transition-colors max-md:h-11",
+        "hover:bg-hover hover:text-fg data-[active]:bg-accent-subtle data-[active]:font-semibold data-[active]:text-fg data-[active]:[&_svg]:text-accent-text",
         "[&_svg]:size-4 [&_svg]:shrink-0",
         collapsed ? "w-8 justify-center" : "w-full px-2",
         inset && !collapsed && "pl-7",
@@ -730,7 +730,7 @@ export function AppTopBar({
   return (
     <header
       className={cn(
-        "flex h-11 shrink-0 items-center gap-2 border-b border-line px-3",
+        "flex h-13 shrink-0 items-center gap-2 border-b border-line bg-surface px-3 sm:px-4",
         className
       )}
     >
