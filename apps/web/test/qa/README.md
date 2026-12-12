@@ -270,7 +270,7 @@ Mail: the notification mails above; **digest** (next day); none after unsubscrib
 
 ### Settings: profile, avatar, email change, sessions, connected accounts
 
-Guides: [how-to-use-settings.md](../../../../docs/guides/how-to-use-settings.md), [how-to-define-branding.md](../../../../docs/guides/how-to-define-branding.md) (appearance only).
+Guides: [how-to-use-settings.md](../../../../docs/guides/how-to-use-settings.md), [workspace API keys](../../../../docs/guides/how-to-use-api-keys.md), [how-to-define-branding.md](../../../../docs/guides/how-to-define-branding.md) (appearance only).
 
 1. Settings → Account: change the name; upload an avatar (PNG under the size limit), then remove it.
 2. Change the email to `qa+<runId>-a2@qa.flooper.me`. A verified account gets **Confirm email change** at its current address; its link sends **Verify your email** to the new address, and that link changes the address (marked verified) and signs in. Sign out and sign in with the new address. (An unverified account gets only the **Verify your email** at the new address. If the new address already has an account, no mail is sent and the page answers the same.)
