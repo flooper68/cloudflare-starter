@@ -20,7 +20,7 @@ import FeatureMap from "@/components/site/FeatureMap.astro";
 const INTENTS = [
   {
     title: "Start",
-    line: "Run it locally, then deploy. About ten minutes.",
+    line: "Run locally, then deploy to Cloudflare.",
     href: "/docs/start/run-locally/",
     icon: Rocket,
   },
@@ -69,8 +69,7 @@ const INTENTS = [
       What do you want to do?
     </h1>
     <p class="text-sm text-fg-muted">
-      Build a small app your agents can use. Start here, or jump straight to a
-      feature.
+      Start a project or explore a working integration in the demo.
     </p>
   </header>
 
@@ -89,6 +88,24 @@ const INTENTS = [
       }
     </ul>
   </nav>
+
+  <section aria-labelledby="docs-integrations" class="flex flex-col gap-3">
+    <h2 id="docs-integrations" class="text-lg font-semibold tracking-tight text-fg">
+      Try the integrations
+    </h2>
+    <div class="grid gap-3 sm:grid-cols-3">
+      {[
+        { href: "/docs/guides/how-to-use-api-keys/", title: "API keys", detail: "Let a script read notes in one workspace." },
+        { href: "/docs/features/webhooks/", title: "Outgoing webhooks", detail: "Follow a signed event from edit to delivery." },
+        { href: "/docs/features/feedback/", title: "Feedback", detail: "Send an idea privately to the app admins." },
+      ].map(({ href, title, detail }) => (
+        <a class="docs-intent" href={href}>
+          <span class="text-sm font-semibold text-accent-text">{title} →</span>
+          <span class="text-sm text-fg-muted">{detail}</span>
+        </a>
+      ))}
+    </div>
+  </section>
 
   <section aria-labelledby="docs-map-title" class="flex flex-col gap-3">
     <div class="flex flex-col gap-1">

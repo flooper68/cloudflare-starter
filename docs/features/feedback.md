@@ -4,6 +4,8 @@
 
 Any signed-in person can send an idea or report a problem. The message belongs to their account and goes to platform admins. A workspace owner cannot read it through a workspace export.
 
+::video{id="feedback" poster="feedback" title="Send an idea and review it in Admin"}
+
 ## Send a message
 
 1. Choose **Send feedback** in the sidebar or command palette.

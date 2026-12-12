@@ -12,7 +12,7 @@
 <h3 align="center">Ship an agent-native app today.</h3>
 
 <p align="center">
-  A starter for small, agent-native apps. Sign-in, workspaces, billing and an agent endpoint with access already solved, running on one Cloudflare account for $5 a month plus usage.
+  Build on Cloudflare with sign-in, workspaces, billing and MCP built in. Give scripts scoped access, send signed webhooks and collect feedback from your users.
 </p>
 
 <p align="center">
@@ -27,6 +27,13 @@
     <img src="docs/assets/readme/tour.webp" alt="A tour of the demo app: sign in, connect an agent, invite the team, plans, admin and health" width="800">
   </a>
 </p>
+
+## Try a complete workflow
+
+1. Create a note in the [demo](https://starter.flooper.me/sign-up). Demo accounts and data expire after seven days.
+2. As a workspace owner, give a script [read access to Notes](docs/guides/how-to-use-api-keys.md). Revoke the key when you finish.
+3. Subscribe to note changes in [Webhooks](docs/features/webhooks.md). The demo uses a simulator. Your own deployment can deliver to approved HTTPS receivers.
+4. Choose [Send feedback](docs/features/feedback.md) to share an idea privately with platform admins. A screenshot is optional.
 
 ## What you get
 

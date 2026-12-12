@@ -144,13 +144,13 @@ Its script is `feature-map.ts`, the `<feature-map>` custom element. Positions ar
 
 ## Roadmap
 
-> **Starter-only, removed by `starter:strip`** (`marketing`): the roadmap lists the starter's own next features. The strip removes them from the feature data and empties `ROADMAP`, so the page says nothing is planned and the home page leaves out What's next ([how-to-start-a-project.md](../guides/how-to-start-a-project.md)).
+> **Starter-only, removed by `starter:strip`** (`marketing`): the roadmap lists the starter's own next features. The current roadmap has no pending features. The home page leaves out What's next, and the roadmap links to the delivered features ([how-to-start-a-project.md](../guides/how-to-start-a-project.md)).
 
 `/docs/roadmap/` is [docs/roadmap.md](../roadmap.md) (its title and intro) with the roadmap under it: `[...slug].astro` renders `DocsRoadmap.astro` for the file `DOCS.roadmap` names, a numbered timeline of `ROADMAP` from the [feature data](#feature-data), each item with its group, a **Planned** badge, its one line, its points and a link to the group's docs; its items are also the page's "On this page" headings. The page is in the navigation's Start section, next to the changelog; the home page's What's next and the footer link to it.
 
 - **Add an item:** a feature with `status: "planned"` and `docs: "roadmap"` in `RAW`, and an entry in `ROADMAP` where it comes in the order. It shows as **Planned** on the feature map too.
 - **Ship one:** set its status to `built`, point `docs` at its page, and remove it from `ROADMAP`; `features.test.ts` fails while a roadmap item is not `planned`.
-- In the starter, the strip's text operations on `apps/web/src/content/features.ts` (in `starter-only.json`, `marketing`) quote the planned block and `ROADMAP` exactly: change them with the data, or `test/architecture/starter-only.test.ts` fails.
+- When adding future starter-only plans, include matching strip operations in `starter-only.json` so new projects keep their own roadmap.
 
 ## Changelog
 

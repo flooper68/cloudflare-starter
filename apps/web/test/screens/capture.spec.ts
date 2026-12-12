@@ -144,7 +144,7 @@ test("seed the demo world", async ({ page }) => {
   test.setTimeout(240_000);
   // SKIP_SEED=1 reuses the last run's session (iterating on one shot).
   if (process.env.SKIP_SEED === "1" && existsSync(SESSION)) return;
-  await seedDemo(page);
+  await seedDemo(page, { persistTo: process.env.MEDIA_STATE_DIR });
   mkdirSync(dirname(SESSION), { recursive: true });
   await page.context().storageState({ path: SESSION });
 });

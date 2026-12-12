@@ -35,12 +35,13 @@ export const LINKS = {
 export const HERO = {
   eyebrow: {
     tag: "New",
-    text: "Connected agents: see and disconnect every agent",
+    text: "API keys, webhooks and feedback",
   },
   title: "Ship an agent-native app today.",
   description:
-    "A starter for small, agent-native apps. Sign-in, workspaces, billing and an agent endpoint with access already solved, running on one Cloudflare account for $5 a month plus usage.",
-  demoLine: "The demo is this starter, deployed. Already have an account?",
+    "Build on Cloudflare with sign-in, workspaces, billing and MCP built in. Give scripts scoped access, send signed webhooks and collect feedback from your users.",
+  demoLine:
+    "Demo accounts at starter.flooper.me expire after 7 days. Already have an account?",
   sceneLabel:
     "One app in the middle, with agents and people sending it requests, and the database, file storage, jobs, email and analytics beside it.",
 } as const;
@@ -49,7 +50,7 @@ export const SECTIONS = {
   pillars: {
     kicker: "What you get",
     title: "Four things you don't have to build",
-    lead: "Start from a working app, not an empty folder. Good for a personal CRM, a team notes tool, or an internal tool your agents act on.",
+    lead: "Try a shared workspace, connect a script to Notes or invite an agent to work alongside your team.",
   },
   map: {
     kicker: "Feature map",
@@ -75,7 +76,7 @@ export const SECTIONS = {
   },
   closing: {
     title: "Start from a working app",
-    lead: "Try the demo, then clone the repo. Your agents can use it the day you deploy.",
+    lead: "Explore the demo, then create your own repository from the template.",
   },
 } as const;
 

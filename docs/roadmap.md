@@ -1,5 +1,11 @@
 # Roadmap
 
-The features planned for v1 are available. [API keys](guides/how-to-use-api-keys.md) let scripts work with notes in one workspace. [Outgoing webhooks](features/webhooks.md) deliver signed events when notes change. [Feedback](features/feedback.md) lets people share a message and an optional screenshot with the team.
+The three features selected for v1 work together in the Notes example. Try them in the [demo](https://starter.flooper.me/sign-up) or [start your own project](guides/how-to-start-a-project.md).
 
-The next step is a desktop and mobile UX review, visual polish and a final check of the full experience before v1. See the [changelog](../CHANGELOG.md) for what shipped.
+| Goal                                  | Start here                                               |
+| ------------------------------------- | -------------------------------------------------------- |
+| Connect a script to one workspace     | [Create a scoped API key](guides/how-to-use-api-keys.md) |
+| Notify another service about a change | [Test a signed webhook](features/webhooks.md)            |
+| Tell the team about a problem         | [Send feedback with a screenshot](features/feedback.md)  |
+
+The [changelog](../CHANGELOG.md) covers the visual updates, new settings and steps for existing installations.
