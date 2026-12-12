@@ -59,9 +59,9 @@ export const SHOTS: readonly Shot[] = [
   {
     id: "dashboard",
     path: "/app/dashboard",
-    alt: "The dashboard of the sample workspace, with the getting-started checklist",
+    alt: "The workspace guide and getting-started checklist",
     phone: true,
-    ready: (page) => page.getByRole("main"),
+    ready: (page) => page.getByRole("list", { name: "Get started" }),
     callouts: (page) => [
       page.getByRole("button", { name: /workspace menu$/ }),
       page
@@ -167,7 +167,15 @@ export const SHOTS: readonly Shot[] = [
     id: "settings-account",
     path: "/app/settings/account",
     alt: "Settings › Account: profile, avatar and email",
+    phone: true,
     ready: h2(/Account/),
+  },
+  {
+    id: "settings-appearance",
+    path: "/app/settings/appearance",
+    alt: "Theme, time zone and language preferences",
+    phone: true,
+    ready: (page) => page.getByRole("button", { name: "Save preferences" }),
   },
   {
     id: "members",
@@ -264,14 +272,26 @@ export const SHOTS: readonly Shot[] = [
   {
     id: "admin-overview",
     path: "/admin/overview",
-    alt: "The admin overview: counts, health and the database",
-    ready: (page) => page.getByRole("main"),
+    alt: "Admin sections, activity and health checks",
+    phone: true,
+    ready: (page) => page.getByRole("button", { name: "Check again" }),
   },
   {
     id: "admin-users",
     path: "/admin/users",
     alt: "The admin portal's user list",
-    ready: (page) => page.getByRole("main"),
+    ready: (page) => page.getByRole("searchbox", { name: "Search users" }),
+    prepare: async (page) => {
+      // Keep other local accounts out of the picture, even on a reused database.
+      const filtered = page.waitForResponse((response) =>
+        response.url().includes("admin.users.list")
+      );
+      const search = page.getByRole("searchbox", { name: "Search users" });
+      await search.fill("@demo.test");
+      await filtered;
+      await page.getByText("grace@demo.test", { exact: true }).waitFor();
+      await search.blur();
+    },
   },
   {
     id: "admin-flags",

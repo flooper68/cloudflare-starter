@@ -72,18 +72,6 @@ export const settingsSections: readonly SettingsSection[] = [
     visible: () => true,
   },
   {
-    id: "webhooks",
-    label: "Webhooks",
-    title: "Outgoing webhooks",
-    to: "/app/settings/webhooks",
-    group: "workspace",
-    keywords: ["events", "deliveries", "subscriptions"],
-    visible: (context) =>
-      !context.impersonating &&
-      context.hasWorkspace &&
-      clientCan(context.role, "webhooks.manage"),
-  },
-  {
     id: "workspace",
     label: "Workspace",
     title: "Workspace settings",
@@ -105,5 +93,17 @@ export const settingsSections: readonly SettingsSection[] = [
       !context.impersonating &&
       context.hasWorkspace &&
       clientCan(context.role, "apiKeys.manage"),
+  },
+  {
+    id: "webhooks",
+    label: "Webhooks",
+    title: "Outgoing webhooks",
+    to: "/app/settings/webhooks",
+    group: "workspace",
+    keywords: ["events", "deliveries", "subscriptions"],
+    visible: (context) =>
+      !context.impersonating &&
+      context.hasWorkspace &&
+      clientCan(context.role, "webhooks.manage"),
   },
 ];

@@ -26,7 +26,7 @@ import {
 } from "../../src/docs/kit/shots";
 import { expect, test } from "../e2e/fixtures";
 import { open } from "../e2e/helpers";
-import { DEMO, seedDemo } from "../seed/demo";
+import { seedDemo } from "../seed/demo";
 import { SHOTS, type Shot } from "./shots";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
@@ -140,11 +140,15 @@ async function measure(
 
 test.describe.configure({ mode: "default" });
 
+// Use the seed's own day so newly created notes never appear dated in the future.
+let captureTime = new Date();
+
 test("seed the demo world", async ({ page }) => {
   test.setTimeout(240_000);
   // SKIP_SEED=1 reuses the last run's session (iterating on one shot).
   if (process.env.SKIP_SEED === "1" && existsSync(SESSION)) return;
   await seedDemo(page, { persistTo: process.env.MEDIA_STATE_DIR });
+  captureTime = new Date();
   mkdirSync(dirname(SESSION), { recursive: true });
   await page.context().storageState({ path: SESSION });
 });
@@ -166,7 +170,7 @@ for (const shot of SHOTS.filter((entry) => !only || only.includes(entry.id))) {
       const page = await context.newPage();
       // One fixed "now" for the browser, so relative times ("2 days left", "yesterday")
       // read the same in every capture.
-      await page.clock.setFixedTime(DEMO.now);
+      await page.clock.setFixedTime(captureTime);
       await show(page, shot);
       const png = await page.screenshot({
         animations: "disabled",

@@ -19,6 +19,8 @@ Open **Settings** above the profile menu. Personal settings apply to your accoun
 
 The sun or moon in either top bar changes your saved theme. Choose **System** in **Appearance & language** to follow your device. Changes also apply to other open app and admin tabs for the same account.
 
+::shot{id="settings-appearance" alt="Theme, time zone and language preferences"}
+
 Workspace owners using their own account can also manage [API keys](how-to-use-api-keys.md) and [outgoing webhooks](../features/webhooks.md).
 
 ## Add a settings section
