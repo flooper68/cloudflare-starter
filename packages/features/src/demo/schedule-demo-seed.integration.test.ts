@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { demoOn } from "../../test/demo-fixtures";
+import { demoOn, demoPolicy } from "../../test/demo-fixtures";
 import { testRequestContext, useCaseDeps } from "../../test/fixtures";
 import { scheduleDemoSeed } from "./schedule-demo-seed";
 
@@ -38,10 +38,9 @@ describe("scheduleDemoSeed", () => {
   });
 
   it("only exempts the configured exact QA domain", async () => {
-    const demo = demoOn();
     for (const [ownerEmail, policy] of [
-      ["visitor@sub.qa.flooper.test", demo.policy],
-      ["qa+run@qa.flooper.test", { ...demo.policy, qaEmailDomain: null }],
+      ["visitor@sub.qa.flooper.test", demoPolicy],
+      ["qa+run@qa.flooper.test", { ...demoPolicy, qaEmailDomain: null }],
     ] as const) {
       const deps = { ...useCaseDeps(), demo: demoOn({ policy }) };
       expect(await scheduleDemoSeed(deps, { ...input, ownerEmail })).toBe(true);
