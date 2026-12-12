@@ -8,13 +8,13 @@ The detail behind [the guide](../guides/how-to-run-a-public-demo.md) on demo mod
 
 All in the `vars` of each environment in `apps/web/wrangler.jsonc` (locally `apps/web/.dev.vars`). Parsed by `parseDemoConfig` (`apps/web/src/lib/config.ts`); a missing or invalid one fails every request with an error naming it, the `settings:configuration` check of `/health/ready` fails (the admin view of the check names the setting), and `bun run doctor` reports it per environment.
 
-| Setting                 | Values                              | Required                 | What it does                                                                                                                                                            |
-| ----------------------- | ----------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DEMO_MODE`             | `off` \| `on`                       | yes, no default          | With `off` nothing below is read and nothing of this guide happens                                                                                                      |
-| `DEMO_RETENTION_DAYS`   | whole number, 2 to 365              | with `on`                | Accounts are erased this many days after sign-up (at the first daily run after that, and only once warned)                                                              |
-| `DEMO_SAMPLE_DATA`      | `on` \| `off`                       | with `on`                | A new personal workspace gets the sample notes                                                                                                                          |
-| `DEMO_PROTECTED_EMAILS` | comma-separated addresses, up to 50 | no (read only with `on`) | Accounts never erased (case-insensitive), besides platform admins and `BOOTSTRAP_ADMIN_EMAIL`. Put the owner's other accounts here                                      |
-| `QA_EMAIL_DOMAIN`       | hostname (the QA bypass's setting)  | no                       | When set, accounts in that exact domain are neither warned nor erased: the automated QA suite erases its own accounts ([QA guide](../guides/how-to-qa-a-deployment.md)) |
+| Setting                 | Values                              | Required                 | What it does                                                                                                                                                                                 |
+| ----------------------- | ----------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DEMO_MODE`             | `off` \| `on`                       | yes, no default          | With `off` nothing below is read and nothing of this guide happens                                                                                                                           |
+| `DEMO_RETENTION_DAYS`   | whole number, 2 to 365              | with `on`                | Accounts are erased this many days after sign-up (at the first daily run after that, and only once warned)                                                                                   |
+| `DEMO_SAMPLE_DATA`      | `on` \| `off`                       | with `on`                | A new personal workspace gets the sample notes                                                                                                                                               |
+| `DEMO_PROTECTED_EMAILS` | comma-separated addresses, up to 50 | no (read only with `on`) | Accounts never erased (case-insensitive), besides platform admins and `BOOTSTRAP_ADMIN_EMAIL`. Put the owner's other accounts here                                                           |
+| `QA_EMAIL_DOMAIN`       | hostname (the QA bypass's setting)  | no                       | Accounts in that exact domain start without sample notes and are neither warned nor erased. the automated QA suite erases its own accounts ([QA guide](../guides/how-to-qa-a-deployment.md)) |
 
 **Before turning it on over an existing deployment:** list every account to keep in `DEMO_PROTECTED_EMAILS` (the owner's own accounts that are not platform admins or `BOOTSTRAP_ADMIN_EMAIL`). The first daily run warns every other account older than `DEMO_RETENTION_DAYS − 1` days (as many as the next run can erase, 100) and the next run erases them.
 
@@ -50,7 +50,7 @@ With `DEMO_MODE=on`, `/admin/overview` (and `admin.overview.get`, MCP `admin_get
 - **Was an account warned or erased?** `/admin/audit`, filter by target user: `demo.deletion_warned`, then `privacy.user_erased` and `demo.account_erased`. Or the run's logs in Workers Logs: `demo.retention_batch` with `app.demo.warned`, `erased`, `blocked`, `failed` per batch.
 - **An old account is still there:** it is exempt (admin, bootstrap, protected, QA domain), was warned less than 12 hours before the run, is blocked as a last owner (`demo.erasure_blocked`), or failed (an error report with `app.demo.operation: erase`).
 - **Protect an account:** add it to `DEMO_PROTECTED_EMAILS` and deploy before it is erased; once removed from the list it is warned again first (unless it was warned in the last 7 days, which still counts).
-- **No sample notes:** `DEMO_SAMPLE_DATA=off`, single mode, or the `demo.seed-workspace` job failed (error report; it retries with backoff). The plan's notes limit applies.
+- **No sample notes:** `DEMO_SAMPLE_DATA=off`, a QA-domain account, single mode, or the `demo.seed-workspace` job failed (error report; it retries with backoff). The plan's notes limit applies.
 
 ## Tests
 

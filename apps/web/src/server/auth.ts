@@ -301,7 +301,12 @@ async function provisionNewUser(
         ids: randomIds,
         demo: demoRuntimeFor(env),
       },
-      { userId: user.id, workspaceId, context: requestContext }
+      {
+        userId: user.id,
+        ownerEmail: user.email,
+        workspaceId,
+        context: requestContext,
+      }
     );
   } catch (error) {
     buildPlatform(env).errors.capture(error, requestContext, {
