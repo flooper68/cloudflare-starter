@@ -311,9 +311,9 @@ Guide: [how-to-run-a-public-demo.md](../../../../docs/guides/how-to-run-a-public
 
 1. Signed out, open `/sign-up`: above the form, "Demo instance: your account and data are deleted after 7 days." and **Get the starter on GitHub** (opens the repository in a new tab).
 2. As A (just signed up), every app page shows the same banner. Dismiss it: it stays hidden after a reload and in the same tab; a new tab or a new browser session shows it again.
-3. Notes: within a few seconds of sign-up, three notes titled `Sample: …`; **Sample: Welcome to the demo** has one comment. Editing, trashing and restoring them works like any note.
+3. With a normal demo account outside the QA domain, check Notes within a few seconds of sign-up for three notes titled `Sample: …`; **Sample: Welcome to the demo** has one comment. Editing, trashing and restoring them works like any note.
 4. As the QA admin, `/admin/overview`: the **Demo instance** card with active demo accounts, deletions scheduled today and deleted in the last 7 days; `/admin/settings` → **Demo mode** shows the retention, sample data, protected accounts and the QA domain.
-5. The QA accounts of the run are in `QA_EMAIL_DOMAIN`: the retention never warns or erases them (their own [cleanup](#cleanup) does). The warning and the erasure of a real demo account take a week; check them on the audit log instead: `demo.deletion_warned`, then `demo.account_erased` a day later, both by the system.
+5. Accounts in `QA_EMAIL_DOMAIN` start without sample notes so the dashboard and Notes journeys can exercise the first note. Retention never warns or erases them (their own [cleanup](#cleanup) does). The warning and the erasure of a real demo account take a week; check them on the audit log instead: `demo.deletion_warned`, then `demo.account_erased` a day later, both by the system.
 
 Expected: no demo notice anywhere with `DEMO_MODE=off`.
 Mail: none for the QA accounts. A demo account gets **Your demo account will be deleted tomorrow** (links to Settings › Privacy and to GitHub) a day before **Your account was deleted**.

@@ -53,6 +53,8 @@ Connect a script to a workspace, follow changes through signed webhooks and coll
 
 ### Fixed
 
+- Production QA accounts start with an empty workspace so the dashboard and Notes checks no longer race the sample data job. Regular demo accounts still receive the sample notes.
+
 - Updated Astro and its Cloudflare, React and Markdown adapters, plus the build and test dependencies for file matching, local WebSockets and process launching.
 
 - **A page or upload no longer hangs after another request was cut off.** Better Auth builds its context once per isolate with a D1 query that belongs to the request that started it; when that request ended early (a quick navigation cancels it), the build never finished, and requests already waiting for it hung until the browser gave up (a page load, an avatar upload). Before, only requests arriving more than 10 s later got a fresh build. Now each request waits at most 3 s for another request's build and then builds its own, and the rest of the request uses a built instance.

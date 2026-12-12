@@ -374,7 +374,7 @@ index c8be009..7fcd977 100644
 -    ({ workspaceId } = await provisionUser(
 +    await provisionUser(
        {
-@@ -285,21 +282,2 @@ async function provisionNewUser(
+@@ -285,26 +282,2 @@ async function provisionNewUser(
        }
 -    ));
 -  } catch (error) {
@@ -394,9 +394,14 @@ index c8be009..7fcd977 100644
 -        ids: randomIds,
 -        demo: demoRuntimeFor(env),
 -      },
--      { userId: user.id, workspaceId, context: requestContext }
+-      {
+-        userId: user.id,
+-        ownerEmail: user.email,
+-        workspaceId,
+-        context: requestContext,
+-      }
      );
-@@ -308,3 +286,2 @@ async function provisionNewUser(
+@@ -313,3 +286,2 @@ async function provisionNewUser(
        "app.auth.hook": "user.create.after",
 -      "app.demo.operation": "schedule_seed",
      });
