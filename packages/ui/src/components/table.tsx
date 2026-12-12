@@ -34,7 +34,7 @@ export function Table({
     <div
       ref={scrollRef}
       className={cn(
-        "relative w-full overflow-auto",
+        "relative min-w-0 w-full max-w-full overflow-auto overscroll-x-contain",
         focusRing,
         "focus-visible:ring-inset",
         containerClassName
@@ -116,7 +116,7 @@ export function TableHead({
   return (
     <th
       className={cn(
-        "h-8 whitespace-nowrap border-b border-line px-3 text-left align-middle text-xs font-medium text-fg-muted",
+        "h-10 whitespace-nowrap border-b border-line bg-surface px-3 text-left align-middle text-xs font-medium text-fg-muted sm:first:pl-4 sm:last:pr-4",
         "[&:has([role=checkbox])]:w-8 [&:has([role=checkbox])]:pr-0",
         className
       )}
@@ -132,7 +132,7 @@ export function TableCell({
   return (
     <td
       className={cn(
-        "h-9 border-b border-line px-3 align-middle",
+        "h-11 border-b border-line px-3 py-2 align-middle sm:first:pl-4 sm:last:pr-4",
         "[&:has([role=checkbox])]:w-8 [&:has([role=checkbox])]:pr-0",
         className
       )}

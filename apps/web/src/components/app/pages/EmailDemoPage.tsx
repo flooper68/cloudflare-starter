@@ -9,8 +9,7 @@ export function EmailDemoPage() {
         </p>
         <h2 className="text-3xl font-semibold text-fg">Send a test email</h2>
         <p className="max-w-3xl text-sm leading-6 text-fg-muted">
-          The UI stays inside the app SPA while the email integration remains
-          behind the server-side email service interface.
+          Send a message to the address you used to sign in.
         </p>
       </div>
 

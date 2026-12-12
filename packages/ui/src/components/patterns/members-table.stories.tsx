@@ -81,6 +81,44 @@ type Story = StoryObj<typeof meta>;
 /** What an owner sees. */
 export const OwnerView: Story = {};
 
+/** At phone widths, the role picker and actions remain on screen after a long email. */
+export const Narrow: Story = {
+  args: {
+    members: [
+      {
+        userId: "u-1",
+        name: "Grace Hopper",
+        email: "a-long-workspace-address-for-small-screens@example.test",
+        role: "member",
+      },
+    ],
+  },
+  render: (args) => (
+    <Card className="w-[320px] p-0">
+      <MembersTable {...args} />
+    </Card>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const table = canvas.getByRole("table", { name: "Members" });
+    const email = canvas.getByText(
+      "a-long-workspace-address-for-small-screens@example.test"
+    );
+    const role = canvas.getByRole("combobox", { name: "Role of Grace Hopper" });
+    const remove = canvas.getByRole("button", { name: "Remove Grace Hopper" });
+    await expect(table.scrollWidth).toBeLessThanOrEqual(320);
+    await expect(role.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      email.getBoundingClientRect().bottom
+    );
+    await expect(remove.getBoundingClientRect().right).toBeLessThanOrEqual(
+      table.getBoundingClientRect().right
+    );
+    role.focus();
+    await userEvent.tab();
+    await expect(remove).toHaveFocus();
+  },
+};
+
 /** What a member sees: names, emails and roles, nothing to change. */
 export const MemberView: Story = {
   args: { currentUserId: "u-grace", canManage: false, invitations: [] },

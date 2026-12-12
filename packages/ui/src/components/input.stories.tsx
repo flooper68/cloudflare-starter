@@ -71,3 +71,8 @@ export const States: Story = {
     </div>
   ),
 };
+
+/** The file button and selected file have separate, readable hit areas. */
+export const FilePicker: Story = {
+  args: { type: "file", "aria-label": "Choose a file" },
+};

@@ -18,7 +18,11 @@ import {
 import { trpc } from "@/lib/trpc/client";
 import { usePresignedUpload } from "@/lib/upload-client";
 
-export function UploadDemoClient() {
+export function UploadDemoClient({
+  onUploaded,
+}: {
+  readonly onUploaded?: () => void;
+}) {
   const { active } = useWorkspace();
   const workspaceId = active?.id;
   const [fileId, setFileId] = useState<string | null>(null);
@@ -46,6 +50,7 @@ export function UploadDemoClient() {
     try {
       const result = await upload.upload(file);
       setFileId(result.fileId);
+      onUploaded?.();
       const signed = await trpc.storage.getDownloadUrl.query({
         workspaceId,
         fileId: result.fileId,
@@ -66,9 +71,15 @@ export function UploadDemoClient() {
       <div className="space-y-2">
         <CardTitle>Direct to R2 (presigned URL)</CardTitle>
         <CardDescription>
-          The browser PUTs straight to R2 with a presigned URL; the Worker only
-          signs. Needs R2 API keys and bucket CORS
-          (docs/guides/how-to-setup-r2.md).
+          The browser sends the file directly to R2 using a short-lived URL.
+          This requires{" "}
+          <a
+            className="text-accent-text underline"
+            href="/docs/guides/how-to-setup-r2/"
+          >
+            R2 keys and bucket CORS
+          </a>
+          .
         </CardDescription>
       </div>
 

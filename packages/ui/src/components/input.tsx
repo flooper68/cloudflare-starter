@@ -32,7 +32,13 @@ export function Input({
   if (!leading && !trailing) {
     return (
       <input
-        className={cn(controlBase, controlSize[size], className)}
+        className={cn(
+          controlBase,
+          controlSize[size],
+          props.type === "file" &&
+            "h-auto cursor-pointer truncate p-1.5 pr-3 text-fg-muted file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-hover file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-fg hover:file:bg-accent-subtle disabled:file:cursor-not-allowed",
+          className
+        )}
         {...field}
       />
     );

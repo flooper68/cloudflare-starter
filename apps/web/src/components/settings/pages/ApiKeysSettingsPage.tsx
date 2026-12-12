@@ -27,6 +27,7 @@ import { useAsync } from "@/lib/use-async";
 import { useFormatters } from "@/lib/use-formatters";
 import { clientCan } from "@/lib/workspace-permissions";
 import { IssuedKeyActions } from "./IssuedKeyActions";
+import { SettingsPage } from "./SettingsPage";
 
 export function ApiKeysSettingsPage() {
   const { active, list } = useWorkspace();
@@ -117,21 +118,22 @@ function WorkspaceKeys({
     }
   }
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h2 className="text-xl font-semibold text-fg">API keys</h2>
-        <p className="text-sm text-fg-muted">
+    <SettingsPage
+      title="API keys"
+      description={
+        <>
           Connect a script or MCP client to Notes in{" "}
-          <strong className="break-words text-fg">{workspaceName}</strong>. Keys
-          act as their creator and cannot delete notes.{" "}
+          <strong className="text-fg">{workspaceName}</strong>. Keys act as
+          their creator and cannot delete notes.{" "}
           <a
             className="text-accent-text underline"
             href="/docs/guides/how-to-use-api-keys/"
           >
             View setup guide
           </a>
-        </p>
-      </div>
+        </>
+      }
+    >
       {error ? (
         <p role="alert" className="text-sm text-danger-text">
           {error}
@@ -341,6 +343,6 @@ function WorkspaceKeys({
             });
         }}
       />
-    </div>
+    </SettingsPage>
   );
 }

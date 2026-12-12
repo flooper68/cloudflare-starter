@@ -136,8 +136,12 @@ async function createNote(
 ) {
   await open(page, "/app/notes");
   await page.getByRole("button", { name: "New note" }).first().click();
+  await expect(page.getByLabel("Title", { exact: true })).toBeFocused();
   await page.getByLabel("Title").fill(note.title);
   await page.getByRole("textbox", { name: /^Note/ }).fill(note.body);
+  await expect(page.getByLabel("Title", { exact: true })).toHaveValue(
+    note.title
+  );
   await page.getByRole("button", { name: "Create note" }).click();
   await expect(page).toHaveURL(/\/app\/notes\/[0-9a-f-]{36}$/);
   if (note.comment) {

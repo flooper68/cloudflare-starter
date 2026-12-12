@@ -1,5 +1,4 @@
 import {
-  Avatar,
   Button,
   Card,
   CardContent,
@@ -12,11 +11,14 @@ import {
   SkeletonCard,
   toast,
 } from "@cloudflare-starter/ui";
+import { Save, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NoAccess } from "@/components/shared/spa/NoAccess";
 import { useWorkspace } from "@/components/shared/spa/workspace-context";
 import { trpc } from "@/lib/trpc/client";
 import { useAsync } from "@/lib/use-async";
+import { ProfileImagePicker } from "./ProfileImagePicker";
+import { SettingsPage } from "./SettingsPage";
 
 export function WorkspaceSettingsPage() {
   const { active, mode, list } = useWorkspace();
@@ -47,8 +49,7 @@ export function WorkspaceSettingsPage() {
     }
   }
   return (
-    <div className="space-y-6">
-      <h2 className="text-xl font-semibold text-fg">Workspace settings</h2>
+    <SettingsPage title="Workspace settings">
       <DataState
         {...loaded}
         onRetry={loaded.refetch}
@@ -68,9 +69,53 @@ export function WorkspaceSettingsPage() {
             workspace && (
               <>
                 <Card>
+                  <CardHeader>
+                    <CardTitle>Workspace profile</CardTitle>
+                  </CardHeader>
                   <CardContent className="space-y-4">
+                    <ProfileImagePicker
+                      key={workspace.id}
+                      kind="logo"
+                      name={workspace.name}
+                      src={workspace.logoUrl ?? undefined}
+                      disabled={busy}
+                      onUpload={(file) =>
+                        run(async () => {
+                          const response = await fetch(
+                            `/api/workspaces/${encodeURIComponent(workspace.id)}/logo`,
+                            {
+                              method: "POST",
+                              headers: { "content-type": file.type },
+                              body: file,
+                            }
+                          );
+                          if (!response.ok) {
+                            const error = (await response.json()) as {
+                              detail?: string;
+                            };
+                            throw new Error(
+                              error.detail ?? "Unable to upload logo"
+                            );
+                          }
+                          await loaded.refetch();
+                          toast.success("Logo updated");
+                        })
+                      }
+                      onRemove={
+                        workspace.logoUrl
+                          ? () =>
+                              run(async () => {
+                                await trpc.workspace.removeLogo.mutate({
+                                  workspaceId: workspace.id,
+                                });
+                                await loaded.refetch();
+                                toast.success("Logo removed");
+                              })
+                          : undefined
+                      }
+                    />
                     <form
-                      className="space-y-4"
+                      className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
                       onSubmit={(event) => {
                         event.preventDefault();
                         void run(async () => {
@@ -92,69 +137,16 @@ export function WorkspaceSettingsPage() {
                           onChange={(event) => setName(event.target.value)}
                         />
                       </Field>
-                      <Button disabled={busy} type="submit">
+                      <Button
+                        disabled={busy}
+                        icon={<Save aria-hidden />}
+                        variant="primary"
+                        type="submit"
+                        className="max-sm:h-10"
+                      >
                         Save workspace
                       </Button>
                     </form>
-                    <Avatar
-                      name={workspace.name}
-                      src={workspace.logoUrl ?? undefined}
-                      size="lg"
-                    />
-                    {workspace.canManage ? (
-                      <>
-                        <Field
-                          label="Upload logo"
-                          description="PNG, JPEG or WebP, up to 1 MB."
-                        >
-                          <Input
-                            type="file"
-                            accept="image/png,image/jpeg,image/webp"
-                            disabled={busy}
-                            onChange={(event) => {
-                              const file = event.target.files?.[0];
-                              if (file)
-                                void run(async () => {
-                                  const response = await fetch(
-                                    `/api/workspaces/${encodeURIComponent(workspace.id)}/logo`,
-                                    {
-                                      method: "POST",
-                                      headers: { "content-type": file.type },
-                                      body: file,
-                                    }
-                                  );
-                                  if (!response.ok) {
-                                    const error = (await response.json()) as {
-                                      detail?: string;
-                                    };
-                                    throw new Error(
-                                      error.detail ?? "Unable to upload logo"
-                                    );
-                                  }
-                                  await loaded.refetch();
-                                  toast.success("Logo updated");
-                                });
-                            }}
-                          />
-                        </Field>
-                        {workspace.logoUrl ? (
-                          <Button
-                            disabled={busy}
-                            onClick={() =>
-                              void run(async () => {
-                                await trpc.workspace.removeLogo.mutate({
-                                  workspaceId: workspace.id,
-                                });
-                                await loaded.refetch();
-                                toast.success("Logo removed");
-                              })
-                            }
-                          >
-                            Remove logo
-                          </Button>
-                        ) : null}
-                      </>
-                    ) : null}
                   </CardContent>
                 </Card>
                 {workspace.canDelete &&
@@ -197,6 +189,8 @@ export function WorkspaceSettingsPage() {
                         </Field>
                         <Button
                           variant="danger"
+                          icon={<Trash2 aria-hidden />}
+                          className="max-sm:h-10 max-sm:w-full"
                           disabled={busy || confirmName !== workspace.name}
                           type="submit"
                         >
@@ -211,6 +205,6 @@ export function WorkspaceSettingsPage() {
           )
         }
       </DataState>
-    </div>
+    </SettingsPage>
   );
 }

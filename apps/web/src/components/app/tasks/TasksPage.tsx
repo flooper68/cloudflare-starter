@@ -82,7 +82,7 @@ export function TasksPage() {
       <PlaceholderHeader
         title="Tasks"
         description={`Track work in ${active?.name ?? "the workspace"}.`}
-        notice="Sample tasks in your browser only: nothing is saved, and a reload starts over. It shows the board, list and filter components; build a real module like Notes."
+        notice="These tasks reset on reload. Try the board and filters here. In this example, nothing is saved."
       />
       <TaskBoard tasks={sampleTasks(you)} people={[you, grace, charles]} />
     </section>

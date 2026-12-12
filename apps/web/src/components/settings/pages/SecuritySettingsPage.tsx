@@ -17,6 +17,7 @@ import { trpc } from "@/lib/trpc/client";
 import { useAsync } from "@/lib/use-async";
 import { useFormatters } from "@/lib/use-formatters";
 import { SecurityFactors } from "../SecurityFactors";
+import { SettingsPage } from "./SettingsPage";
 
 export function SecuritySettingsPage() {
   const { methods } = useAuth();
@@ -46,8 +47,7 @@ export function SecuritySettingsPage() {
     }
   }
   return (
-    <div className="space-y-6">
-      <h2 className="text-xl font-semibold text-fg">Security</h2>
+    <SettingsPage title="Security">
       <SecurityFactors />
       {methods.emailPassword ? <ChangePasswordForm /> : null}
       <Card>
@@ -71,7 +71,7 @@ export function SecuritySettingsPage() {
                 {items.map((account) => (
                   <li
                     key={account.id}
-                    className="flex items-center justify-between gap-3"
+                    className="flex flex-wrap items-center justify-between gap-3"
                   >
                     <span className="text-sm text-fg">
                       {account.providerId === "credential"
@@ -145,10 +145,10 @@ export function SecuritySettingsPage() {
                 {data.items.map((session) => (
                   <li
                     key={session.id}
-                    className="space-y-2 border-b border-line pb-3"
+                    className="border-b border-line pb-4 last:border-b-0 last:pb-0"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0 flex-1 basis-64 [overflow-wrap:anywhere]">
                         <p className="break-words text-sm text-fg">
                           {session.userAgent || "Unknown device"}
                           {session.current ? " · This session" : ""}
@@ -184,6 +184,6 @@ export function SecuritySettingsPage() {
           </DataState>
         </CardContent>
       </Card>
-    </div>
+    </SettingsPage>
   );
 }

@@ -2,7 +2,6 @@ import { Activity, Target } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Badge } from "../badge";
-import { Button } from "../button";
 import {
   createDataTableColumnHelper,
   DataTable,
@@ -37,13 +36,16 @@ const helper = createDataTableColumnHelper<AdminAuditRow>();
 const columns: DataTableColumnDef<AdminAuditRow>[] = [
   helper.accessor("occurredAt", {
     header: "When",
+    meta: { cellClassName: "whitespace-nowrap" },
     cell: ({ row }) => <RelativeTime date={row.original.occurredAt} />,
   }),
   helper.accessor("action", {
     header: "Action",
     cell: ({ row }) => (
       <span className="flex items-center gap-2">
-        <code className="text-xs">{row.original.action}</code>
+        <code className="min-w-32 text-xs [overflow-wrap:anywhere]">
+          {row.original.action}
+        </code>
         {row.original.outcome === "failure" ? (
           <Badge tone="danger">Failed</Badge>
         ) : null}
@@ -54,10 +56,8 @@ const columns: DataTableColumnDef<AdminAuditRow>[] = [
     id: "actor",
     header: "Actor",
     cell: ({ row }) => (
-      <span className="flex flex-col">
-        <span className="truncate">
-          {row.original.actor.userId ?? "System"}
-        </span>
+      <span className="flex min-w-32 max-w-64 flex-col gap-0.5 [overflow-wrap:anywhere]">
+        <span>{row.original.actor.userId ?? "System"}</span>
         <span className="text-xs text-fg-muted">
           {row.original.actor.kind}
           {row.original.actor.impersonatorUserId
@@ -70,7 +70,9 @@ const columns: DataTableColumnDef<AdminAuditRow>[] = [
   helper.accessor((row) => `${row.target.type}:${row.target.id}`, {
     id: "target",
     header: "Target",
-    meta: { cellClassName: "max-w-64 truncate text-fg-muted" },
+    meta: {
+      cellClassName: "min-w-36 max-w-64 text-fg-muted [overflow-wrap:anywhere]",
+    },
   }),
   helper.accessor("traceId", {
     header: "Trace",
@@ -97,27 +99,21 @@ export function AdminAuditTable({
   emptyState,
 }: AdminAuditTableProps) {
   return (
-    <div className="flex flex-col gap-3">
-      <DataTable
-        data={events}
-        columns={columns}
-        getRowId={(event) => event.id}
-        enableGlobalFilter={false}
-        enableColumnVisibility={false}
-        pageSize={200}
-        pageSizeOptions={[200]}
-        emptyState={emptyState ?? "No events match these filters."}
-      />
-      {onLoadMore ? (
-        <Button
-          className="self-center"
-          loading={loadingMore}
-          onClick={onLoadMore}
-        >
-          Load more
-        </Button>
-      ) : null}
-    </div>
+    <DataTable
+      data={events}
+      columns={columns}
+      getRowId={(event) => event.id}
+      enableGlobalFilter={false}
+      enableColumnVisibility={false}
+      embedded
+      label="Events"
+      serverPages={{
+        summary: `${events.length.toLocaleString("en-US")} event${events.length === 1 ? "" : "s"}${onLoadMore ? " loaded" : ""}`,
+        onLoadMore,
+        loadingMore,
+      }}
+      emptyState={emptyState ?? "No events match these filters."}
+    />
   );
 }
 

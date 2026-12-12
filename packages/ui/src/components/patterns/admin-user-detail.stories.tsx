@@ -221,3 +221,25 @@ function Page({ status }: { readonly status: "pending" | "error" }) {
 export const Loading: Story = { render: () => <Page status="pending" /> };
 /** Failed to load (deleted user, network). */
 export const Failed: Story = { render: () => <Page status="error" /> };
+
+/** The actions wrap below the user's identity on phones. */
+export const Phone: Story = {
+  render: (args) => (
+    <div className="w-80">
+      <AdminUserDetail {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const heading = canvas.getByRole("heading", { name: grace.name });
+    const action = canvas.getByRole("button", { name: "Suspend" });
+    const details = canvas.getByText("Email", { exact: true }).closest("dl");
+    await expect(details?.scrollWidth).toBeLessThanOrEqual(
+      details?.clientWidth ?? 0
+    );
+    await expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth);
+    await expect(action.getBoundingClientRect().top).toBeGreaterThan(
+      heading.getBoundingClientRect().bottom
+    );
+  },
+};

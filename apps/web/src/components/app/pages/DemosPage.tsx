@@ -5,25 +5,26 @@ import {
   CardTitle,
 } from "@cloudflare-starter/ui";
 import { Link } from "@tanstack/react-router";
+import { ArrowUpRight, Braces, ChevronRight } from "lucide-react";
+import { navIcons } from "../nav-icons";
+import { appDestinations } from "../navigation";
 
 const demos = [
   {
     to: "/app/upload-demo",
     title: "Upload",
     description:
-      "Upload through the FILES binding or straight to R2 with a presigned URL, list the workspace's files and download them.",
+      "Upload a file through a Worker or directly to R2, then download it from the workspace.",
   },
   {
     to: "/app/queue-demo",
     title: "Queue",
-    description:
-      "Enqueue a typed job on Cloudflare Queues and watch the Worker's consumer run it.",
+    description: "Queue a greeting for a background worker to process.",
   },
   {
     to: "/app/email-demo",
     title: "Email",
-    description:
-      "Send a test email to your own address through Cloudflare Email Service.",
+    description: "Send a test message to your signed-in address.",
   },
   {
     to: "/app/container-demo",
@@ -41,43 +42,57 @@ const demos = [
 export function DemosPage() {
   return (
     <section className="space-y-6">
-      <div className="space-y-1">
-        <h2 className="text-xl font-semibold text-fg">Developer demos</h2>
+      <div className="space-y-2">
+        <h2 className="text-3xl font-semibold tracking-tight text-fg">
+          Developer demos
+        </h2>
         <p className="text-sm text-fg-muted">
-          Small screens that exercise the Cloudflare bindings the starter sets
-          up. A project usually removes them.
+          Try the Cloudflare services connected to this workspace.
         </p>
       </div>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Card className="flex flex-col gap-3">
-          <CardTitle>API hello</CardTitle>
-          <CardDescription className="grow">
-            The Worker's smallest JSON endpoint, <code>/api/hello</code>: what a
-            public route returns with the security headers applied.
-          </CardDescription>
-          <div>
-            <Button asChild size="sm" variant="secondary">
-              {/* A JSON response, not an SPA page: a full load in a new tab. */}
-              <a href="/api/hello" target="_blank" rel="noreferrer">
-                Open API hello
-              </a>
-            </Button>
-          </div>
-        </Card>
-        {demos.map((demo) => (
-          <Card key={demo.to} className="flex flex-col gap-3">
-            <CardTitle>{demo.title}</CardTitle>
-            <CardDescription className="grow">
-              {demo.description}
-            </CardDescription>
-            <div>
-              <Button asChild size="sm">
-                <Link to={demo.to}>Open {demo.title.toLowerCase()} demo</Link>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {demos.map((demo) => {
+          const icon =
+            appDestinations.find((item) => item.to === demo.to)?.icon ??
+            "demos";
+          return (
+            <Card key={demo.to} className="flex flex-col gap-3">
+              <CardTitle className="flex items-center gap-2.5">
+                <span
+                  className="grid size-9 place-items-center rounded-lg bg-accent-subtle text-accent-text [&_svg]:size-5"
+                  aria-hidden
+                >
+                  {navIcons[icon]}
+                </span>
+                {demo.title}
+              </CardTitle>
+              <CardDescription className="grow">
+                {demo.description}
+              </CardDescription>
+              <Button asChild className="self-start" size="sm">
+                <Link to={demo.to}>
+                  Open {demo.title.toLowerCase()} demo{" "}
+                  <ChevronRight aria-hidden />
+                </Link>
               </Button>
-            </div>
-          </Card>
-        ))}
+            </Card>
+          );
+        })}
       </div>
+      <Card className="flex flex-wrap items-center gap-4">
+        <Braces aria-hidden className="size-5 text-fg-muted" />
+        <div className="min-w-0 flex-1">
+          <CardTitle>API hello</CardTitle>
+          <CardDescription>
+            See the JSON returned by <code>/api/hello</code>.
+          </CardDescription>
+        </div>
+        <Button asChild size="sm" variant="secondary">
+          <a href="/api/hello" target="_blank" rel="noreferrer">
+            Open API hello <ArrowUpRight aria-hidden />
+          </a>
+        </Button>
+      </Card>
     </section>
   );
 }

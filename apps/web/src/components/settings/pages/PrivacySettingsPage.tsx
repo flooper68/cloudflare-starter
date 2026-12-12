@@ -18,6 +18,7 @@ import { useWorkspace } from "@/components/shared/spa/workspace-context";
 import { authClient, authErrorMessage } from "@/lib/auth-client";
 import { trpc } from "@/lib/trpc/client";
 import { useAsync } from "@/lib/use-async";
+import { SettingsPage } from "./SettingsPage";
 
 export function PrivacySettingsPage() {
   const { user, methods } = useAuth();
@@ -57,8 +58,7 @@ export function PrivacySettingsPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   return (
-    <div className="space-y-6">
-      <h2 className="text-xl font-semibold text-fg">Privacy</h2>
+    <SettingsPage title="Privacy">
       <Card>
         <CardHeader>
           <CardTitle>Export your data</CardTitle>
@@ -69,8 +69,12 @@ export function PrivacySettingsPage() {
             workspace exports are available to their owners. Passwords and
             authentication secrets are excluded.
           </p>
-          <div className="flex flex-wrap gap-2">
-            <Button disabled={requesting} onClick={() => void requestExport()}>
+          <div className="flex flex-wrap gap-2 max-sm:flex-col max-sm:[&_button]:h-10">
+            <Button
+              variant="primary"
+              disabled={requesting}
+              onClick={() => void requestExport()}
+            >
               Request personal export
             </Button>
             {active?.role === "owner" && (
@@ -167,6 +171,7 @@ export function PrivacySettingsPage() {
             <Button
               type="submit"
               variant="danger"
+              className="max-sm:h-10 max-sm:w-full"
               disabled={busy || confirmation !== user?.email}
             >
               Delete account permanently
@@ -174,6 +179,6 @@ export function PrivacySettingsPage() {
           </form>
         </CardContent>
       </Card>
-    </div>
+    </SettingsPage>
   );
 }

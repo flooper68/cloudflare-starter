@@ -42,7 +42,11 @@ export function NoteEditor({
   // After paint: a menu or palette that opened the form may still be returning focus.
   useEffect(() => {
     if (!autoFocus) return;
-    const frame = requestAnimationFrame(() => titleRef.current?.focus());
+    const frame = requestAnimationFrame(() => {
+      const field = titleRef.current;
+      // Do not steal focus if the user already started editing the body.
+      if (field && !field.form?.contains(document.activeElement)) field.focus();
+    });
     return () => cancelAnimationFrame(frame);
   }, [autoFocus]);
   const [title, setTitle] = useState(defaultValue.title);

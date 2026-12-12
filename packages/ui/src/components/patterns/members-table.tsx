@@ -48,6 +48,11 @@ export interface MembersTableProps {
   readonly onRevoke?: (invitationId: string) => void;
 }
 
+// In narrow cards, keep identity and email together above the role and action.
+// The original table cells and controls stay in reading and keyboard order.
+const memberRow =
+  "@max-xl/members:grid @max-xl/members:grid-cols-[minmax(0,1fr)_auto] @max-xl/members:items-center @max-xl/members:gap-x-3 @max-xl/members:gap-y-1 @max-xl/members:p-3";
+
 /**
  * The people in a workspace: name, email and role per member, then open invitations.
  * Managers get a role picker, "Remove" (confirmed first) and "Revoke". The table only
@@ -79,8 +84,12 @@ export function MembersTable({
 
   return (
     <>
-      <Table aria-label="Members">
-        <TableHeader>
+      <Table
+        aria-label="Members"
+        containerClassName="@container/members"
+        className="@max-xl/members:block"
+      >
+        <TableHeader className="@max-xl/members:sr-only">
           <TableRow>
             <TableHead>Name</TableHead>
             <TableHead>Email</TableHead>
@@ -92,23 +101,28 @@ export function MembersTable({
             ) : null}
           </TableRow>
         </TableHeader>
-        <TableBody>
+        <TableBody className="@max-xl/members:block @max-xl/members:divide-y @max-xl/members:divide-line @max-xl/members:[&_td]:h-auto @max-xl/members:[&_td]:border-0 @max-xl/members:[&_td]:p-0">
           {members.map((member) => {
             const you = member.userId === currentUserId;
             return (
-              <TableRow key={member.userId}>
-                <TableCell>
+              <TableRow key={member.userId} className={memberRow}>
+                <TableCell className="@max-xl/members:col-span-full">
                   <span className="flex min-w-0 items-center gap-2">
                     <Avatar name={member.name || member.email} size="sm" />
-                    <span className="truncate font-medium">{member.name}</span>
+                    <span className="font-medium [overflow-wrap:anywhere]">
+                      {member.name}
+                    </span>
                     {you ? <Badge tone="neutral">You</Badge> : null}
                   </span>
                 </TableCell>
-                <TableCell className="text-fg-muted">{member.email}</TableCell>
+                <TableCell className="text-fg-muted [overflow-wrap:anywhere] @max-xl/members:col-span-full">
+                  {member.email}
+                </TableCell>
                 <TableCell>
                   {canManage ? (
                     <Select
                       size="sm"
+                      className="@max-xl/members:mt-1 @max-xl/members:h-10 @max-xl/members:max-w-44"
                       aria-label={`Role of ${member.name}`}
                       value={member.role}
                       onValueChange={(role) =>
@@ -129,7 +143,8 @@ export function MembersTable({
                   <TableCell className="text-right">
                     {you ? null : (
                       <Button
-                        size="xs"
+                        size="sm"
+                        className="hover:text-danger focus-visible:text-danger @max-xl/members:h-10"
                         variant="ghost"
                         onClick={() => void remove(member)}
                       >
@@ -142,8 +157,8 @@ export function MembersTable({
             );
           })}
           {invitations.map((invitation) => (
-            <TableRow key={invitation.id}>
-              <TableCell>
+            <TableRow key={invitation.id} className={memberRow}>
+              <TableCell className="@max-xl/members:col-span-full">
                 <span className="flex items-center gap-2 text-fg-muted">
                   <Mail aria-hidden className="size-4" />
                   <Badge
@@ -153,14 +168,15 @@ export function MembersTable({
                   </Badge>
                 </span>
               </TableCell>
-              <TableCell className="text-fg-muted">
+              <TableCell className="text-fg-muted [overflow-wrap:anywhere] @max-xl/members:col-span-full">
                 {invitation.email}
               </TableCell>
               <TableCell>{roleLabel(invitation.role)}</TableCell>
               {canManage ? (
                 <TableCell className="text-right">
                   <Button
-                    size="xs"
+                    size="sm"
+                    className="hover:text-danger focus-visible:text-danger @max-xl/members:h-10"
                     variant="ghost"
                     onClick={() => onRevoke?.(invitation.id)}
                   >

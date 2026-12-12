@@ -34,16 +34,16 @@ export function NotificationsPage() {
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-2">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1 space-y-2 max-sm:basis-full">
           <h2 className="text-3xl font-semibold text-fg">Notifications</h2>
           <p className="max-w-3xl text-sm leading-6 text-fg-muted">
-            What happened in your workspaces and on your account. Read and
-            archived notifications are kept for 90 days, unread ones for a year.
+            Read and archived updates stay for 90 days. Unread updates stay for
+            a year.
           </p>
         </div>
         <Button asChild variant="secondary" icon={<Settings2 />}>
-          <Link to="/app/notifications/preferences">Settings</Link>
+          <Link to="/app/notifications/preferences">Notification settings</Link>
         </Button>
       </div>
       <Card className="p-0">

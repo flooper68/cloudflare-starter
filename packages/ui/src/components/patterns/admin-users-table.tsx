@@ -1,15 +1,8 @@
-import {
-  ChevronDown,
-  ChevronRight,
-  Shield,
-  ShieldCheck,
-  UserRound,
-} from "lucide-react";
+import { ChevronRight, Shield, ShieldCheck, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Avatar } from "../avatar";
 import { Badge } from "../badge";
-import { Button } from "../button";
 import {
   createDataTableColumnHelper,
   DataTable,
@@ -45,14 +38,18 @@ const columns: DataTableColumnDef<AdminUserRow>[] = [
     cell: ({ row }) => (
       <span className="flex min-w-0 items-center gap-2">
         <Avatar name={row.original.name || row.original.email} size="sm" />
-        <span className="truncate font-medium">{row.original.name}</span>
+        <span className="min-w-24 max-w-56 font-medium [overflow-wrap:anywhere]">
+          {row.original.name}
+        </span>
         <ChevronRight className="size-4 shrink-0 text-fg-subtle" aria-hidden />
       </span>
     ),
   }),
   helper.accessor("email", {
     header: "Email",
-    meta: { cellClassName: "text-fg-muted" },
+    meta: {
+      cellClassName: "min-w-40 max-w-80 text-fg-muted [overflow-wrap:anywhere]",
+    },
   }),
   helper.accessor("role", {
     header: "Role",
@@ -78,6 +75,7 @@ const columns: DataTableColumnDef<AdminUserRow>[] = [
   }),
   helper.accessor("lastSeenAt", {
     header: "Last seen",
+    meta: { cellClassName: "whitespace-nowrap" },
     enableGlobalFilter: false,
     cell: ({ row }) =>
       row.original.lastSeenAt ? (
@@ -88,6 +86,7 @@ const columns: DataTableColumnDef<AdminUserRow>[] = [
   }),
   helper.accessor("createdAt", {
     header: "Joined",
+    meta: { cellClassName: "whitespace-nowrap" },
     enableGlobalFilter: false,
     cell: ({ row }) => <RelativeTime date={row.original.createdAt} />,
   }),
@@ -116,30 +115,22 @@ export function AdminUsersTable({
   emptyState,
 }: AdminUsersTableProps) {
   return (
-    <div className="flex flex-col gap-3">
-      <DataTable
-        data={users}
-        columns={columns}
-        getRowId={(user) => user.id}
-        onRowClick={(user) => onOpen(user.id)}
-        enableGlobalFilter={false}
-        enableColumnVisibility={false}
-        pageSize={100}
-        pageSizeOptions={[100]}
-        emptyState={emptyState ?? "No users match these filters."}
-      />
-      {onLoadMore ? (
-        <Button
-          className="mb-3 self-center max-sm:h-10"
-          icon={<ChevronDown aria-hidden />}
-          variant="secondary"
-          loading={loadingMore}
-          onClick={onLoadMore}
-        >
-          Load more
-        </Button>
-      ) : null}
-    </div>
+    <DataTable
+      data={users}
+      columns={columns}
+      getRowId={(user) => user.id}
+      onRowClick={(user) => onOpen(user.id)}
+      enableGlobalFilter={false}
+      enableColumnVisibility={false}
+      embedded
+      label="Users"
+      serverPages={{
+        summary: `${users.length.toLocaleString("en-US")} user${users.length === 1 ? "" : "s"}${onLoadMore ? " loaded" : ""}`,
+        onLoadMore,
+        loadingMore,
+      }}
+      emptyState={emptyState ?? "No users match these filters."}
+    />
   );
 }
 
@@ -218,7 +209,7 @@ export function AdminUserFilterBar({
         className="w-full sm:w-64 max-sm:[&_input]:h-10"
       />
       <FilterBar
-        className="flex-1"
+        className="min-w-0 flex-1"
         properties={userProperties}
         value={filters}
         onValueChange={(next) =>

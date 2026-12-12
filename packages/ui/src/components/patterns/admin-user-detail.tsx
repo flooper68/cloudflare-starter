@@ -240,7 +240,7 @@ export function AdminUserDetail({
 
   return (
     <div className="flex flex-col gap-6">
-      <Card className="flex flex-wrap items-center gap-4 p-4">
+      <Card className="@container flex flex-wrap items-center gap-4 p-4">
         <Avatar
           name={user.name || user.email}
           src={user.image ?? undefined}
@@ -248,7 +248,7 @@ export function AdminUserDetail({
         />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="truncate text-lg font-semibold text-fg">
+            <h2 className="text-lg font-semibold text-fg [overflow-wrap:anywhere]">
               {user.name}
             </h2>
             {admin ? (
@@ -259,10 +259,12 @@ export function AdminUserDetail({
             {user.ban.active ? <Badge tone="danger">Suspended</Badge> : null}
             {isSelf ? <Badge tone="neutral">You</Badge> : null}
           </div>
-          <p className="truncate text-sm text-fg-muted">{user.email}</p>
+          <p className="text-sm text-fg-muted [overflow-wrap:anywhere]">
+            {user.email}
+          </p>
         </div>
         {isSelf ? null : (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 @max-xl:basis-full">
             {user.ban.active ? (
               <Button icon={<UserCheck />} onClick={() => void onUnban()}>
                 Lift suspension
@@ -293,8 +295,11 @@ export function AdminUserDetail({
         )}
       </Card>
 
-      <Card className="p-4">
-        <DescriptionList labelWidth="10rem">
+      <Card className="@container/details p-4">
+        <DescriptionList
+          labelWidth="10rem"
+          className="@max-xl/details:flex @max-xl/details:flex-col @max-xl/details:gap-3 @max-xl/details:[&>div]:grid-cols-1! @max-xl/details:[&>div]:gap-y-1 @max-xl/details:[&_dt]:text-xs [&_dd]:flex-wrap [&_dd]:[overflow-wrap:anywhere]"
+        >
           <DescriptionItem label="Email">
             {user.email}
             {user.emailVerified ? (
@@ -337,16 +342,17 @@ export function AdminUserDetail({
             {user.workspaces.length === 0 ? (
               "None"
             ) : (
-              <span className="flex flex-wrap gap-1.5">
+              <span className="flex min-w-0 flex-wrap gap-1.5">
                 {user.workspaces.map((workspace) => (
                   <Button
                     key={workspace.id}
+                    className="max-w-full"
                     size="xs"
                     variant="outline"
                     disabled={!onOpenWorkspace || workspace.kind === "personal"}
                     onClick={() => onOpenWorkspace?.(workspace.id)}
                   >
-                    {workspace.name}
+                    <span className="truncate">{workspace.name}</span>
                     <span className="text-fg-muted">· {workspace.role}</span>
                   </Button>
                 ))}

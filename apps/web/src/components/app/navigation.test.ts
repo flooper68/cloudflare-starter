@@ -85,10 +85,7 @@ describe("the app's navigation source", () => {
   });
 
   it("builds the sidebar sections in their order", () => {
-    expect(ids(sidebarDestinations(owner, "main"))).toEqual([
-      "dashboard",
-      "notifications",
-    ]);
+    expect(ids(sidebarDestinations(owner, "main"))).toEqual(["dashboard"]);
     expect(ids(sidebarDestinations(owner, "workspace"))).toEqual([
       "notes",
       "tasks",
@@ -223,7 +220,6 @@ describe("the sidebar's menus", () => {
     "settings-account",
     "settings-security",
     "settings-connected-agents",
-    "notification-preferences",
     "settings-appearance",
     "component-library",
     "docs",

@@ -5,6 +5,7 @@ import {
   CardTitle,
   ErrorState,
 } from "@cloudflare-starter/ui";
+import { Send } from "lucide-react";
 import { useState } from "react";
 import {
   errorReference,
@@ -40,12 +41,18 @@ export function EmailDemoClient() {
       <div className="space-y-2">
         <CardTitle>Cloudflare Email Service</CardTitle>
         <CardDescription>
-          Send a test email to the signed-in user. The provider integration
-          stays behind a small email service interface.
+          Check your inbox after sending. In local development, the message
+          appears in the server log.
         </CardDescription>
       </div>
 
-      <Button disabled={sending} onClick={sendEmail} type="button">
+      <Button
+        variant="primary"
+        icon={<Send aria-hidden />}
+        disabled={sending}
+        onClick={sendEmail}
+        type="button"
+      >
         {sending ? "Sending..." : "Send test email"}
       </Button>
 

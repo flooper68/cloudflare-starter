@@ -139,7 +139,6 @@ export function FeedbackPage() {
                   <Input
                     ref={chooser}
                     type="file"
-                    className="h-auto cursor-pointer py-2 file:mr-3 file:cursor-pointer file:rounded-md file:bg-hover file:px-3 file:py-1 file:text-sm file:font-medium file:text-fg"
                     accept="image/png,image/jpeg,image/webp"
                     disabled={sending || reading}
                     onChange={(event) => select(event.target.files?.[0])}

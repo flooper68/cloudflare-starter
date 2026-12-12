@@ -12,6 +12,7 @@ import { Monitor, Moon, Sun } from "lucide-react";
 import { useState } from "react";
 import { useAppearance } from "@/components/shared/spa/AppearanceProvider";
 import type { Preferences, Theme } from "@/components/shared/spa/theme-updates";
+import { SettingsPage } from "./SettingsPage";
 
 export function AppearanceSettingsPage() {
   const { settings, pending, save } = useAppearance();
@@ -34,12 +35,9 @@ export function AppearanceSettingsPage() {
     setSaving(false);
   }
   return (
-    <div className="space-y-6">
-      <h2 className="text-xl font-semibold text-fg">
-        Appearance &amp; language
-      </h2>
+    <SettingsPage title="Appearance &amp; language">
       <Card>
-        <CardContent>
+        <CardContent className="pt-0">
           <form
             className="space-y-4"
             onSubmit={(event) => {
@@ -100,6 +98,7 @@ export function AppearanceSettingsPage() {
             <Button
               type="submit"
               variant="primary"
+              className="max-sm:h-10 max-sm:w-full"
               loading={saving}
               disabled={pending}
             >
@@ -108,6 +107,6 @@ export function AppearanceSettingsPage() {
           </form>
         </CardContent>
       </Card>
-    </div>
+    </SettingsPage>
   );
 }

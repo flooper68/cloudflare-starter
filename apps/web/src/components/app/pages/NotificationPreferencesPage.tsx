@@ -4,6 +4,8 @@ import {
   type NotificationPreferencesData,
   toast,
 } from "@cloudflare-starter/ui";
+import { Link } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { trpc } from "@/lib/trpc/client";
@@ -37,13 +39,20 @@ export function NotificationPreferencesPage() {
 
   return (
     <section className="space-y-6">
+      <Link
+        to="/app/notifications"
+        className="inline-flex items-center gap-1 rounded-sm text-sm text-fg-muted hover:text-fg focus-visible:ring-2 focus-visible:ring-focus"
+      >
+        <ArrowLeft aria-hidden className="size-4" />
+        Back to inbox
+      </Link>
       <div className="space-y-2">
         <h2 className="text-3xl font-semibold text-fg">
           Notification settings
         </h2>
         <p className="max-w-3xl text-sm leading-6 text-fg-muted">
-          Choose what reaches you in the app and by email. Every mail has a link
-          to unsubscribe from it; security notices are always sent.
+          Choose which updates reach you in the app and by email. Security
+          notices are always on.
         </p>
       </div>
       <Card className="p-0">

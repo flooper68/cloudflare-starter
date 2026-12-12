@@ -1,8 +1,8 @@
 import {
-  Avatar,
   Button,
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
   DataState,
@@ -12,12 +12,14 @@ import {
   SkeletonCard,
   toast,
 } from "@cloudflare-starter/ui";
-import { Mail, Save, Trash2 } from "lucide-react";
+import { Mail, Save } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/components/shared/spa/auth-context";
 import { authClient, authErrorMessage } from "@/lib/auth-client";
 import { trpc } from "@/lib/trpc/client";
 import { useAsync } from "@/lib/use-async";
+import { ProfileImagePicker } from "./ProfileImagePicker";
+import { SettingsPage } from "./SettingsPage";
 
 export function AccountSettingsPage() {
   const { user } = useAuth();
@@ -39,9 +41,7 @@ export function AccountSettingsPage() {
     }
   }
   return (
-    <div className="space-y-6">
-      <h2 className="text-xl font-semibold text-fg">Account settings</h2>
-      <p className="-mt-4 break-all text-sm text-fg-muted">{user?.email}</p>
+    <SettingsPage title="Account settings">
       <Card>
         <CardHeader>
           <CardTitle>Profile</CardTitle>
@@ -59,76 +59,46 @@ export function AccountSettingsPage() {
             }
           >
             {(settings) => (
-              <div className="flex flex-wrap items-center gap-4 border-b border-line pb-5">
-                <div className="shrink-0">
-                  <Avatar
-                    name={name}
-                    src={settings.avatarUrl ?? user?.image ?? undefined}
-                    size="lg"
-                  />
-                </div>
-                <div className="min-w-0 flex-1 basis-48">
-                  <Field
-                    label="Upload avatar"
-                    description="PNG, JPEG or WebP, up to 1 MB."
-                  >
-                    <Input
-                      type="file"
-                      className="h-auto cursor-pointer py-2 file:mr-3 file:cursor-pointer file:rounded-md file:bg-hover file:px-3 file:py-1 file:text-sm file:font-medium file:text-fg"
-                      accept="image/png,image/jpeg,image/webp"
-                      disabled={busy}
-                      onChange={(event) => {
-                        const file = event.target.files?.[0];
-                        if (file)
-                          void run(async () => {
-                            const response = await fetch(
-                              "/api/account/avatar",
-                              {
-                                method: "POST",
-                                headers: { "content-type": file.type },
-                                body: file,
-                              }
-                            );
-                            if (!response.ok) {
-                              const error = (await response.json()) as {
-                                detail?: string;
-                              };
-                              throw new Error(
-                                error.detail ?? "Unable to upload image"
-                              );
-                            }
-                            await loaded.refetch();
-                            toast.success("Avatar updated");
-                            window.location.reload();
-                          });
-                      }}
-                    />
-                  </Field>
-                </div>
-                {settings.avatarUrl ? (
-                  <Button
-                    icon={<Trash2 aria-hidden />}
-                    variant="ghost"
-                    disabled={busy}
-                    onClick={() =>
-                      void run(async () => {
-                        await trpc.account.removeAvatar.mutate();
-                        await loaded.refetch();
-                        toast.success("Custom avatar removed");
-                        // Bootstrap includes the effective image used by the shell.
-                        // Refresh it so removal restores the provider image too.
-                        window.location.reload();
-                      })
+              <ProfileImagePicker
+                kind="avatar"
+                name={name.trim() || user?.name || "Account"}
+                src={settings.avatarUrl ?? user?.image ?? undefined}
+                disabled={busy}
+                onUpload={(file) =>
+                  run(async () => {
+                    const response = await fetch("/api/account/avatar", {
+                      method: "POST",
+                      headers: { "content-type": file.type },
+                      body: file,
+                    });
+                    if (!response.ok) {
+                      const error = (await response.json()) as {
+                        detail?: string;
+                      };
+                      throw new Error(error.detail ?? "Unable to upload image");
                     }
-                  >
-                    Remove avatar
-                  </Button>
-                ) : null}
-              </div>
+                    await loaded.refetch();
+                    toast.success("Avatar updated");
+                    window.location.reload();
+                  })
+                }
+                onRemove={
+                  settings.avatarUrl
+                    ? () =>
+                        run(async () => {
+                          await trpc.account.removeAvatar.mutate();
+                          await loaded.refetch();
+                          toast.success("Custom avatar removed");
+                          // Bootstrap includes the effective image used by the shell.
+                          window.location.reload();
+                        })
+                    : undefined
+                }
+              />
             )}
           </DataState>
           <form
-            className="space-y-4"
+            className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
             onSubmit={(event) => {
               event.preventDefault();
               void run(async () => {
@@ -152,6 +122,7 @@ export function AccountSettingsPage() {
               type="submit"
               variant="primary"
               icon={<Save aria-hidden />}
+              className="max-sm:h-10"
               disabled={busy}
             >
               Save profile
@@ -162,10 +133,13 @@ export function AccountSettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Email address</CardTitle>
+          <CardDescription className="[overflow-wrap:anywhere]">
+            {user?.email}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form
-            className="space-y-4"
+            className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
             onSubmit={(event) => {
               event.preventDefault();
               void run(async () => {
@@ -180,10 +154,7 @@ export function AccountSettingsPage() {
               });
             }}
           >
-            <Field
-              label="New email address"
-              description="Your address changes only after verification."
-            >
+            <Field label="New email address">
               <Input
                 type="email"
                 required
@@ -191,12 +162,20 @@ export function AccountSettingsPage() {
                 onChange={(event) => setEmail(event.target.value)}
               />
             </Field>
-            <Button type="submit" icon={<Mail aria-hidden />} disabled={busy}>
+            <Button
+              type="submit"
+              icon={<Mail aria-hidden />}
+              className="max-sm:h-10"
+              disabled={busy}
+            >
               Change email
             </Button>
           </form>
+          <p className="mt-2 text-xs text-fg-muted">
+            Your address changes only after verification.
+          </p>
         </CardContent>
       </Card>
-    </div>
+    </SettingsPage>
   );
 }

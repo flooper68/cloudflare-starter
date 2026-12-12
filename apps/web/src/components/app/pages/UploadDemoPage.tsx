@@ -22,10 +22,8 @@ export function UploadDemoPage() {
         </p>
         <h2 className="text-3xl font-semibold text-fg">Two ways into R2</h2>
         <p className="max-w-3xl text-sm leading-6 text-fg-muted">
-          Both paths share the same file table and workspace rules. Through the
-          Worker, the bytes pass the `FILES` binding and every read is checked.
-          Presigned, the browser talks to R2 directly with a short-lived URL.
-          Pick per feature.
+          Choose a file to start uploading. Both methods add it to the workspace
+          files below.
         </p>
       </div>
 
@@ -33,7 +31,7 @@ export function UploadDemoPage() {
         <BindingUploadDemo onUploaded={() => void files.refetch()} />
         {/* Example feature flag: the presigned path can be rolled out or switched off. */}
         <FlagGate flag="upload-demo-presigned">
-          <UploadDemoClient />
+          <UploadDemoClient onUploaded={() => void files.refetch()} />
         </FlagGate>
       </div>
 

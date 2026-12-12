@@ -90,7 +90,9 @@ export function TrashList({
         cell: ({ row }) => (
           <span className="flex min-w-0 items-center gap-2">
             <FileText aria-hidden className="size-4 shrink-0 text-fg-muted" />
-            <span className="truncate font-medium">{row.original.label}</span>
+            <span className="max-w-64 whitespace-normal font-medium [overflow-wrap:anywhere] @max-2xl/trash:max-w-full">
+              {row.original.label}
+            </span>
           </span>
         ),
       },
@@ -117,9 +119,10 @@ export function TrashList({
       {
         id: "purgeAt",
         accessorKey: "purgeAt",
-        header: "Deleted for good in",
+        header: "Time left",
         cell: ({ row }) => (
           <span className="tabular-nums text-fg-muted">
+            <span className="hidden @max-2xl/trash:inline">Time left · </span>
             {daysLeft(row.original.purgeAt, at)}
           </span>
         ),
@@ -136,7 +139,7 @@ export function TrashList({
         header: () => <span className="sr-only">Actions</span>,
         meta: { align: "right" },
         cell: ({ row }) => (
-          <span className="flex justify-end gap-1">
+          <span className="flex flex-wrap justify-end gap-1 @max-2xl/trash:justify-start @max-2xl/trash:[&_button]:h-10">
             {canRestore ? (
               <Button
                 size="xs"
@@ -178,6 +181,8 @@ export function TrashList({
   return (
     <>
       <DataTable
+        className="@container/trash"
+        containerClassName="@max-2xl/trash:[&_table]:block @max-2xl/trash:[&_thead]:block @max-2xl/trash:[&_tbody]:block @max-2xl/trash:[&_tr]:flex @max-2xl/trash:[&_tr]:flex-wrap @max-2xl/trash:[&_tr]:items-center @max-2xl/trash:[&_tr]:gap-x-3 @max-2xl/trash:[&_tr]:gap-y-1 @max-2xl/trash:[&_tr]:border-line @max-2xl/trash:[&_tr]:px-3 @max-2xl/trash:[&_th]:h-auto @max-2xl/trash:[&_th]:border-0 @max-2xl/trash:[&_th]:p-0 @max-2xl/trash:[&_td]:min-w-0 @max-2xl/trash:[&_td]:h-auto @max-2xl/trash:[&_td]:border-0 @max-2xl/trash:[&_td]:p-0 @max-2xl/trash:[&_tbody_tr]:border-t @max-2xl/trash:[&_tbody_tr]:py-3 @max-2xl/trash:[&_td:first-child]:flex-1 @max-2xl/trash:[&_td:nth-child(n+3)]:basis-full"
         data={items}
         columns={columns}
         getRowId={(item) => `${item.type}:${item.id}`}

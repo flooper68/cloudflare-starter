@@ -13,9 +13,16 @@ import {
   WorkspaceSwitcher,
 } from "@cloudflare-starter/ui";
 import { Link, useLocation } from "@tanstack/react-router";
-import { ArrowUpRight, LogOut, UserRoundX } from "lucide-react";
-import { Fragment, type ReactNode } from "react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  ChevronDown,
+  LogOut,
+  UserRoundX,
+} from "lucide-react";
+import { Fragment, type ReactNode, useId, useState } from "react";
 
+import { SettingsNavigation } from "@/components/settings/SettingsLayout";
 import { useAuth } from "@/components/shared/spa/auth-context";
 import { useWorkspace } from "@/components/shared/spa/workspace-context";
 
@@ -26,6 +33,7 @@ import {
   profileMenuEntries,
   type SidebarGroup,
   sidebarDestinations,
+  visibleDestinations,
   workspaceMenuEntries,
 } from "../navigation";
 import { signOut, stopImpersonating, useNavContext } from "../use-nav-context";
@@ -77,35 +85,44 @@ export function AppSidebar() {
   const multi = mode === "multi";
   const { collapsed } = useAppShell();
   const demos = sidebarDestinations(navContext, "demos");
-  const showingDemo = demos.some((item) => isActiveDestination(item, pathname));
+  const hub = visibleDestinations(navContext).find(
+    (item) => item.id === "demos"
+  );
+  const inSettings = pathname.startsWith("/app/settings/");
+  const [expanded, setExpanded] = useState(true);
+  const linksId = useId();
   const workspaceEntries = workspaceMenuEntries(navContext);
 
   /** One sidebar section's entries, from the app's navigation source (navigation.ts). */
   const items = (section: SidebarGroup) =>
-    sidebarDestinations(navContext, section).map((destination) => (
-      <SidebarItem
-        key={destination.id}
-        asChild
-        icon={navIcons[destination.icon]}
-        active={
-          destination.document
-            ? undefined
-            : isActiveDestination(destination, pathname)
-        }
-      >
-        {destination.document ? (
-          // A full load: the server checks access (the admin portal) before serving it.
-          <a href={destination.to}>
-            <span className="flex items-center justify-between">
-              {destination.label}
-              {!collapsed && <ArrowUpRight aria-hidden className="size-4" />}
-            </span>
-          </a>
-        ) : (
-          <Link to={destination.to}>{destination.label}</Link>
-        )}
-      </SidebarItem>
-    ));
+    sidebarDestinations(navContext, section)
+      .filter((entry) => !inSettings || entry.id !== "settings")
+      .map((destination) => (
+        <SidebarItem
+          key={destination.id}
+          asChild
+          inset={section === "demos" && Boolean(hub)}
+          className={section === "demos" ? "max-md:px-2" : undefined}
+          icon={navIcons[destination.icon]}
+          active={
+            destination.document
+              ? undefined
+              : isActiveDestination(destination, pathname)
+          }
+        >
+          {destination.document ? (
+            // A full load: the server checks access (the admin portal) before serving it.
+            <a href={destination.to}>
+              <span className="flex items-center justify-between">
+                {destination.label}
+                {!collapsed && <ArrowUpRight aria-hidden className="size-4" />}
+              </span>
+            </a>
+          ) : (
+            <Link to={destination.to}>{destination.label}</Link>
+          )}
+        </SidebarItem>
+      ));
 
   async function onSwitch(workspaceId: string) {
     try {
@@ -131,20 +148,75 @@ export function AppSidebar() {
             : undefined}
         </WorkspaceSwitcher>
       </SidebarHeader>
-      <SidebarContent>
-        <SidebarSection>{items("main")}</SidebarSection>
-        <SidebarSection label="Workspace">{items("workspace")}</SidebarSection>
-        {demos.length > 0 && (
-          <SidebarSection
-            key={showingDemo ? "current" : "examples"}
-            label="Developer demos"
-            collapsible
-            defaultOpen={showingDemo}
-          >
-            {items("demos")}
-          </SidebarSection>
+      <SidebarContent className="gap-4 max-md:gap-2">
+        {inSettings ? (
+          <>
+            <SidebarSection>
+              <SidebarItem asChild icon={<ArrowLeft aria-hidden />}>
+                <Link to="/app/dashboard">Dashboard</Link>
+              </SidebarItem>
+            </SidebarSection>
+            <SettingsNavigation />
+          </>
+        ) : (
+          <>
+            <SidebarSection>{items("main")}</SidebarSection>
+            <SidebarSection label="Workspace">
+              {items("workspace")}
+            </SidebarSection>
+            {hub ? (
+              <div className="w-full border-t border-line pt-3 max-md:pt-1">
+                <div className="flex items-center gap-1">
+                  <div className="min-w-0 flex-1">
+                    <SidebarSection>
+                      <SidebarItem
+                        asChild
+                        active={
+                          pathname === hub.to ||
+                          ((!expanded || collapsed) &&
+                            demos.some((item) => item.to === pathname))
+                        }
+                        className="font-semibold text-fg [&_svg]:text-accent-text"
+                        icon={navIcons.demos}
+                      >
+                        <Link to={hub.to}>{hub.label}</Link>
+                      </SidebarItem>
+                    </SidebarSection>
+                  </div>
+                  {!collapsed && (
+                    <button
+                      type="button"
+                      aria-label="Developer demos"
+                      aria-expanded={expanded}
+                      aria-controls={linksId}
+                      onClick={() => setExpanded(!expanded)}
+                      className="grid size-9 shrink-0 place-items-center rounded-md text-fg-muted outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-focus max-md:size-11"
+                    >
+                      <ChevronDown
+                        aria-hidden
+                        className={expanded ? "size-4" : "size-4 -rotate-90"}
+                      />
+                    </button>
+                  )}
+                </div>
+                {!collapsed && (
+                  <div
+                    id={linksId}
+                    hidden={!expanded}
+                    className="max-md:[&_ul]:grid max-md:[&_ul]:grid-cols-2"
+                  >
+                    <SidebarSection>{items("demos")}</SidebarSection>
+                  </div>
+                )}
+              </div>
+            ) : demos.length ? (
+              <SidebarSection label="Developer demos" collapsible defaultOpen>
+                {items("demos")}
+              </SidebarSection>
+            ) : null}
+          </>
         )}
-        <div className="mt-auto border-t border-line pt-3">
+        <div className="mt-auto border-t border-line pt-3 max-md:pt-1">
           <SidebarSection>
             {items("account")}
             {items("admin")}

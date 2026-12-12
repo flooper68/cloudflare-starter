@@ -11,8 +11,8 @@ export function QueueDemoPage() {
           Queue a hello payload
         </h2>
         <p className="max-w-3xl text-sm leading-6 text-fg-muted">
-          This flow publishes a typed message from the app and lets the
-          dedicated queue worker validate and process it.
+          Enter a name and queue a greeting. A background worker processes the
+          message.
         </p>
       </div>
 

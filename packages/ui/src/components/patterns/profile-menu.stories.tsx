@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
-  Bell,
   BookOpen,
   Bot,
   CircleUserRound,
@@ -52,7 +51,6 @@ function MenuItems({
       </SidebarMenuItem>
       <SidebarMenuItem icon={<KeyRound />}>Security</SidebarMenuItem>
       <SidebarMenuItem icon={<Bot />}>Connected agents</SidebarMenuItem>
-      <SidebarMenuItem icon={<Bell />}>Notifications</SidebarMenuItem>
       <SidebarMenuItem icon={<SunMoon />}>Appearance</SidebarMenuItem>
       <SidebarMenuSeparator />
       <SidebarMenuItem icon={<Layers />}>Component library</SidebarMenuItem>

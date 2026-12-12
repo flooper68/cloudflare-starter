@@ -1,9 +1,9 @@
 import { ConnectedAgents, toast } from "@cloudflare-starter/ui";
-
 import { describeScopes } from "@/lib/oauth-scopes";
 import { trpc } from "@/lib/trpc/client";
 import { useAsync } from "@/lib/use-async";
 import { useFormatters } from "@/lib/use-formatters";
+import { SettingsPage } from "./SettingsPage";
 
 /** The MCP guide: what connecting an agent means and how to do it. */
 const CONNECT_AGENT_DOCS = "/docs/guides/how-to-setup-mcp/#connect-claude";
@@ -16,8 +16,7 @@ export function ConnectedAgentsSettingsPage() {
     "connected-agents"
   );
   return (
-    <div className="space-y-6">
-      <h2 className="text-xl font-semibold text-fg">Connected agents</h2>
+    <SettingsPage title="Connected agents">
       <ConnectedAgents
         status={agents.status}
         error={agents.error}
@@ -53,6 +52,6 @@ export function ConnectedAgentsSettingsPage() {
           }
         }}
       />
-    </div>
+    </SettingsPage>
   );
 }
