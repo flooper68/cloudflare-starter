@@ -812,6 +812,11 @@
           "replace": ""
         },
         {
+          "file": "apps/web/src/content/features.ts",
+          "find": "  f(\n    \"containers\",\n    \"app-platform\",\n    \"Containers\",\n    \"A Workflow runs a Docker container task and keeps each step; a capped demo in the app.\",\n    \"guides/how-to-run-container-workflows\",\n    \"demo\"\n  ),\n",
+          "replace": ""
+        },
+        {
           "file": "apps/web/src/content/features.test.ts",
           "find": "\n  it(\"marks Containers as a demo, never as built\", () => {\n    expect(FEATURES.find((entry) => entry.id === \"containers\")?.status).toBe(\n      \"demo\"\n    );\n  });\n",
           "replace": ""
@@ -969,6 +974,21 @@
           "file": "test/architecture/spa-links.test.ts",
           "find": "  \"apps/web/src/components/app/pages/ContainerDemoPage.tsx\":\n    \"only a run's result download (/api/container-runs/<id>/result), a file\",\n",
           "replace": ""
+        },
+        {
+          "file": "apps/web/src/content/features.ts",
+          "find": "\"A Workflow runs a Docker container task and keeps each step; a capped demo in the app.\"",
+          "replace": "\"Run a Docker container beside the app; a separate demo, not used by the app yet.\""
+        },
+        {
+          "file": "apps/web/src/content/features.ts",
+          "find": "\"guides/how-to-run-container-workflows\"",
+          "replace": "\"guides/how-to-setup-container\""
+        },
+        {
+          "file": "apps/web/src/content/features.ts",
+          "find": "\"Containers: a workflow demo you can run in the app\"",
+          "replace": "\"Containers: a demo today, not yet wired in\""
         },
         {
           "file": "CHANGELOG.md",
