@@ -307,6 +307,22 @@ const VALID: Record<AuditAction, AuditEventInput> = {
       provider: "stripe",
     },
   },
+  "api_key.created": {
+    action: "api_key.created",
+    workspaceId: workspace,
+    target: { type: "api_key", id: "key-1" },
+    metadata: { scope: "notes.read", days: 30 },
+  },
+  "api_key.revoked": {
+    action: "api_key.revoked",
+    workspaceId: workspace,
+    target: { type: "api_key", id: "key-1" },
+  },
+  "api_key.authenticated": {
+    action: "api_key.authenticated",
+    workspaceId: workspace,
+    target: { type: "api_key", id: "key-1" },
+  },
   "note.created": {
     action: "note.created",
     workspaceId: workspace,

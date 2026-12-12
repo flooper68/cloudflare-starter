@@ -159,8 +159,7 @@ export const RATE_LIMIT_POLICIES = {
     scope: "ip",
     enforcer: "edge",
     binding: "RL_MCP_IP",
-    description:
-      "Every /mcp request, per IP, before the token is verified (MCP clients share server IPs)",
+    description: "MCP and API key requests per IP before authentication",
   },
   "mcp.user": {
     limit: 120,
@@ -169,7 +168,7 @@ export const RATE_LIMIT_POLICIES = {
     enforcer: "edge",
     binding: "RL_MCP_USER",
     description:
-      "Every /mcp request, per token user; tool calls that mutate also count against their mutation policy",
+      "MCP and API key requests per user. Writes also count against their mutation policy.",
   },
   "token.lookup": {
     limit: 30,

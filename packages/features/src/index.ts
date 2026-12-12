@@ -5,6 +5,7 @@ export * from "./abuse";
 export * from "./accounts";
 export * from "./admin";
 export { analyticsEvents } from "./analytics-events";
+export * from "./api-keys";
 export * from "./audit";
 export * from "./billing";
 export * from "./container-runs";

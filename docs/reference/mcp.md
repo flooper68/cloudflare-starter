@@ -33,6 +33,8 @@ The placeholder Notes app's tools, the worked example of a feature's tools ([how
 
 Because tools call the same procedures with the same context, validation, auth checks and errors are identical to the web app by construction. Tool results wrap user data in `<untrusted-data>` so the model treats it as data, not instructions.
 
+[Workspace API keys](../guides/how-to-use-api-keys.md) also work on this endpoint for narrowly scoped Notes integrations. An API key only sees the tools its scope permits. The OAuth flow below remains the way to connect a full agent.
+
 ## Connect Claude
 
 1. Deploy, so `APP_URL` is a public HTTPS origin.

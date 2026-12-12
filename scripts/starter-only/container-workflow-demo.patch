@@ -208,8 +208,8 @@ diff --git a/apps/web/src/server/trpc/router.ts b/apps/web/src/server/trpc/route
 index 5b0fa60..64ca39d 100644
 --- a/apps/web/src/server/trpc/router.ts
 +++ b/apps/web/src/server/trpc/router.ts
-@@ -21,3 +21,2 @@ import { accountRouter } from "./account-router";
- import { adminRouter } from "./admin-router";
+@@ -22,3 +22,2 @@ import { adminRouter } from "./admin-router";
+ import { apiKeysRouter } from "./api-keys-router";
 -import { containerRunsRouter } from "./container-runs-router";
  import {
 @@ -95,5 +94,2 @@ export const appRouter = router({

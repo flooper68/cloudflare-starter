@@ -101,6 +101,24 @@ export const DATA_CATALOG: readonly DataEntity[] = [
       "Own memberships; owner workspace export includes membership roster.",
   },
   {
+    table: "workspace_api_keys",
+    scope: "workspace",
+    columns: [
+      "id",
+      "workspace_id",
+      "user_id",
+      "name",
+      "scope",
+      "created_at",
+      "expires_at",
+    ],
+    workspaceColumn: "workspace_id",
+    userColumn: "user_id",
+    erase: "user-cascade",
+    reason:
+      "Membership cascade removes credentials on departure, workspace or account deletion. Exports include metadata only.",
+  },
+  {
     table: "workspace_invitations",
     scope: "workspace",
     columns: [

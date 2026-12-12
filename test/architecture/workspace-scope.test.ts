@@ -57,6 +57,7 @@ const TABLES_WITHOUT_WORKSPACE: Readonly<Record<string, string>> = {
 
 /** Routers whose procedures act inside one workspace. */
 const WORKSPACE_ROUTERS = [
+  "apiKeys",
   "storage",
   "workspace",
   "flags",
@@ -77,6 +78,7 @@ const USER_LEVEL_PROCEDURES: Readonly<Record<string, string>> = {
 
 /** Features whose data is workspace-scoped: their use cases take an actor. */
 const WORKSPACE_SCOPED_FEATURES = [
+  "api-keys",
   "billing",
   "container-runs",
   "files",
@@ -87,6 +89,8 @@ const WORKSPACE_SCOPED_FEATURES = [
 
 /** Files in those features that are not actor use cases, with the reason. */
 const NO_ACTOR_FILES: Readonly<Record<string, string>> = {
+  "api-keys/authenticate-api-key.ts":
+    "Resolves the actor from the credential before a workspace procedure runs.",
   "files/remember-upload-cleanup.ts":
     "System cleanup intent after an authorized in-flight upload loses its exact reference; no live workspace actor remains.",
   "files/remember-erasure-storage.ts":

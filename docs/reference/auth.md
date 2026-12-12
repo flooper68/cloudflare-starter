@@ -97,7 +97,7 @@ Replace `accounts.schema.ts` with the result (keep its header comment), delete `
 ## Not Included
 
 - Platform admins: Better Auth's admin plugin supplies the `role`, ban and impersonation columns and refuses suspended users at sign-in; its HTTP endpoints are closed and the admin portal acts through our use cases ([how-to-use-admin-portal.md](../guides/how-to-use-admin-portal.md)). Upgrading Better Auth means re-checking `apps/web/src/server/admin-auth-gateway.ts`.
-- API keys: not built. Workspace roles are in [how-to-configure-workspaces.md](../guides/how-to-configure-workspaces.md).
+- [Workspace API keys](../guides/how-to-use-api-keys.md) are independent credentials for scoped Notes access. Browser sign-in still uses Better Auth.
 - Other sign-in methods, such as magic links, use additional Better Auth plugins. Two-factor and passkeys are built: [how-to-configure-account-security.md](../guides/how-to-configure-account-security.md).
 
 Account management (profile, verified email changes, linked accounts, own sessions, self-deletion with a password or a session fresh within 15 minutes) is in [settings](../guides/how-to-use-settings.md); email changes always require verification and linked accounts must share the same email.

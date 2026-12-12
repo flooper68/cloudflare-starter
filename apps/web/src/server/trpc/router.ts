@@ -21,6 +21,7 @@ import { z } from "zod";
 import { displayName } from "@/lib/user";
 import { accountRouter } from "./account-router";
 import { adminRouter } from "./admin-router";
+import { apiKeysRouter } from "./api-keys-router";
 import { containerRunsRouter } from "./container-runs-router";
 import {
   protectedProcedure,
@@ -51,6 +52,7 @@ export const appRouter = router({
   }),
 
   workspace: workspaceRouter,
+  apiKeys: apiKeysRouter,
   account: accountRouter,
 
   feedback: router({
