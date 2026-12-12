@@ -1,0 +1,6 @@
+ ✓ |features-integration| src/feedback/send-feedback.integration.test.ts > sendFeedback > keeps private text out of the audit record, purges the image and cascades on erasure 94ms
+ ✓ |features-integration| src/feedback/send-feedback.integration.test.ts > sendFeedback > refuses a concurrent erasure but allows messages after its lease expires 12ms
+ ✓ |features-integration| src/feedback/send-feedback.integration.test.ts > sendFeedback > enforces ten messages per rolling day, cleaning up a rejected screenshot 178ms
+ ✓ |web-api| test/api/admin.test.ts > admin tools through /mcp > feedback routes restrict images to admin browsers and messages to admins, including over MCP 92ms
+ Test Files  2 passed (2)
+      Tests  31 passed (31)
