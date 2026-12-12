@@ -1,0 +1,4 @@
+  ✓  1 [setup] › test/e2e/auth.setup.ts:6:1 › sign up the shared user (7.0s)
+  ✓  2 [chromium] › test/e2e/api-keys.spec.ts:29:1 › an owner rotates two same-name keys without revoking the replacement (4.0s)
+  ✓  3 [chromium] › test/e2e/api-keys.spec.ts:72:1 › a workspace lookup error has a retry and never enables key management (1.3s)
+  3 passed (53.8s)

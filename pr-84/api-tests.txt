@@ -1,0 +1,4 @@
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  13:37:56
+   Duration  51.59s (transform 89%, setup 8%, tests 3%)
