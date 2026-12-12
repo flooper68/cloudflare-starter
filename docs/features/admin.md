@@ -1,12 +1,14 @@
 # The admin portal
 
-::reviewed{date="2026-11-08"}
+::reviewed{date="2026-12-12"}
 
 Run your app without opening the database: find a user, suspend or sign them out, see what they see, rescue a workspace that lost its owner, flip a feature flag and read the audit log. From the browser or from an agent.
 
 ::video{id="workspaces" poster="admin-overview" title="Workspaces, billing & admin in 90 seconds"}
 
 ## Where to find it
+
+Open **Admin** above the profile menu. **Overview** explains each admin section alongside the live health checks. Use **Insights** for analytics and feedback, **People** for users, workspaces and data requests, and **Platform** for audit history, flags and configuration. Select **Back to the app** to return to the dashboard. The theme and sidebar size follow you.
 
 ::shot{id="admin-overview" alt="The admin overview: counts, health and the database"}
 

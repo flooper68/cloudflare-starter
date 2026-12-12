@@ -12,6 +12,7 @@ import {
   Webhook,
 } from "lucide-react";
 import { useId, useRef, useState } from "react";
+import { useAuth } from "@/components/shared/spa/auth-context";
 import { useWorkspace } from "@/components/shared/spa/workspace-context";
 import { settingsSections } from "./sections";
 
@@ -27,6 +28,7 @@ const icons: Record<string, typeof Bot> = {
 };
 
 export function SettingsLayout() {
+  const { impersonatedBy } = useAuth();
   const { mode, active } = useWorkspace();
   const { pathname } = useLocation();
   const [expanded, setExpanded] = useState(false);
@@ -37,6 +39,7 @@ export function SettingsLayout() {
       mode,
       role: active?.role,
       hasWorkspace: Boolean(active),
+      impersonating: Boolean(impersonatedBy),
     })
   );
   const current = visible.find((item) => item.to === pathname);

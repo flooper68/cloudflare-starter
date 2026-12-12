@@ -10,7 +10,7 @@ import type { NavContext } from "./navigation";
 
 /** What navigation.ts filters by, for the signed-in user and their active workspace. */
 export function useNavContext(): NavContext {
-  const { admin, billing } = useAuth();
+  const { admin, billing, impersonatedBy } = useAuth();
   const { mode, active } = useWorkspace();
   return useMemo(
     () => ({
@@ -18,8 +18,9 @@ export function useNavContext(): NavContext {
       workspace: active ? { kind: active.kind, role: active.role } : null,
       billingMode: billing.mode,
       admin,
+      impersonating: Boolean(impersonatedBy),
     }),
-    [mode, active, billing.mode, admin]
+    [mode, active, billing.mode, admin, impersonatedBy]
   );
 }
 

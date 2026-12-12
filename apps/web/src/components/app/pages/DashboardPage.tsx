@@ -83,7 +83,7 @@ function WorkspaceGuide() {
       "accent",
     ],
     ["tasks", "Explore a sample project in board or list view.", "info"],
-    ["members", "See who has access and manage invitations.", "accent"],
+    ["members", "See who belongs to your workspace.", "accent"],
     ["billing", "Check your plan, usage and limits.", "warning"],
     ["trash", "Restore deleted notes and files.", "neutral"],
   ] as const;
@@ -190,7 +190,8 @@ export function DashboardPage() {
   const { user, workspace } = useAuth();
   const { active } = useWorkspace();
   const shared = workspace.mode !== "personal" && active?.kind === "shared";
-  const checklist = useChecklist(active?.id ?? "", shared);
+  const canInvite = clientCan(active?.role, "invitations.manage");
+  const checklist = useChecklist(active?.id ?? "", shared && canInvite);
 
   return (
     <section className="space-y-6">
@@ -234,7 +235,7 @@ export function DashboardPage() {
                   done: state.emailVerified,
                   action: action("/verify-email", "Verify"),
                 },
-                ...(workspace.mode === "personal"
+                ...(workspace.mode === "personal" || !canInvite
                   ? []
                   : [
                       {

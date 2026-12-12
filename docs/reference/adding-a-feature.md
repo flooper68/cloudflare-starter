@@ -6,7 +6,7 @@ The detail behind [the guide](../guides/how-to-add-a-feature.md) on adding a fea
 
 ## The placeholder apps
 
-The app shell's sidebar has a **Product · placeholder** section with two modules that show where a project's own product goes. Both carry a "Placeholder" badge and a dashed notice.
+In the sidebar, **Workspace** includes Notes and Tasks. These two examples show where a project’s own product goes. Both carry a "Placeholder" badge and a dashed notice.
 
 | Module | What it is                                                                                                                                                     | Where                                                                                                                          |
 | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -41,6 +41,8 @@ A project keeps the shapes and replaces the content: rename or delete `notes/` o
 
 The signed-in app has one list of its destinations, `apps/web/src/components/app/navigation.ts` (`appDestinations`, with the settings sections spliced in from `components/settings/sections.ts`). The sidebar, the top bar title and the command palette's **Navigate** group all read it, filtered by mode, workspace kind, role (`apps/web/src/lib/workspace-permissions.ts`, a tested copy of the permission map), `BILLING` and the admin flag. A new page adds its route in `routes.tsx` and an entry there; `navigation.test.ts` fails when a route has neither an entry nor a reason in `NOT_DESTINATIONS`. Hiding an entry is a convenience: the server still checks every action.
 
+Dashboard and Notifications are at the top. Workspace groups the product, members, billing and trash. Developer demos starts closed and opens when a demo is active. Feedback, Settings and Admin sit above the profile menu. Add a description to the Dashboard guide for any important new destination. It links only to entries visible in the navigation list.
+
 The sidebar has two menus, both built from the same list:
 
 | Menu                                                     | Contents (`navigation.ts`)                                                                                                                                                                                                                                                                                                                                 |
@@ -48,7 +50,7 @@ The sidebar has two menus, both built from the same list:
 | **Workspace menu** (top, `WorkspaceSwitcher`)            | Only workspace things: the workspaces with the current one checked and **Create workspace** (multi mode), then `workspaceMenuEntries`: **Workspace settings** (roles that may manage the workspace) and **Members** (shared workspaces). In personal and single mode there is no list, only the entries the mode allows.                                   |
 | **Profile menu** (footer avatar and name, `ProfileMenu`) | Opens upward. The person's name and email, then `profileMenuEntries`: **Account settings**, **Security**, **Connected agents**, **Notifications**, **Appearance**, **Component library** (new tab), **Docs**, **Admin portal** (platform admins with `ADMIN_PORTAL=on`), then **Stop impersonating** (while an admin impersonates) and **Sign out**, last. |
 
-Collapsed, the profile menu is the avatar with the name in a tooltip; in the mobile drawer a pick also closes the drawer. Sign out and the theme are the same actions in the profile menu, its Appearance page and the command palette (`use-nav-context.ts`). A new account page goes in `profileMenuEntries`, a new workspace page in `workspaceMenuEntries`.
+Collapsed, the profile menu is the avatar with the name in a tooltip; in the mobile drawer a pick also closes the drawer. The app and admin headers share the account theme switch with the command palette and Appearance settings. The collapsed state stays with the current browser tab. A new account page goes in `profileMenuEntries`, a new workspace page in `workspaceMenuEntries`.
 
 Links between /app pages route client-side: a router `<Link>` (or `SidebarMenuItem asChild` around one), or `navigate()`. A plain `<a href="/app/…">` or `window.location` to an /app path reloads the whole document; `test/architecture/spa-links.test.ts` fails on one, and `test/e2e/spa-navigation.spec.ts` clicks through the settings sections and the sidebar checking that the page never reloads. Document loads stay plain links: the docs, the component library, the admin portal, `/api/*`, downloads, OAuth and consent, sign-out, and Astro pages such as `/verify-email`.
 

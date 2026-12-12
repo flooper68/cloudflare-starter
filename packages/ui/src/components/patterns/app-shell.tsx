@@ -12,9 +12,11 @@ import {
   createContext,
   isValidElement,
   type ReactNode,
+  type RefObject,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -41,6 +43,7 @@ interface AppShellContextValue {
   /** Narrow viewport: the sidebar is an overlay drawer. */
   readonly isMobile: boolean;
   readonly mobileOpen: boolean;
+  readonly triggerRef: RefObject<HTMLButtonElement | null>;
   readonly setMobileOpen: (open: boolean) => void;
   /** Collapses on desktop, opens/closes the drawer on mobile. */
   readonly toggleSidebar: () => void;
@@ -110,6 +113,7 @@ export function AppShell({
   );
   const isMobile = useMediaQuery(`(max-width: ${mobileBreakpoint - 1}px)`);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isMobile) setMobileOpen(false);
@@ -121,6 +125,7 @@ export function AppShell({
       setCollapsed,
       isMobile,
       mobileOpen,
+      triggerRef,
       setMobileOpen,
       toggleSidebar: () =>
         isMobile ? setMobileOpen(!mobileOpen) : setCollapsed(!collapsed),
@@ -159,6 +164,13 @@ export function AppShell({
                 <DialogPrimitive.Overlay className={backdrop} />
                 <DialogPrimitive.Content
                   aria-describedby={undefined}
+                  onCloseAutoFocus={(event) => {
+                    // The button belongs to the top bar, outside this dialog root.
+                    if (triggerRef.current) {
+                      event.preventDefault();
+                      triggerRef.current.focus();
+                    }
+                  }}
                   className={cn(
                     "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-line bg-canvas shadow-overlay outline-none",
                     "data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out"
@@ -701,7 +713,7 @@ export function SidebarTeam({
 
 /** Opens the drawer on mobile, collapses the sidebar on desktop. */
 export function SidebarTrigger({ className }: { readonly className?: string }) {
-  const { toggleSidebar, collapsed, isMobile } = useAppShell();
+  const { toggleSidebar, collapsed, isMobile, triggerRef } = useAppShell();
   const label = isMobile
     ? "Open navigation"
     : collapsed
@@ -711,6 +723,7 @@ export function SidebarTrigger({ className }: { readonly className?: string }) {
     <Tooltip content={label} shortcut={["["]}>
       <IconButton
         label={label}
+        ref={triggerRef}
         size="sm"
         onClick={toggleSidebar}
         className={cn("size-8 max-md:size-10", className)}

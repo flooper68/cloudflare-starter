@@ -27,6 +27,10 @@ Open `http://localhost:4321` (the port of `APP_URL` in `.dev.vars`; `setup:secre
 
 ::shot{id="dashboard" alt="The dashboard of a freshly started app, with the getting-started checklist"}
 
+## Find your way around
+
+The dashboard links to your workspace tools, connections and personal settings. Select **New note** to start writing. Press **[** to collapse or expand the sidebar on desktop. On mobile, use the menu button at the top left. The examples are under **Developer demos**.
+
 ## Try the parts
 
 - **Jobs:** `/app/queue-demo` enqueues a job; the dev output shows it run, with the request's `trace_id`.

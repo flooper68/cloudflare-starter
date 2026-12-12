@@ -21,6 +21,7 @@ export interface NavContext {
   readonly billingMode: "off" | "manual" | "provider";
   /** May open the admin portal: a platform admin while ADMIN_PORTAL is on. */
   readonly admin: boolean;
+  readonly impersonating?: boolean;
 }
 
 /** Where an entry sits in the sidebar; `null` keeps it out of the sidebar. */
@@ -208,6 +209,7 @@ export const appDestinations: readonly AppDestination[] = [
           mode: context.mode,
           role: context.workspace?.role,
           hasWorkspace: context.workspace !== null,
+          impersonating: context.impersonating,
         }),
     })
   ),

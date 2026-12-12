@@ -21,6 +21,22 @@ test("saved appearance follows the owner between app and admin, tabs, reload and
 }) => {
   const { admin } = readAdminAccounts();
   await signIn(page, admin);
+  await open(page, "/app/dashboard");
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  await page
+    .getByRole("link", { name: "Go to Admin portal", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/admin\/overview$/);
+  await expect(
+    page.getByRole("heading", { name: "Admin sections" })
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Expand sidebar" })
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Go to Users", exact: true }).click();
+  await expect(page).toHaveTitle(/^Users · Admin/);
+  await page.getByRole("link", { name: "Back to the app" }).click();
+  await page.getByRole("button", { name: "Expand sidebar" }).click();
   await open(page, "/app/settings/appearance");
   await choice(page).click();
   await page.getByRole("option", { name: "System", exact: true }).click();

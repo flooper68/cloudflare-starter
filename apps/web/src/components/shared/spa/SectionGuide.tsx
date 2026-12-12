@@ -1,7 +1,7 @@
 import { Card, cn } from "@cloudflare-starter/ui";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 
 export function SectionGuide({
   title,
@@ -35,8 +35,11 @@ export function GuideLink({
   readonly tone?: "accent" | "info" | "warning" | "neutral";
   readonly reloadDocument?: boolean;
 }) {
+  const detailId = useId();
   return (
     <Link
+      aria-label={`Go to ${label}`}
+      aria-describedby={detailId}
       to={to}
       className="group flex items-center gap-3 rounded-md px-3 py-3 transition-colors outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-focus"
       reloadDocument={reloadDocument}
@@ -57,7 +60,9 @@ export function GuideLink({
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-base font-semibold text-fg">{label}</span>
-        <span className="block text-sm leading-5 text-fg-muted">{detail}</span>
+        <span id={detailId} className="block text-sm leading-5 text-fg-muted">
+          {detail}
+        </span>
       </span>
       <ChevronRight
         aria-hidden

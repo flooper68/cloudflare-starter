@@ -56,8 +56,9 @@ export function NoteDetailPage() {
     () => trpc.notes.get.query({ workspaceId, noteId }),
     `note:${workspaceId}:${noteId}`
   );
-  // The browser tab names the note ("Q3 planning · Starter"), the top bar says "Note".
-  usePageTitle(note.data?.title);
+  // A refetch can retain previous data after switching workspaces.
+  const current = note.status === "success" ? note.data : undefined;
+  usePageTitle(current?.title);
 
   function closeEditor() {
     setEditing(false);
@@ -92,7 +93,6 @@ export function NoteDetailPage() {
     }
   }
 
-  const current = note.status === "success" ? note.data : undefined;
   return (
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">

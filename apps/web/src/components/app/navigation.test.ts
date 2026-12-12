@@ -160,6 +160,13 @@ describe("the app's navigation source", () => {
 });
 
 describe("permission filtering", () => {
+  it("omits integration controls during impersonation without hiding personal settings", () => {
+    const seen = ids(paletteDestinations({ ...owner, impersonating: true }));
+    expect(seen).not.toContain("settings-api-keys");
+    expect(seen).not.toContain("settings-webhooks");
+    expect(seen).toContain("settings-account");
+  });
+
   it("hides workspace settings from a member, and admin from everyone but admins", () => {
     const seen = ids(paletteDestinations(member));
     expect(seen).not.toContain("settings-workspace");

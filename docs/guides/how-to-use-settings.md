@@ -1,6 +1,6 @@
 # Account and workspace settings
 
-::reviewed{date="2026-11-09"}
+::reviewed{date="2026-12-12"}
 
 People manage their profile, appearance, security, connected agents, privacy and their workspace in Settings. Use this guide to find a setting or add a settings section. What people see: [Sign-in, passkeys and two-factor](../features/accounts.md) and [Workspaces](../features/workspaces.md).
 
@@ -15,7 +15,11 @@ People manage their profile, appearance, security, connected agents, privacy and
 | Privacy               | Export their data (owners: the workspace's), delete their account           |
 | Workspace (owners)    | Name, logo, delete a shared workspace after typing its name                 |
 
-Open them from **Settings** in the sidebar or the profile menu; **Workspace settings** is in the workspace menu.
+Open **Settings** above the profile menu. Personal settings apply to your account. Workspace settings depend on your role. On a phone, tap the current section above the form to open the list.
+
+The sun or moon in either top bar changes your saved theme. Choose **System** in **Appearance & language** to follow your device. Changes also apply to other open app and admin tabs for the same account.
+
+Workspace owners using their own account can also manage [API keys](how-to-use-api-keys.md) and [outgoing webhooks](../features/webhooks.md).
 
 ## Add a settings section
 

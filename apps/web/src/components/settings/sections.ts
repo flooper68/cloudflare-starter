@@ -4,6 +4,7 @@ export interface SettingsVisibility {
   readonly mode: "personal" | "single" | "multi";
   readonly role?: string;
   readonly hasWorkspace: boolean;
+  readonly impersonating?: boolean;
 }
 export interface SettingsSection {
   readonly id: string;
@@ -78,7 +79,9 @@ export const settingsSections: readonly SettingsSection[] = [
     group: "workspace",
     keywords: ["events", "deliveries", "subscriptions"],
     visible: (context) =>
-      context.hasWorkspace && clientCan(context.role, "webhooks.manage"),
+      !context.impersonating &&
+      context.hasWorkspace &&
+      clientCan(context.role, "webhooks.manage"),
   },
   {
     id: "workspace",
@@ -99,6 +102,8 @@ export const settingsSections: readonly SettingsSection[] = [
     group: "workspace",
     keywords: ["automation", "scripts", "tokens", "integrations"],
     visible: (context) =>
-      context.hasWorkspace && clientCan(context.role, "apiKeys.manage"),
+      !context.impersonating &&
+      context.hasWorkspace &&
+      clientCan(context.role, "apiKeys.manage"),
   },
 ];
