@@ -225,3 +225,29 @@ export const PageOwner: Story = {
 export const PageMember: Story = {
   render: () => <TrashPage status="success" canPurge={false} />,
 };
+
+/** The actions and a long title stay in the phone viewport. */
+export const NarrowOwner: Story = {
+  render: (args) => (
+    <div className="w-80">
+      <TrashList
+        {...args}
+        items={[
+          {
+            ...(items[0] as TrashListItem),
+            label: "UnusuallyLongUnbrokenFileNameForTheQuarterlyReport.pdf",
+          },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const table = canvas.getByRole("table");
+    await expect(table.scrollWidth).toBeLessThanOrEqual(320);
+    const restore = canvas.getByRole("button", { name: /^Restore / });
+    await expect(restore.getBoundingClientRect().right).toBeLessThanOrEqual(
+      table.getBoundingClientRect().right + 1
+    );
+  },
+};

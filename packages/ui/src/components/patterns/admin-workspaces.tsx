@@ -1,10 +1,4 @@
-import {
-  ChevronDown,
-  ChevronRight,
-  Trash2,
-  TriangleAlert,
-  UserCog,
-} from "lucide-react";
+import { ChevronRight, Trash2, TriangleAlert, UserCog } from "lucide-react";
 import { type FormEvent, type ReactNode, useState } from "react";
 
 import { useConfirm } from "../alert-dialog";
@@ -48,7 +42,9 @@ const columns: DataTableColumnDef<AdminWorkspaceRow>[] = [
     header: "Name",
     cell: ({ row }) => (
       <span className="flex items-center gap-2">
-        <span className="font-medium">{row.original.name}</span>
+        <span className="min-w-24 max-w-72 font-medium [overflow-wrap:anywhere]">
+          {row.original.name}
+        </span>
         <ChevronRight className="size-4 shrink-0 text-fg-subtle" aria-hidden />
         {row.original.kind === "shared" && row.original.managerCount === 0 ? (
           // Neutral fill: a tinted one is too faint under small text on a hovered row.
@@ -76,6 +72,7 @@ const columns: DataTableColumnDef<AdminWorkspaceRow>[] = [
   }),
   helper.accessor("createdAt", {
     header: "Created",
+    meta: { cellClassName: "whitespace-nowrap" },
     enableGlobalFilter: false,
     cell: ({ row }) => <RelativeTime date={row.original.createdAt} />,
   }),
@@ -101,29 +98,22 @@ export function AdminWorkspacesTable({
   emptyState,
 }: AdminWorkspacesTableProps) {
   return (
-    <div className="flex flex-col gap-3">
-      <DataTable
-        data={workspaces}
-        columns={columns}
-        getRowId={(workspace) => workspace.id}
-        onRowClick={(workspace) => onOpen(workspace.id)}
-        enableGlobalFilter={false}
-        enableColumnVisibility={false}
-        pageSize={100}
-        pageSizeOptions={[100]}
-        emptyState={emptyState ?? "No workspaces match."}
-      />
-      {onLoadMore ? (
-        <Button
-          className="mb-3 self-center max-sm:h-10"
-          icon={<ChevronDown aria-hidden />}
-          loading={loadingMore}
-          onClick={onLoadMore}
-        >
-          Load more
-        </Button>
-      ) : null}
-    </div>
+    <DataTable
+      data={workspaces}
+      columns={columns}
+      getRowId={(workspace) => workspace.id}
+      onRowClick={(workspace) => onOpen(workspace.id)}
+      enableGlobalFilter={false}
+      enableColumnVisibility={false}
+      embedded
+      label="Workspaces"
+      serverPages={{
+        summary: `${workspaces.length.toLocaleString("en-US")} workspace${workspaces.length === 1 ? "" : "s"}${onLoadMore ? " loaded" : ""}`,
+        onLoadMore,
+        loadingMore,
+      }}
+      emptyState={emptyState ?? "No workspaces match."}
+    />
   );
 }
 

@@ -43,10 +43,10 @@ export function AdminUsersPage() {
   const filtered = Boolean(query.search || query.role || query.status);
 
   return (
-    <section className="flex flex-col gap-6">
+    <section className="flex min-w-0 flex-col gap-6">
       <h1 className="text-2xl font-semibold text-fg">Users</h1>
       <AdminUserFilterBar value={filters} onValueChange={setFilters} />
-      <Card className="p-0">
+      <Card className="min-w-0 overflow-hidden p-0">
         <DataState
           status={list.first.status}
           data={list.first.data}

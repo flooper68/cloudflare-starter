@@ -27,6 +27,7 @@ import { useAsync } from "@/lib/use-async";
 import { useFormatters } from "@/lib/use-formatters";
 import { clientCan } from "@/lib/workspace-permissions";
 import { IssuedKeyActions } from "./IssuedKeyActions";
+import { SettingsPage } from "./SettingsPage";
 
 const events = ["note.created", "note.updated"] as const;
 type EventName = (typeof events)[number];
@@ -113,21 +114,22 @@ function Webhooks({ workspaceId }: { workspaceId: string }) {
     return receiver === data?.simulator ? "Simulator" : receiver;
   }
   return (
-    <div className="space-y-5">
-      {dialog}
-      <header className="space-y-1">
-        <h2 className="text-xl font-semibold text-fg">Outgoing webhooks</h2>
-        <p className="text-sm text-fg-muted">
+    <SettingsPage
+      title="Outgoing webhooks"
+      description={
+        <>
           Notify a service when notes change. Each signed event includes IDs and
-          a timestamp. Note text stays private.
-        </p>
-        <a
-          className="text-sm text-accent-text hover:underline"
-          href="/docs/features/webhooks/"
-        >
-          Set up a receiver
-        </a>
-      </header>
+          a timestamp. Note text stays private.{" "}
+          <a
+            className="text-accent-text underline"
+            href="/docs/features/webhooks/"
+          >
+            Set up a receiver
+          </a>
+        </>
+      }
+    >
+      {dialog}
       {issued && (
         <Card className="space-y-3 border-accent">
           <CardTitle>Save your signing key</CardTitle>
@@ -160,7 +162,7 @@ function Webhooks({ workspaceId }: { workspaceId: string }) {
         empty={<EmptyState title="No workspace selected" />}
       >
         {({ subscriptions, deliveries, simulator }) => (
-          <div className="space-y-5">
+          <div className="space-y-4">
             {url && (
               <Card className="space-y-4">
                 <CardTitle>New subscription</CardTitle>
@@ -351,6 +353,6 @@ function Webhooks({ workspaceId }: { workspaceId: string }) {
           </div>
         )}
       </DataState>
-    </div>
+    </SettingsPage>
   );
 }

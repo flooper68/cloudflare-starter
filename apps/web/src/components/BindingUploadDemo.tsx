@@ -99,9 +99,8 @@ export function BindingUploadDemo({
       <div className="space-y-2">
         <CardTitle>Through the Worker (binding)</CardTitle>
         <CardDescription>
-          POST to `/api/files`; the Worker writes to the `FILES` binding and
-          serves it back only to members of this workspace. Works locally with
-          no R2 credentials.
+          The Worker stores the file in R2 and checks membership on every
+          download. You can try this locally without R2 credentials.
         </CardDescription>
       </div>
 

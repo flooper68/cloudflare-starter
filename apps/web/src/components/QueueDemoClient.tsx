@@ -7,6 +7,7 @@ import {
   Input,
   Label,
 } from "@cloudflare-starter/ui";
+import { ListPlus } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import {
   errorReference,
@@ -57,7 +58,12 @@ export function QueueDemoClient() {
           />
         </div>
 
-        <Button disabled={submitting} type="submit">
+        <Button
+          variant="primary"
+          icon={<ListPlus aria-hidden />}
+          disabled={submitting}
+          type="submit"
+        >
           {submitting ? "Queueing..." : "Queue hello"}
         </Button>
       </form>

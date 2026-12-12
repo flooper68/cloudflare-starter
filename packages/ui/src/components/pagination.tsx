@@ -104,12 +104,12 @@ export function Pagination({
     <nav
       aria-label="Pagination"
       className={cn(
-        "flex flex-wrap items-center justify-between gap-3 text-sm",
+        "@container/pager flex min-w-0 flex-wrap items-center justify-between gap-3 text-sm",
         className
       )}
       {...props}
     >
-      <div className="flex items-center gap-3 text-fg-muted">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 text-fg-muted">
         {pageSizeOptions && onPageSizeChange && pageSize !== undefined ? (
           <div className="flex items-center gap-2">
             <label htmlFor={selectId} className="text-xs">
@@ -125,7 +125,7 @@ export function Pagination({
                 className={cn(
                   controlBase,
                   controlSize.sm,
-                  "w-auto cursor-pointer appearance-none pr-7 tabular-nums"
+                  "w-auto cursor-pointer appearance-none pr-7 tabular-nums @max-lg/pager:h-10"
                 )}
               >
                 {pageSizeOptions.map((option) => (
@@ -148,52 +148,60 @@ export function Pagination({
         ) : null}
       </div>
 
-      <div className="flex items-center gap-1">
+      <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1">
         <IconButton
           label="Previous page"
           size="sm"
+          className="@max-lg/pager:size-10"
           disabled={current <= 1}
           onClick={() => onPageChange(current - 1)}
         >
           <ChevronLeft />
         </IconButton>
-        {compact ? (
-          <span className="px-2 text-xs tabular-nums text-fg-muted">
-            Page {current} of {pages}
-          </span>
-        ) : (
-          range.map((item, index) =>
-            item === "ellipsis" ? (
-              <span
-                // Gaps have no identity; position is stable for a given range.
-                // biome-ignore lint/suspicious/noArrayIndexKey: see above
-                key={`gap-${index}`}
-                aria-hidden
-                className="inline-flex size-7 items-center justify-center text-fg-subtle"
-              >
-                …
-              </span>
-            ) : (
-              <Button
-                key={item}
-                size="sm"
-                variant={item === current ? "secondary" : "ghost"}
-                aria-label={`Page ${item}`}
-                aria-current={item === current ? "page" : undefined}
-                onClick={() => onPageChange(item)}
-                className={cn(
-                  "min-w-7 px-1.5 tabular-nums",
-                  item === current && "text-fg"
-                )}
-              >
-                {item}
-              </Button>
-            )
-          )
+        <span
+          className={cn(
+            "px-2 text-xs tabular-nums text-fg-muted",
+            !compact && "@lg/pager:hidden"
+          )}
+        >
+          Page {current} of {pages}
+        </span>
+        {!compact && (
+          <div className="hidden @lg/pager:contents">
+            {range.map((item, index) =>
+              item === "ellipsis" ? (
+                <span
+                  // Gaps have no identity; position is stable for a given range.
+                  // biome-ignore lint/suspicious/noArrayIndexKey: see above
+                  key={`gap-${index}`}
+                  aria-hidden
+                  className="inline-flex size-7 items-center justify-center text-fg-subtle"
+                >
+                  …
+                </span>
+              ) : (
+                <Button
+                  key={item}
+                  size="sm"
+                  variant={item === current ? "secondary" : "ghost"}
+                  aria-label={`Page ${item}`}
+                  aria-current={item === current ? "page" : undefined}
+                  onClick={() => onPageChange(item)}
+                  className={cn(
+                    "min-w-7 px-1.5 tabular-nums",
+                    item === current && "text-fg"
+                  )}
+                >
+                  {item}
+                </Button>
+              )
+            )}
+          </div>
         )}
         <IconButton
           label="Next page"
           size="sm"
+          className="@max-lg/pager:size-10"
           disabled={current >= pages}
           onClick={() => onPageChange(current + 1)}
         >

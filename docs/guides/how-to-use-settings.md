@@ -15,11 +15,13 @@ People manage their profile, appearance, security, connected agents, privacy and
 | Privacy               | Export their data (owners: the workspace's), delete their account           |
 | Workspace (owners)    | Name, logo, delete a shared workspace after typing its name                 |
 
-Open **Settings** above the profile menu. Personal settings apply to your account. Workspace settings depend on your role. On a phone, tap the current section above the form to open the list.
+Open **Settings** above the profile menu. The sidebar now lists settings for your account and workspace. On a phone, use the menu button at the top left to switch sections. Select **Dashboard** to return to the workspace tools. The bell opens your inbox and notification preferences.
 
 The sun or moon in either top bar changes your saved theme. Choose **System** in **Appearance & language** to follow your device. Changes also apply to other open app and admin tabs for the same account.
 
 ::shot{id="settings-appearance" alt="Theme, time zone and language preferences"}
+
+Upload an avatar or a logo to apply it immediately. Use **Save profile** or **Save workspace** to save a changed name.
 
 Workspace owners using their own account can also manage [API keys](how-to-use-api-keys.md) and [outgoing webhooks](../features/webhooks.md).
 

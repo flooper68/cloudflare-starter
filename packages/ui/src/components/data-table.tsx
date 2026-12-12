@@ -24,6 +24,7 @@ import {
   ArrowDown,
   ArrowUp,
   Check,
+  ChevronDown,
   ChevronsUpDown,
   Minus,
   Search,
@@ -160,6 +161,15 @@ export interface DataTableProps<TData extends RowData> {
   readonly toolbar?: ReactNode;
   readonly pageSize?: number;
   readonly pageSizeOptions?: readonly number[];
+  /** A surrounding card provides the border. The footer keeps its own insets. */
+  readonly embedded?: boolean;
+  /** For server cursors, show all fetched rows and one load action instead of paging twice. */
+  readonly serverPages?: {
+    readonly summary: string;
+    readonly onLoadMore?: () => void;
+    readonly loadingMore?: boolean;
+  };
+  readonly label?: string;
   /** Renders skeleton rows instead of data. */
   readonly loading?: boolean;
   /** Content of the single row shown when there is no data (or nothing matches). */
@@ -189,6 +199,9 @@ export function DataTable<TData extends RowData>({
   toolbar,
   pageSize = 20,
   pageSizeOptions = [10, 20, 50, 100],
+  embedded = false,
+  serverPages,
+  label,
   loading = false,
   emptyState = "No results.",
   stickyHeader = false,
@@ -238,6 +251,7 @@ export function DataTable<TData extends RowData>({
     getRowId: getRowId ? (row) => getRowId(row) : undefined,
     enableRowSelection,
     globalFilterFn: "includesString",
+    manualPagination: Boolean(serverPages),
     initialState: { pagination: { pageIndex: 0, pageSize } },
     state: { rowSelection },
     onRowSelectionChange: (updater) => {
@@ -262,7 +276,7 @@ export function DataTable<TData extends RowData>({
     enableGlobalFilter || enableColumnVisibility || toolbar || selectionActions;
 
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
+    <div className={cn("flex min-w-0 max-w-full flex-col gap-3", className)}>
       {showToolbar ? (
         <div className="flex flex-wrap items-center gap-2">
           {enableGlobalFilter ? (
@@ -273,7 +287,7 @@ export function DataTable<TData extends RowData>({
               leading={<Search />}
               value={String(table.state.globalFilter ?? "")}
               onChange={(event) => table.setGlobalFilter(event.target.value)}
-              className="w-56"
+              className="min-w-0 w-56 max-w-full"
             />
           ) : null}
           {selectionActions && selectedRows.length > 0 ? (
@@ -334,8 +348,14 @@ export function DataTable<TData extends RowData>({
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-lg border border-line">
+      <div
+        className={cn(
+          "min-w-0 overflow-hidden rounded-lg",
+          !embedded && "border border-line"
+        )}
+      >
         <Table
+          aria-label={label}
           stickyHeader={stickyHeader}
           containerClassName={containerClassName}
           aria-busy={loading || undefined}
@@ -370,7 +390,7 @@ export function DataTable<TData extends RowData>({
                           type="button"
                           onClick={header.column.getToggleSortingHandler()}
                           className={cn(
-                            "-mx-1.5 inline-flex h-6 items-center gap-1 rounded-sm px-1.5 transition-colors hover:bg-hover hover:text-fg",
+                            "-mx-1.5 inline-flex h-8 items-center gap-1 rounded-sm px-1.5 transition-colors hover:bg-hover hover:text-fg max-sm:h-10",
                             sorted && "text-fg",
                             meta?.align === "right" && "flex-row-reverse",
                             focusRing
@@ -422,18 +442,33 @@ export function DataTable<TData extends RowData>({
               pageRows.map((row) => (
                 <TableRow
                   key={row.id}
-                  selected={row.getIsSelected()}
+                  selected={
+                    enableRowSelection ? row.getIsSelected() : undefined
+                  }
                   tabIndex={onRowClick ? 0 : undefined}
                   onClick={
-                    onRowClick ? () => onRowClick(row.original) : undefined
+                    onRowClick
+                      ? (event) => {
+                          if (
+                            event.defaultPrevented ||
+                            (event.target instanceof Element &&
+                              event.target.closest(
+                                "a,button,input,select,textarea,summary,[contenteditable=true]"
+                              ))
+                          )
+                            return;
+                          onRowClick(row.original);
+                        }
+                      : undefined
                   }
                   onKeyDown={
                     onRowClick
                       ? (event) => {
                           if (
-                            event.key === "Enter" &&
+                            (event.key === "Enter" || event.key === " ") &&
                             event.target === event.currentTarget
                           ) {
+                            event.preventDefault();
                             onRowClick(row.original);
                           }
                         }
@@ -441,7 +476,7 @@ export function DataTable<TData extends RowData>({
                   }
                   className={cn(
                     onRowClick &&
-                      "cursor-pointer outline-none focus-visible:bg-hover focus-visible:shadow-[inset_2px_0_0_var(--color-accent)]"
+                      "cursor-pointer outline-none focus-visible:bg-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
                   )}
                 >
                   {row.getVisibleCells().map((cell) => {
@@ -463,17 +498,41 @@ export function DataTable<TData extends RowData>({
             )}
           </TableBody>
         </Table>
+        {serverPages ? (
+          <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2.5 sm:px-4">
+            <span
+              aria-live="polite"
+              className="text-xs tabular-nums text-fg-muted"
+            >
+              {serverPages.summary}
+            </span>
+            {serverPages.onLoadMore && (
+              <Button
+                size="sm"
+                className="max-sm:h-10"
+                loading={serverPages.loadingMore}
+                icon={<ChevronDown aria-hidden />}
+                onClick={serverPages.onLoadMore}
+              >
+                Load more
+              </Button>
+            )}
+          </div>
+        ) : (
+          <Pagination
+            className="border-t border-line px-3 py-2.5 sm:px-4"
+            page={pageIndex + 1}
+            pageCount={table.getPageCount()}
+            onPageChange={(page) => table.setPageIndex(page - 1)}
+            total={table.getFilteredRowModel().rows.length}
+            pageSize={currentPageSize}
+            pageSizeOptions={
+              pageSizeOptions.length > 1 ? pageSizeOptions : undefined
+            }
+            onPageSizeChange={(size) => table.setPageSize(size)}
+          />
+        )}
       </div>
-
-      <Pagination
-        page={pageIndex + 1}
-        pageCount={table.getPageCount()}
-        onPageChange={(page) => table.setPageIndex(page - 1)}
-        total={table.getFilteredRowModel().rows.length}
-        pageSize={currentPageSize}
-        pageSizeOptions={pageSizeOptions}
-        onPageSizeChange={(size) => table.setPageSize(size)}
-      />
     </div>
   );
 }

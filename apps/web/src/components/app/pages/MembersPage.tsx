@@ -68,13 +68,15 @@ export function MembersPage() {
   }
 
   return (
-    <section className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-accent-text">
+    <section className="min-w-0 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0 flex-1 basis-72 space-y-1.5">
+          <p className="text-sm font-medium text-fg-muted [overflow-wrap:anywhere]">
             {active?.name}
           </p>
-          <h2 className="text-3xl font-semibold text-fg">Members</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-fg">
+            Members
+          </h2>
           <p className="max-w-3xl text-sm leading-6 text-fg-muted">
             Everyone here sees this workspace's files. Owners invite people,
             change roles and remove members.
@@ -124,7 +126,7 @@ export function MembersPage() {
         />
       ) : null}
 
-      <Card className="p-0">
+      <Card className="min-w-0 overflow-hidden p-0">
         <DataState
           status={data.status}
           data={data.data}

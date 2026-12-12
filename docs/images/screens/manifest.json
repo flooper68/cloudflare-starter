@@ -9,14 +9,14 @@
           "file": "admin-audit.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 87522,
+          "bytes": 63134,
           "callouts": []
         },
         "light": {
           "file": "admin-audit.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 91330,
+          "bytes": 65918,
           "callouts": []
         }
       }
@@ -49,28 +49,28 @@
           "file": "admin-overview.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 43872,
+          "bytes": 43916,
           "callouts": []
         },
         "light": {
           "file": "admin-overview.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 45866,
+          "bytes": 45908,
           "callouts": []
         },
         "phone-dark": {
           "file": "admin-overview.phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 41186,
+          "bytes": 41432,
           "callouts": []
         },
         "phone-light": {
           "file": "admin-overview.phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 42658,
+          "bytes": 42884,
           "callouts": []
         }
       }
@@ -83,14 +83,14 @@
           "file": "admin-users.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 19372,
+          "bytes": 19496,
           "callouts": []
         },
         "light": {
           "file": "admin-users.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 20342,
+          "bytes": 20438,
           "callouts": []
         }
       }
@@ -103,28 +103,28 @@
           "file": "api-keys.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 30650,
+          "bytes": 26048,
           "callouts": []
         },
         "light": {
           "file": "api-keys.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 32410,
+          "bytes": 27484,
           "callouts": []
         },
         "phone-dark": {
           "file": "api-keys.phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 41420,
+          "bytes": 39984,
           "callouts": []
         },
         "phone-light": {
           "file": "api-keys.phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 43576,
+          "bytes": 41766,
           "callouts": []
         }
       }
@@ -137,14 +137,14 @@
           "file": "billing.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 25972,
+          "bytes": 27092,
           "callouts": []
         },
         "light": {
           "file": "billing.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 27216,
+          "bytes": 28390,
           "callouts": []
         },
         "phone-dark": {
@@ -171,7 +171,7 @@
           "file": "command-palette.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 37684,
+          "bytes": 38570,
           "callouts": [
             {
               "x": 72.2,
@@ -187,7 +187,7 @@
           "file": "command-palette.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 44160,
+          "bytes": 45346,
           "callouts": [
             {
               "x": 72.2,
@@ -209,15 +209,15 @@
           "file": "connected-agents.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 27016,
+          "bytes": 22480,
           "callouts": [
             {
-              "x": 81.9,
-              "y": 35.6
+              "x": 75.2,
+              "y": 28.4
             },
             {
-              "x": 90.2,
-              "y": 30.7
+              "x": 83.5,
+              "y": 23.6
             }
           ]
         },
@@ -225,15 +225,15 @@
           "file": "connected-agents.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 28254,
+          "bytes": 23554,
           "callouts": [
             {
-              "x": 81.9,
-              "y": 35.6
+              "x": 75.2,
+              "y": 28.4
             },
             {
-              "x": 90.2,
-              "y": 30.7
+              "x": 83.5,
+              "y": 23.6
             }
           ]
         },
@@ -241,15 +241,15 @@
           "file": "connected-agents.phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 32840,
+          "bytes": 30258,
           "callouts": [
             {
               "x": 91.5,
-              "y": 39.2
+              "y": 30.2
             },
             {
               "x": 36.2,
-              "y": 48.9
+              "y": 39.9
             }
           ]
         },
@@ -257,15 +257,15 @@
           "file": "connected-agents.phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 34646,
+          "bytes": 31638,
           "callouts": [
             {
               "x": 91.5,
-              "y": 39.2
+              "y": 30.2
             },
             {
               "x": 36.2,
-              "y": 48.9
+              "y": 39.9
             }
           ]
         }
@@ -349,7 +349,7 @@
           "file": "dashboard.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 49496,
+          "bytes": 50850,
           "callouts": [
             {
               "x": 16.1,
@@ -357,7 +357,7 @@
             },
             {
               "x": 16,
-              "y": 21.3
+              "y": 16.7
             }
           ]
         },
@@ -365,7 +365,7 @@
           "file": "dashboard.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 52348,
+          "bytes": 53760,
           "callouts": [
             {
               "x": 16.1,
@@ -373,7 +373,7 @@
             },
             {
               "x": 16,
-              "y": 21.3
+              "y": 16.7
             }
           ]
         },
@@ -401,14 +401,14 @@
           "file": "email-demo.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 23728,
+          "bytes": 21546,
           "callouts": []
         },
         "light": {
           "file": "email-demo.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 24830,
+          "bytes": 22558,
           "callouts": []
         }
       }
@@ -421,28 +421,28 @@
           "file": "feedback.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 22856,
+          "bytes": 23682,
           "callouts": []
         },
         "light": {
           "file": "feedback.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 24238,
+          "bytes": 25094,
           "callouts": []
         },
         "phone-dark": {
           "file": "feedback.phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 33796,
+          "bytes": 33594,
           "callouts": []
         },
         "phone-light": {
           "file": "feedback.phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 36526,
+          "bytes": 36432,
           "callouts": []
         }
       }
@@ -455,14 +455,14 @@
           "file": "invite.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 20808,
+          "bytes": 20842,
           "callouts": []
         },
         "light": {
           "file": "invite.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 24906,
+          "bytes": 25116,
           "callouts": []
         }
       }
@@ -475,15 +475,15 @@
           "file": "members.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 22216,
+          "bytes": 22934,
           "callouts": [
             {
               "x": 91.4,
-              "y": 17.4
+              "y": 13.9
             },
             {
               "x": 73.5,
-              "y": 35.3
+              "y": 37.8
             }
           ]
         },
@@ -491,15 +491,15 @@
           "file": "members.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 23108,
+          "bytes": 23584,
           "callouts": [
             {
               "x": 91.4,
-              "y": 17.4
+              "y": 13.9
             },
             {
               "x": 73.5,
-              "y": 35.3
+              "y": 37.8
             }
           ]
         },
@@ -507,15 +507,15 @@
           "file": "members.phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 28342,
+          "bytes": 27842,
           "callouts": [
             {
               "x": 35.8,
-              "y": 24.6
+              "y": 24.2
             },
             {
-              "x": 81.7,
-              "y": 43.7
+              "x": 92.6,
+              "y": 62.9
             }
           ]
         },
@@ -523,15 +523,15 @@
           "file": "members.phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 29188,
+          "bytes": 28894,
           "callouts": [
             {
               "x": 35.8,
-              "y": 24.6
+              "y": 24.2
             },
             {
-              "x": 81.7,
-              "y": 43.7
+              "x": 92.6,
+              "y": 62.9
             }
           ]
         }
@@ -545,7 +545,7 @@
           "file": "note-detail.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 20314,
+          "bytes": 21318,
           "callouts": [
             {
               "x": 88.9,
@@ -565,7 +565,7 @@
           "file": "note-detail.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 21264,
+          "bytes": 22300,
           "callouts": [
             {
               "x": 88.9,
@@ -591,15 +591,15 @@
           "file": "notes.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 36386,
+          "bytes": 25940,
           "callouts": [
             {
               "x": 91.4,
-              "y": 30.1
+              "y": 19.2
             },
             {
               "x": 51.4,
-              "y": 30.1
+              "y": 19.2
             }
           ]
         },
@@ -607,15 +607,15 @@
           "file": "notes.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 38454,
+          "bytes": 27618,
           "callouts": [
             {
               "x": 91.4,
-              "y": 30.1
+              "y": 19.2
             },
             {
               "x": 51.4,
-              "y": 30.1
+              "y": 19.2
             }
           ]
         },
@@ -623,15 +623,15 @@
           "file": "notes.phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 55360,
+          "bytes": 34076,
           "callouts": [
             {
               "x": 95.9,
-              "y": 34.4
+              "y": 18
             },
             {
               "x": 67.4,
-              "y": 34.4
+              "y": 18
             }
           ]
         },
@@ -639,15 +639,15 @@
           "file": "notes.phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 57684,
+          "bytes": 36694,
           "callouts": [
             {
               "x": 95.9,
-              "y": 34.4
+              "y": 18
             },
             {
               "x": 67.4,
-              "y": 34.4
+              "y": 18
             }
           ]
         }
@@ -661,14 +661,14 @@
           "file": "notification-preferences.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 34590,
+          "bytes": 34652,
           "callouts": []
         },
         "light": {
           "file": "notification-preferences.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 35904,
+          "bytes": 35788,
           "callouts": []
         }
       }
@@ -681,14 +681,14 @@
           "file": "notifications.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 20910,
+          "bytes": 20754,
           "callouts": []
         },
         "light": {
           "file": "notifications.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 21742,
+          "bytes": 21662,
           "callouts": []
         }
       }
@@ -701,14 +701,14 @@
           "file": "queue-demo.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 24970,
+          "bytes": 24286,
           "callouts": []
         },
         "light": {
           "file": "queue-demo.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 26480,
+          "bytes": 25440,
           "callouts": []
         }
       }
@@ -721,28 +721,28 @@
           "file": "settings-account.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 26292,
+          "bytes": 22086,
           "callouts": []
         },
         "light": {
           "file": "settings-account.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 27524,
+          "bytes": 23092,
           "callouts": []
         },
         "phone-dark": {
           "file": "settings-account.phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 27264,
+          "bytes": 27306,
           "callouts": []
         },
         "phone-light": {
           "file": "settings-account.phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 28858,
+          "bytes": 28208,
           "callouts": []
         }
       }
@@ -755,28 +755,28 @@
           "file": "settings-appearance.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 25454,
+          "bytes": 20930,
           "callouts": []
         },
         "light": {
           "file": "settings-appearance.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 26576,
+          "bytes": 21998,
           "callouts": []
         },
         "phone-dark": {
           "file": "settings-appearance.phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 29216,
+          "bytes": 26078,
           "callouts": []
         },
         "phone-light": {
           "file": "settings-appearance.phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 31166,
+          "bytes": 27864,
           "callouts": []
         }
       }
@@ -789,14 +789,14 @@
           "file": "settings-privacy.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 36284,
+          "bytes": 31594,
           "callouts": []
         },
         "light": {
           "file": "settings-privacy.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 38302,
+          "bytes": 33912,
           "callouts": []
         }
       }
@@ -809,15 +809,15 @@
           "file": "settings-security.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 28460,
+          "bytes": 24684,
           "callouts": [
             {
-              "x": 90.2,
-              "y": 24.2
+              "x": 83.5,
+              "y": 17.1
             },
             {
-              "x": 90.2,
-              "y": 49.3
+              "x": 83.5,
+              "y": 42.2
             }
           ]
         },
@@ -825,15 +825,15 @@
           "file": "settings-security.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 30196,
+          "bytes": 26088,
           "callouts": [
             {
-              "x": 90.2,
-              "y": 24.2
+              "x": 83.5,
+              "y": 17.1
             },
             {
-              "x": 90.2,
-              "y": 49.3
+              "x": 83.5,
+              "y": 42.2
             }
           ]
         }
@@ -847,14 +847,14 @@
           "file": "settings-workspace.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 27976,
+          "bytes": 25066,
           "callouts": []
         },
         "light": {
           "file": "settings-workspace.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 29328,
+          "bytes": 26396,
           "callouts": []
         }
       }
@@ -901,11 +901,11 @@
           "file": "trash.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 22320,
+          "bytes": 23196,
           "callouts": [
             {
-              "x": 78.8,
-              "y": 37
+              "x": 78.6,
+              "y": 38.3
             }
           ]
         },
@@ -913,11 +913,11 @@
           "file": "trash.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 23598,
+          "bytes": 24328,
           "callouts": [
             {
-              "x": 78.8,
-              "y": 37
+              "x": 78.6,
+              "y": 38.3
             }
           ]
         }
@@ -931,14 +931,14 @@
           "file": "upload-demo.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 40862,
+          "bytes": 35794,
           "callouts": []
         },
         "light": {
           "file": "upload-demo.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 43298,
+          "bytes": 37868,
           "callouts": []
         }
       }
@@ -951,28 +951,28 @@
           "file": "webhooks.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 30322,
+          "bytes": 25610,
           "callouts": []
         },
         "light": {
           "file": "webhooks.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 31642,
+          "bytes": 26930,
           "callouts": []
         },
         "phone-dark": {
           "file": "webhooks.phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 39786,
+          "bytes": 38062,
           "callouts": []
         },
         "phone-light": {
           "file": "webhooks.phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 41476,
+          "bytes": 39398,
           "callouts": []
         }
       }
@@ -985,7 +985,7 @@
           "file": "workspace-menu.dark.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 50948,
+          "bytes": 52464,
           "callouts": [
             {
               "x": 15.8,
@@ -997,7 +997,7 @@
           "file": "workspace-menu.light.webp",
           "width": 1440,
           "height": 900,
-          "bytes": 53616,
+          "bytes": 55158,
           "callouts": [
             {
               "x": 15.8,

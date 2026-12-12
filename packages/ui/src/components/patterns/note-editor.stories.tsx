@@ -131,3 +131,24 @@ export const PendingSave: Story = {
     await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
   },
 };
+
+/** Focus can reach the body before the first post-paint callback runs. */
+export const KeepsEarlyBodyFocus: Story = {
+  args: { autoFocus: true },
+  render: (args) => (
+    <div
+      ref={(node) => {
+        node?.querySelector("textarea")?.focus();
+      }}
+    >
+      <NoteEditor {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement).getByRole("textbox", { name: /^Note/ });
+    await new Promise<void>((done) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => done()))
+    );
+    await expect(body).toHaveFocus();
+  },
+};

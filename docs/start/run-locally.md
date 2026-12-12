@@ -29,7 +29,7 @@ Open `http://localhost:4321` (the port of `APP_URL` in `.dev.vars`; `setup:secre
 
 ## Find your way around
 
-The dashboard links to your workspace tools, connections and personal settings. Select **New note** to start writing. Press **[** to collapse or expand the sidebar on desktop. On mobile, use the menu button at the top left. The examples are under **Developer demos**.
+The dashboard links to your workspace tools, connections and personal settings. Select **New note** to start writing. Press **[** to collapse or expand the sidebar on desktop. On mobile, use the menu button at the top left. Choose **Developer demos** to browse the examples, or open one directly below it. The flask icon opens the same collection when the sidebar is collapsed. Use the bell for the inbox and notification settings.
 
 ## Try the parts
 

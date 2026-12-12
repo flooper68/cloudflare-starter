@@ -1,7 +1,7 @@
-import { Badge, PlaceholderNotice } from "@cloudflare-starter/ui";
+import { Badge } from "@cloudflare-starter/ui";
 import type { ReactNode } from "react";
 
-/** The heading of a placeholder app: its name, the Placeholder badge and the notice. */
+/** Keep the sample status visible without pushing the tools below a second banner. */
 export function PlaceholderHeader({
   title,
   description,
@@ -10,7 +10,7 @@ export function PlaceholderHeader({
 }: {
   readonly title: string;
   readonly description: string;
-  /** Replaces the notice's default text. */
+  /** Optional explanation of how sample data behaves. */
   readonly notice?: string;
   readonly actions?: ReactNode;
 }) {
@@ -20,13 +20,17 @@ export function PlaceholderHeader({
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-semibold text-fg">{title}</h2>
-            <Badge tone="info">Placeholder</Badge>
+            <Badge tone="info">Example</Badge>
           </div>
-          <p className="text-sm text-fg-muted">{description}</p>
+          <aside
+            aria-label="Placeholder app"
+            className="text-sm leading-5 text-fg-muted"
+          >
+            {description} {notice}
+          </aside>
         </div>
         {actions}
       </div>
-      <PlaceholderNotice>{notice}</PlaceholderNotice>
     </div>
   );
 }

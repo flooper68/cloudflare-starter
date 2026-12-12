@@ -2,10 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { format } from "date-fns";
 import { Archive, Inbox, Plus } from "lucide-react";
 import { useState } from "react";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Avatar } from "./avatar";
 import type { Tone } from "./badge";
 import { Button } from "./button";
+import { Card } from "./card";
 import {
   createDataTableColumnHelper,
   DataTable,
@@ -363,5 +364,69 @@ export const InContext: Story = {
         />
       </div>
     );
+  },
+};
+
+/** A server cursor must not hide fetched records behind a second, local pager. */
+export const ServerCursor: Story = {
+  args: {
+    enableGlobalFilter: false,
+    enableColumnVisibility: false,
+    enableRowSelection: false,
+    onRowClick: fn(),
+  },
+  render: (args) => {
+    const [more, setMore] = useState(true);
+    const data = issues.slice(0, more ? 10 : 12);
+    return (
+      <Card className="w-[320px] p-0">
+        <DataTable
+          {...args}
+          embedded
+          data={data}
+          columns={columns}
+          serverPages={{
+            summary: `${data.length} issues`,
+            onLoadMore: more ? () => setMore(false) : undefined,
+          }}
+        />
+      </Card>
+    );
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "Load more" });
+    await expect(canvas.getByText("10 issues")).toBeVisible();
+    button.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(await canvas.findByText("12 issues")).toBeVisible();
+    await expect(canvas.getAllByRole("row")).toHaveLength(13);
+    await expect(
+      canvas.queryByRole("button", { name: "Load more" })
+    ).toBeNull();
+    await expect(
+      canvas.queryByRole("navigation", { name: "Pagination" })
+    ).toBeNull();
+    const row = canvas.getAllByRole("row").at(-1);
+    if (!row) throw new Error("Missing last row");
+    row.focus();
+    await userEvent.keyboard(" ");
+    await expect(args.onRowClick).toHaveBeenCalledWith(issues[11]);
+  },
+};
+
+export const NarrowPager: Story = {
+  render: (args) => (
+    <div className="w-[320px]">
+      <DataTable {...args} columns={columns} data={issues} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const pager = canvas.getByRole("navigation", { name: "Pagination" });
+    await expect(pager.scrollWidth).toBeLessThanOrEqual(pager.clientWidth);
+    await expect(canvas.getByText("Page 1 of 4")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+    await expect(canvas.getByText("11–20 of 40")).toBeVisible();
   },
 };

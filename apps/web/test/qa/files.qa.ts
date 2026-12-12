@@ -84,6 +84,11 @@ test("a PNG through a presigned URL goes straight to R2 and downloads the same b
     await failed.isVisible(),
     "presigned uploads are not configured for this environment (R2 S3 credentials): N/A"
   );
+  await expect(
+    page
+      .getByRole("list", { name: "Workspace files" })
+      .getByRole("link", { name: "qa-presigned.png", exact: true })
+  ).toBeVisible();
   const href = await page
     .getByRole("link", { name: "Open signed download URL" })
     .getAttribute("href");

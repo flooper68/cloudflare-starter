@@ -106,10 +106,16 @@ export function NotificationPreferences({
                 <th scope="col" className="py-2 font-medium">
                   Notify me when
                 </th>
-                <th scope="col" className="w-20 py-2 text-center font-medium">
+                <th
+                  scope="col"
+                  className="w-14 py-2 text-center font-medium sm:w-20"
+                >
                   In app
                 </th>
-                <th scope="col" className="w-20 py-2 text-center font-medium">
+                <th
+                  scope="col"
+                  className="w-14 py-2 text-center font-medium sm:w-20"
+                >
                   Email
                 </th>
               </tr>
@@ -122,9 +128,9 @@ export function NotificationPreferences({
                 >
                   <th
                     scope="row"
-                    className="py-2.5 pr-4 text-left font-normal text-fg"
+                    className="py-2.5 pr-2 text-left sm:pr-4 font-normal text-fg"
                   >
-                    <span className="flex items-center gap-1.5">
+                    <span className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-1.5">
                       {row.label}
                       {row.locked ? (
                         <span className="inline-flex items-center gap-1 text-xs text-fg-muted">

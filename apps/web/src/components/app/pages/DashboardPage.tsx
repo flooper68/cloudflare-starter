@@ -153,7 +153,7 @@ function AccountGuide() {
     [
       "notifications",
       "Notifications",
-      "Read updates and choose which emails to receive.",
+      "Open the bell for updates, your inbox and email preferences.",
     ],
     [
       "settings",

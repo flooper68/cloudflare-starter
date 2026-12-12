@@ -5,6 +5,7 @@ import {
   type NotificationView,
 } from "@cloudflare-starter/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { ArrowRight, Settings2 } from "lucide-react";
 import { useState } from "react";
 import { notificationDestination } from "@/lib/notification-navigation";
 
@@ -55,16 +56,16 @@ function BellInbox({
           <Link
             to="/app/notifications"
             onClick={onClose}
-            className="text-accent-text hover:underline"
+            className="inline-flex min-h-8 items-center gap-1.5 rounded-sm px-1 text-accent-text hover:underline focus-visible:ring-2 focus-visible:ring-focus"
           >
-            View all
+            View all <ArrowRight aria-hidden className="size-4" />
           </Link>
           <Link
             to="/app/notifications/preferences"
             onClick={onClose}
-            className="text-accent-text hover:underline"
+            className="inline-flex min-h-8 items-center gap-1.5 rounded-sm px-1 text-accent-text hover:underline focus-visible:ring-2 focus-visible:ring-focus"
           >
-            Settings
+            <Settings2 aria-hidden className="size-4" /> Settings
           </Link>
         </>
       }

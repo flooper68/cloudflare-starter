@@ -30,7 +30,7 @@ The [QA checklist](README.md#the-checklist) as unattended Playwright journeys, o
 | Analytics                                            | `analytics.qa.ts`       | As the QA admin, read-only: the Analytics page shows the funnel (24 hours) or the settings to set, never an error; the public pages send no site events from the suite's automated browser.                                   |
 | MCP                                                  | `mcp.qa.ts`             | Registration, consent page, `whoami`, `list_workspaces`, `list_files`, `list_connected_agents` (`thisConnection: true`), Disconnect, token refused.                                                                           |
 | Webhooks                                             | `notes-tasks.qa.ts`     | Add a subscription, send a simulated test, check the delivery history and remove the endpoint.                                                                                                                                |
-| Notes and Tasks                                      | `notes-tasks.qa.ts`     | Placeholder notice, create, edit, comment, search, trash and restore, dashboard step; the sample board.                                                                                                                       |
+| Notes and Tasks                                      | `notes-tasks.qa.ts`     | Example badge, create, edit, comment, search, trash and restore, dashboard step; the sample board.                                                                                                                            |
 | Dashboard and system screens                         | `dashboard.qa.ts`       | Get started, in-app 404, offline (context offline).                                                                                                                                                                           |
 | Command palette                                      | `command-palette.qa.ts` | ⌘K, groups, note search, keyboard, Search trigger and Esc, no results, theme action, phone width.                                                                                                                             |
 | Demos                                                | `demos.qa.ts`           | Queue hello; the test email to the account's own QA address.                                                                                                                                                                  |
@@ -372,7 +372,7 @@ As a workspace owner, open **Settings → Webhooks**, add a Simulator subscripti
 
 Guide: [how-to-add-a-feature.md](../../../../docs/guides/how-to-add-a-feature.md).
 
-1. As A in `QA <runId> shared`, sidebar → **Notes**: the Placeholder badge and notice show; with no notes, **No notes yet** with **New note**.
+1. As A in `QA <runId> shared`, sidebar → **Notes**: the Example badge and workspace description show; with no notes, **No notes yet** with **New note**.
 2. Create a note `QA <runId> note`, edit its body, add a comment.
 3. As B (a member), open the note and comment too; search the list for its title.
 4. Move it to the trash: it leaves the list; Trash lists it as `QA <runId> note`; restore it: it is back with both comments.

@@ -20,7 +20,6 @@ const PROFILE_ITEMS = [
   "Account settings",
   "Security",
   "Connected agents",
-  "Notifications",
   "Appearance",
   "Component library",
   "Docs",

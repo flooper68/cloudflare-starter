@@ -6,7 +6,8 @@ What changed in each release of the starter, for people evaluating it or buildin
 
 ### Changed
 
-- **Find your way around the app and admin portal.** The dashboard and admin overview explain the sections you can open. The sidebar groups workspace tools, keeps demos folded until needed and remembers its size in the current tab. Settings separates personal and workspace choices, with a compact section menu on phones.
+- **Find your way around the app and admin portal.** The dashboard and admin overview explain the sections you can open. The sidebar groups workspace tools, shows developer demos by default and remembers its size in the current tab. Settings uses the same sidebar for personal and workspace sections. The bell opens the inbox and notification preferences.
+- **Clearer forms and lists.** Profile and workspace uploads separate the file control from its status. Member actions fit on a phone. Admin lists use one control to load more rows and show a count aligned with the table.
 - **One theme across the app and admin.** The sun or moon in each top bar, the command palette and Appearance settings share your saved theme. Other tabs follow changes. Buttons and keyboard focus are clearer in Notes, API keys, Webhooks and admin tables.
 
 ## [1.0.0] - 2026-12-12

@@ -92,6 +92,21 @@ export const List: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("No owner")).toBeVisible();
+    const summary = canvas.getByText("3 workspaces");
+    const table = canvas.getByRole("table", { name: "Workspaces" });
+    const name = canvas.getByText("Acme Robotics").getBoundingClientRect();
+    const inset =
+      summary.getBoundingClientRect().left - table.getBoundingClientRect().left;
+    await expect(inset).toBeGreaterThanOrEqual(12);
+    await expect(
+      Math.abs(summary.getBoundingClientRect().left - name.left)
+    ).toBeLessThan(1);
+    await expect(
+      canvas.queryByRole("combobox", { name: "Rows per page" })
+    ).toBeNull();
+    await expect(
+      canvas.queryByRole("navigation", { name: "Pagination" })
+    ).toBeNull();
     await userEvent.click(canvas.getByText("Orphaned Labs"));
     await expect(args.onOpen).toHaveBeenCalledWith("ws-o");
     canvas.getByRole("row", { name: /Acme Robotics.*/ }).focus();
