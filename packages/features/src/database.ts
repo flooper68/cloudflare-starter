@@ -8,6 +8,7 @@ import * as apiKeysSchema from "./api-keys/api-keys.schema";
 import * as auditSchema from "./audit/audit.schema";
 import * as billingSchema from "./billing/billing.schema";
 import * as containerRunsSchema from "./container-runs/container-runs.schema";
+import * as feedbackSchema from "./feedback/feedback.schema";
 import * as filesSchema from "./files/files.schema";
 import * as jobsSchema from "./jobs/jobs.schema";
 import * as notesSchema from "./notes/notes.schema";
@@ -26,6 +27,7 @@ export const schema = {
   ...auditSchema,
   ...billingSchema,
   ...containerRunsSchema,
+  ...feedbackSchema,
   ...filesSchema,
   ...jobsSchema,
   ...notesSchema,

@@ -727,20 +727,19 @@ const RAW = [
     "Give a script or MCP client expiring read or write access to one workspace’s notes.",
     "guides/how-to-use-api-keys"
   ),
+  f(
+    "feedback",
+    "app-platform",
+    "Feedback",
+    "Send a message and optional screenshot. Admins can read messages in the portal and over MCP.",
+    "features/feedback"
+  ),
   // Next on the roadmap: planned, not built (ROADMAP below has the order)
   f(
     "outgoing-webhooks",
     "app-platform",
     "Outgoing webhooks",
     "Signed events to your endpoints, delivered through the queue with retries.",
-    "roadmap",
-    "planned"
-  ),
-  f(
-    "feedback",
-    "app-platform",
-    "Feedback",
-    "A Send feedback box with an optional screenshot, read in the admin portal and over MCP.",
     "roadmap",
     "planned"
   ),
@@ -914,15 +913,6 @@ export const ROADMAP: readonly RoadmapItem[] = [
       "Secret rotation",
       "Queue retries and a dead-letter queue",
       "Delivery log, redeliver, test event",
-    ],
-  },
-  {
-    feature: "feedback",
-    points: [
-      "Send feedback in the app",
-      "Optional screenshot",
-      "In the admin portal",
-      "Agents read it over MCP",
     ],
   },
 ];

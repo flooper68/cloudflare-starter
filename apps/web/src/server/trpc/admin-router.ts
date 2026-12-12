@@ -14,11 +14,13 @@ import {
   getAdminOverview,
   getAnalyticsReport,
   getDemoStats,
+  getFeedbackImage,
   getUserDetail,
   getWorkspaceDetail,
   listAdminDataRequests,
   listAllWorkspaces,
   listAuditEvents,
+  listFeedback,
   listFlags,
   listUsers,
   PLATFORM_ROLES,
@@ -71,6 +73,21 @@ const RESET_PASSWORD_PAGE = "/reset-password";
  * test/architecture/admin-procedures.test.ts checks every procedure here is gated.
  */
 export const adminRouter = router({
+  feedback: router({
+    list: adminProcedure
+      .input(adminUserQuerySchema.pick({ cursor: true, limit: true }))
+      .query(({ ctx, input }) => {
+        ctx.browser?.resHeaders.set("Cache-Control", "private, no-store");
+        return listFeedback(ctx, ctx.admin, input);
+      }),
+    screenshot: adminProcedure
+      .input(z.object({ id: z.uuid() }))
+      .query(({ ctx, input }) => {
+        if (!ctx.browser) throw new TRPCError({ code: "NOT_FOUND" });
+        ctx.browser.resHeaders.set("Cache-Control", "private, no-store");
+        return getFeedbackImage(ctx, ctx.admin, input.id);
+      }),
+  }),
   privacy: router({
     list: adminProcedure.query(({ ctx }) =>
       listAdminDataRequests(ctx, ctx.admin)

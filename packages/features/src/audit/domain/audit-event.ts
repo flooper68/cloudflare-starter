@@ -24,6 +24,7 @@ export const AUDIT_TARGET_TYPES = [
   "invitation",
   "feature_flag",
   "file",
+  "feedback",
   "note",
   "storage",
   "data_request",
@@ -143,6 +144,12 @@ export const auditEventSchema = z.discriminatedUnion("action", [
     ...common,
     action: z.literal("account.session_revoked"),
     target: target("user"),
+    metadata: noMetadata,
+  }),
+  z.object({
+    ...common,
+    action: z.literal("feedback.sent"),
+    target: target("feedback"),
     metadata: noMetadata,
   }),
   z.object({

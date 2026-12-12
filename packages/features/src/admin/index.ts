@@ -35,6 +35,7 @@ export {
 } from "./domain";
 export { type AdminAccess, findAdminAccess } from "./find-admin-access";
 export { type AdminOverview, getAdminOverview } from "./get-admin-overview";
+export { getFeedbackImage } from "./get-feedback-image";
 export {
   type AdminSessionRow,
   type AdminUserDetail,
@@ -49,6 +50,7 @@ export {
   type AdminWorkspaceRow,
   listAllWorkspaces,
 } from "./list-all-workspaces";
+export { listFeedback } from "./list-feedback";
 export { type AdminUserPage, type AdminUserRow, listUsers } from "./list-users";
 export type { AdminAuthGateway } from "./ports";
 export { promoteBootstrapAdmin } from "./promote-bootstrap-admin";

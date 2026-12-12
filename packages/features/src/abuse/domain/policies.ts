@@ -149,7 +149,8 @@ export const RATE_LIMIT_POLICIES = {
     scope: "user",
     enforcer: "edge",
     binding: "RL_UPLOAD",
-    description: "File uploads: POST /api/files and storage.createUpload",
+    description:
+      "File uploads: POST /api/files, storage.createUpload and feedback.send",
   },
   "mcp.ip": {
     // High: MCP clients such as Claude call from shared server IPs.
@@ -274,6 +275,7 @@ export type RateLimitPolicyId = keyof typeof RATE_LIMIT_POLICIES;
 
 /** The policy of a tRPC mutation that is not `mutation.user`, by procedure path. */
 export const PROCEDURE_POLICIES: Readonly<Record<string, RateLimitPolicyId>> = {
+  "feedback.send": "upload.user",
   "storage.createUpload": "upload.user",
   // Mails a link to a typed-in address.
   "workspace.invitations.create": "invitation.send",

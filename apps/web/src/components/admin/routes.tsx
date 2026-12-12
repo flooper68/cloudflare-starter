@@ -4,6 +4,7 @@ import { rootRoute } from "@/components/app/root-route";
 import { AdminLayout } from "./AdminLayout";
 import { AdminAnalyticsPage, periodOf } from "./pages/AdminAnalyticsPage";
 import { AdminAuditPage } from "./pages/AdminAuditPage";
+import { AdminFeedbackPage } from "./pages/AdminFeedbackPage";
 import { AdminFlagsPage } from "./pages/AdminFlagsPage";
 import { AdminOverviewPage } from "./pages/AdminOverviewPage";
 import { AdminPrivacyPage } from "./pages/AdminPrivacyPage";
@@ -44,6 +45,12 @@ const analyticsRoute = createRoute({
   // `?days=1|7|30`: the period, kept in the URL so a link and Back show the same report.
   validateSearch: (search: Record<string, unknown>): { days?: 1 | 7 | 30 } =>
     search.days === undefined ? {} : { days: periodOf(search) },
+});
+
+const feedbackRoute = createRoute({
+  getParentRoute: () => adminLayoutRoute,
+  path: "/admin/feedback",
+  component: AdminFeedbackPage,
 });
 
 const usersRoute = createRoute({
@@ -104,6 +111,7 @@ export const adminRoutes = [
   indexRoute,
   overviewRoute,
   analyticsRoute,
+  feedbackRoute,
   usersRoute,
   userRoute,
   workspacesRoute,

@@ -699,6 +699,58 @@ describe("admin tools through /mcp", () => {
     ).toContain("user.deleted");
   });
 
+  it("feedback routes restrict images to admin browsers and messages to admins, including over MCP", async () => {
+    const screenshot = {
+      contentType: "image/png",
+      base64:
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+    } as const;
+    const message = "Could you add a short tutorial?";
+    await expect(
+      callerFor(null).feedback.send({ message })
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    await expect(
+      callerFor(member).feedback.send({ message: " " })
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    const { id } = await callerFor(member).feedback.send({
+      message,
+      screenshot,
+    });
+    const { caller: browser, resHeaders } = browserCallerFor(admin);
+    expect((await browser.admin.feedback.list({})).items).toContainEqual(
+      expect.objectContaining({
+        message,
+        id,
+        userId: member.id,
+        senderName: member.name,
+        hasScreenshot: true,
+      })
+    );
+    expect(resHeaders.get("Cache-Control")).toContain("no-store");
+    resHeaders.delete("Cache-Control");
+    expect(await browser.admin.feedback.screenshot({ id })).toEqual({
+      url: `data:image/png;base64,${screenshot.base64}`,
+    });
+    expect(resHeaders.get("Cache-Control")).toContain("no-store");
+    await expect(
+      callerFor(admin).admin.feedback.screenshot({ id })
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(
+      (await mcpCall(callerFor(member), "admin_list_feedback")).isError
+    ).toBe(true);
+    const report = await mcpCall(callerFor(admin), "admin_list_feedback");
+    expect(report.content?.[0]?.text).toContain("<untrusted-data>");
+    expect(report.content?.[0]?.text).toContain(message);
+    expect(report.content?.[0]?.text).not.toContain(screenshot.base64);
+    expect(
+      (
+        await mcpCall(callerFor(member), "send_feedback", {
+          message: "One more thing",
+        })
+      ).isError
+    ).toBeFalsy();
+  });
+
   it("admin_get_analytics: not configured, then the report as untrusted data", async () => {
     const notConfigured = await mcpCall(
       callerFor(admin),

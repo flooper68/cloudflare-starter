@@ -16,6 +16,7 @@ Run your app without opening the database: find a user, suspend or sign them out
 
 ::flow[Admin signs in -> Portal or agent -> Fresh sign-in for destructive actions -> Audit entry]{title="Admin flow: an admin acts from the portal or an agent; destructive actions need a fresh sign-in; every action is audited"}
 
+- Open **Feedback** to [read messages](feedback.md) and view a screenshot that someone chose to attach.
 - Only platform admins see it; everyone else gets "not found", so the portal does not reveal it exists.
 - Destructive actions need a sign-in from the last 15 minutes and, when enrolled, a fresh second factor.
 - Every action is audited with the admin as the actor.

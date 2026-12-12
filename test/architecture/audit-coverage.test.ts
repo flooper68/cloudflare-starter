@@ -15,6 +15,7 @@ const AUDITED_FEATURES = [
   "api-keys",
   "accounts",
   "admin",
+  "feedback",
   "billing",
   "workspaces",
   "feature-flags",

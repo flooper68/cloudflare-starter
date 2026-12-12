@@ -62,6 +62,35 @@ test("overview: counts and the health card", async () => {
   await expect(admin.getByText(/fail/i)).toHaveCount(0);
 });
 
+test("feedback from the run's account reaches the admin with its selected image", async () => {
+  const message = `Feedback check · ${reason}`;
+  await open(target, "/app/feedback");
+  await target.getByLabel("Your message").fill(message);
+  await target.getByLabel("Screenshot", { exact: false }).setInputFiles({
+    name: "example.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+      "base64"
+    ),
+  });
+  await expect(target.getByAltText("Screenshot preview")).toBeVisible();
+  await target
+    .getByRole("button", { name: "Send feedback", exact: true })
+    .click();
+  await expect(target.getByText("Thanks for your feedback.")).toBeVisible();
+  await open(admin, "/admin/feedback");
+  const item = admin.locator("p").filter({ hasText: message });
+  await expect(item).toBeVisible();
+  await item
+    .locator("..")
+    .getByRole("button", { name: "View screenshot" })
+    .click();
+  await expect(
+    admin.getByAltText("Screenshot submitted with this message")
+  ).toBeVisible();
+});
+
 test("users: the run's account with its sign-in methods, workspaces and sessions, no tokens", async () => {
   await openTarget();
   const page = admin.locator("main");

@@ -15,6 +15,7 @@ export { createDatabase, type Database, schema } from "./database";
 export * from "./demo";
 export { buildErasureHandlers } from "./erasure-catalog";
 export * from "./feature-flags";
+export * from "./feedback";
 export * from "./files";
 export * from "./greetings";
 export * from "./health";

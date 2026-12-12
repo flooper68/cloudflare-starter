@@ -487,11 +487,11 @@ index 7edac15..38b4a62 100644
 @@ -8,3 +8,2 @@ import * as auditSchema from "./audit/audit.schema";
  import * as billingSchema from "./billing/billing.schema";
 -import * as containerRunsSchema from "./container-runs/container-runs.schema";
- import * as filesSchema from "./files/files.schema";
+ import * as feedbackSchema from "./feedback/feedback.schema";
 @@ -25,3 +24,2 @@ export const schema = {
    ...billingSchema,
 -  ...containerRunsSchema,
-   ...filesSchema,
+   ...feedbackSchema,
 diff --git a/packages/features/src/erasure-catalog.ts b/packages/features/src/erasure-catalog.ts
 index f4527ee..86decf2 100644
 --- a/packages/features/src/erasure-catalog.ts
