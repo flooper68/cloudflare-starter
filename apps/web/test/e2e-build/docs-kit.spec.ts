@@ -89,14 +89,34 @@ test("tabbed code works from the keyboard", async ({ page }) => {
   );
 });
 
-test("the video slot shows a poster until the video exists", async ({
+test("the privacy guide shows its real screenshots once, with no unavailable player", async ({
   page,
 }) => {
-  // privacy is planned, not recorded (src/content/videos.ts).
   await page.goto("/docs/features/privacy/");
-  const video = page.locator(".dk-video").first();
-  await expect(video).toContainText("Video coming soon");
-  await expect(video.locator("video")).toHaveCount(0);
+  await expect(page.locator(".dk-video, video")).toHaveCount(0);
+  await expect(
+    page.locator('main img[src*="settings-privacy"]:visible')
+  ).toHaveCount(1);
+});
+
+test("the docs overview links to setup and expands the full index on a deep link", async ({
+  page,
+}) => {
+  await page.goto("/docs/");
+  const start = page.getByRole("navigation", { name: "Start building" });
+  await expect(start.getByRole("link")).toHaveCount(3);
+  await expect(
+    start.getByRole("link", { name: /Run locally/ })
+  ).toHaveAttribute("href", "/docs/start/run-locally/");
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator(".docs-index")).toBeHidden();
+  await page
+    .getByRole("navigation", { name: "Browse the docs" })
+    .getByRole("link", { name: "Guides", exact: true })
+    .click();
+  await expect(page.locator("#guides")).toBeVisible();
+  await page.goto("/docs/#features");
+  await expect(page.locator("#features")).toBeVisible();
 });
 
 test("the video slot plays a recorded video with the site's player", async ({

@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 
 import type { SatteriProcessorOptions } from "@astrojs/markdown-satteri";
 
+import { DOCS } from "../docs.config";
 import {
   EMPTY_MEDIA,
   isVideoId,
@@ -60,6 +61,7 @@ type MdastPluginEntry = NonNullable<
 // Loose node shapes: the visitor hands out mdast nodes (types in satteri/mdast).
 interface MdNode {
   readonly type: string;
+  readonly depth?: number;
   readonly name?: string;
   readonly attributes?: Record<string, string | null | undefined> | null;
   readonly children?: readonly MdNode[];
@@ -72,6 +74,7 @@ interface MdNode {
 
 interface Ctx {
   readonly source: string;
+  removeNode(node: unknown): void;
   replaceNode(node: unknown, content: unknown): void;
   textContent(node: unknown): string;
 }
@@ -159,6 +162,11 @@ function leafPass(repoRoot: URL): MdastPluginEntry {
     return {
       name: "docs-kit-leaf",
       options: { position: true },
+      // DocsHome supplies the title. Keep the Markdown heading only for GitHub.
+      heading(node: MdNode, ctx: Ctx) {
+        if (doc.from === DOCS.navSource && node.depth === 1)
+          ctx.removeNode(node);
+      },
       // `a:b` or `10:30` in prose parses as a text directive: put the text back.
       textDirective(node: MdNode, ctx: Ctx) {
         const start = node.position?.start.offset;

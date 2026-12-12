@@ -112,55 +112,53 @@ export const PILLARS: readonly Pillar[] = [
     n: "01",
     title: "Agent-native",
     benefit:
-      "Your agents use the app the way your users do, with access already solved.",
+      "Connect an MCP client with the same workspace permissions as its user.",
     points: [
-      "Claude or any MCP client signs in as a user, after a consent page in plain words",
-      "Same workspaces and permissions as in the browser",
+      "Review access before connecting an agent",
+      "Use the same account across the app and MCP",
       "Workspace API keys for scripts that read or update notes",
       "See and disconnect agents in Settings",
-      "Built for coding agents too: AGENTS.md, skills, setup scripts",
+      "Project instructions and setup scripts for coding agents",
     ],
   },
   {
     id: "scaffold",
     n: "02",
-    title: "Full scaffold, ready",
+    title: "Accounts & teams",
     benefit:
-      "The parts every app needs are built, tested and documented. Keep what you use.",
+      "Invite teammates, assign roles and manage plan limits from the app.",
     points: [
       "Sign-in with passkeys and two-factor",
       "Workspaces, invites and roles",
       "Plans, trials and usage limits",
       "Admin portal, notifications and feedback with screenshots",
-      "Notes: a small real feature to copy for yours",
+      "Notes as a working feature to adapt",
     ],
   },
   {
     id: "platform",
     n: "03",
-    title: "Everything a full app needs",
-    benefit:
-      "Background work, email, files and flags without adding another service.",
+    title: "Jobs & storage",
+    benefit: "Run background jobs, send email and store files on Cloudflare.",
     points: [
       "Scheduled tasks and a job queue with retries",
       "Signed webhooks for note changes, with a simulator",
       "File storage with a 30-day trash",
       "Email, feature flags and a command palette",
-      "Containers: a workflow demo you can run in the app",
+      "A workflow demo using Containers",
     ],
   },
   {
     id: "infra",
     n: "04",
-    title: "Infra solved",
-    benefit:
-      "Production-ready from day one, so you don't have to think about it.",
+    title: "Operations",
+    benefit: "Check service health, follow a request and review product usage.",
     points: [
       "Product analytics without cookies",
-      "Logs, metrics and traces on one reference",
+      "Logs and traces linked by request ID",
       "Health checks for your uptime monitor",
       "Strict security headers, rate limits, bot checks",
-      "Roll the database back to any minute in 30 days",
+      "D1 point-in-time recovery on Workers Paid",
     ],
   },
 ];
@@ -236,7 +234,7 @@ export const GROUPS: readonly Group[] = [
     title: "Privacy & data",
     short: "Privacy & data",
     benefit:
-      "Export, erase, restore from trash and audit, built in rather than bolted on.",
+      "Review the audit trail, export data and recover deleted files and notes.",
     docs: "features/privacy",
     highlights: ["data-export", "account-erasure", "trash", "audit-log"],
   },
@@ -247,7 +245,7 @@ export const GROUPS: readonly Group[] = [
     short: "Jobs, email & files",
     benefit:
       "Jobs, schedules, email, files, notifications and flags, ready for your features.",
-    docs: "features/notes",
+    docs: "features/jobs-and-email",
     highlights: [
       "background-jobs",
       "scheduled-tasks",
@@ -263,7 +261,7 @@ export const GROUPS: readonly Group[] = [
     title: "Observability & ops",
     short: "Observability",
     benefit:
-      "Every request and job is logged, measured and traced; health checks answer monitors.",
+      "Follow requests through logs and sampled traces, and monitor service health.",
     docs: "features/observability",
     highlights: [
       "product-analytics",
@@ -317,8 +315,8 @@ const RAW = [
   f(
     "tool-parity",
     "agents-mcp",
-    "A tool for every API",
-    "A test fails the build if an API has no tool and no reason.",
+    "MCP coverage checks",
+    "CI checks that each procedure has an MCP tool or a documented exception.",
     "features/agents"
   ),
   f(
@@ -403,7 +401,7 @@ const RAW = [
     "pinned-dependencies",
     "developer-experience",
     "Pinned dependencies and a bundle budget",
-    "Updated and audited daily by an agent; no surprise upgrades or bloat.",
+    "The starter repository runs scheduled dependency checks.",
     "processes/dependencies"
   ),
   // Accounts & security
@@ -452,7 +450,7 @@ const RAW = [
   f(
     "rate-limits",
     "accounts-security",
-    "Rate limits on every action",
+    "Rate-limit policies",
     "A test fails if a mutation has no policy.",
     "guides/how-to-configure-abuse-protection"
   ),
@@ -460,7 +458,7 @@ const RAW = [
     "bot-check",
     "accounts-security",
     "Bot check on sign-up and sign-in",
-    "Stops scripted sign-ups.",
+    "Helps limit automated sign-ups.",
     "guides/how-to-configure-abuse-protection"
   ),
   f(
@@ -610,7 +608,7 @@ const RAW = [
     "notes-example",
     "app-platform",
     "Notes, the example feature",
-    "A small real feature wired end to end. Copy it.",
+    "A complete example with storage, permissions and an editable notes list.",
     "features/notes"
   ),
   f(
@@ -645,7 +643,7 @@ const RAW = [
     "background-jobs",
     "app-platform",
     "Background jobs",
-    "Typed, with retries, no duplicates and a dead-letter queue.",
+    "Typed jobs with retries, optional deduplication keys and a dead-letter queue.",
     "features/jobs-and-email"
   ),
   f(
@@ -724,7 +722,7 @@ const RAW = [
     "database-restore",
     "observability-ops",
     "30-day database restore",
-    "Roll the database back to any minute in 30 days.",
+    "D1 point-in-time recovery on Workers Paid.",
     "features/observability"
   ),
   f(
@@ -784,7 +782,7 @@ export const EDGES: readonly FeatureEdge[] = [
   {
     a: "tool-parity",
     b: "typed-api",
-    why: "Every procedure of the API has a tool",
+    why: "API procedures have an MCP tool or a documented exception",
   },
   {
     a: "scheduled-tasks",
@@ -824,7 +822,7 @@ export const EDGES: readonly FeatureEdge[] = [
   {
     a: "admin-portal",
     b: "audit-log",
-    why: "Every admin action is audited",
+    why: "Admin changes leave an audit trail",
   },
   {
     a: "audit-log",
@@ -860,7 +858,7 @@ export const FLOWS: readonly MapFlow[] = [
   {
     from: "workspaces-billing-admin",
     to: "app",
-    why: "Every request runs in a workspace, within its plan",
+    why: "Workspace actions respect plan limits",
     main: true,
   },
   {
@@ -882,7 +880,7 @@ export const FLOWS: readonly MapFlow[] = [
   {
     from: "app",
     to: "observability-ops",
-    why: "Every request and job is logged, measured and traced",
+    why: "Use request IDs to correlate logs and sampled traces",
   },
   {
     from: "accounts-security",

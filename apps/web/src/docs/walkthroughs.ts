@@ -29,3 +29,31 @@ export function videoIds(markdown: string): string[] {
 export function hasRecordedVideo(markdown: string): boolean {
   return videoIds(markdown).some((id) => mediaEntry(id) !== undefined);
 }
+
+/** Both public pages use the same destinations, titles and recording durations. */
+export const WALKTHROUGH_GUIDES = [
+  {
+    id: "agents",
+    href: "/docs/features/agents/",
+    title: "Agents & MCP",
+    detail: "Connect an agent and let it work with notes.",
+  },
+  {
+    id: "api-keys",
+    href: "/docs/guides/how-to-use-api-keys/",
+    title: "API keys",
+    detail: "Let a script read notes in one workspace.",
+  },
+  {
+    id: "webhooks",
+    href: "/docs/features/webhooks/",
+    title: "Outgoing webhooks",
+    detail: "Test a signed event and redeliver it.",
+  },
+  {
+    id: "feedback",
+    href: "/docs/features/feedback/",
+    title: "Feedback",
+    detail: "Send an idea and see it in the admin inbox.",
+  },
+].map((item) => ({ ...item, video: mediaEntry(item.id) }));

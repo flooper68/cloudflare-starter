@@ -4,11 +4,11 @@
 
 Let people upload files to their workspace and get them back, through the app or straight to storage with a signed link. Deleted files go to the trash first, and plan limits apply to storage and uploads.
 
-::video{id="platform" poster="upload-demo" title="App platform in 75 seconds"}
-
 ## Where to find it
 
-::shot{id="upload-demo" alt="The file upload demo: through the app or straight to storage"}
+Open **Developer demos → Upload**. Choose a file under **Through the Worker (binding)** and look for it in the workspace files below. The direct-to-R2 option depends on the feature flag, plan and storage setup.
+
+::shot{id="upload-demo" alt="Upload demo with a Worker upload and a direct R2 upload"}
 
 ## How it works
 
@@ -44,9 +44,16 @@ The six steps (bucket, account id, token, local values, secrets, CORS) are in [S
 ## Use it
 
 :::tabs
-```bash title="curl"
-# Through the app (signed-in session cookie)
-curl -X POST "https://<your-app>/api/files" -b cookies.txt -F file=@brief.txt
+```ts title="Browser upload"
+// Call from the signed-in app with the file selected by the user.
+// The browser sets the same-origin request headers and multipart boundary.
+async function upload(file: File) {
+  const body = new FormData();
+  body.append("file", file);
+  const response = await fetch("/api/files", { method: "POST", body });
+  if (!response.ok) throw new Error(`Upload failed (${response.status})`);
+  return response.json();
+}
 ```
 ```ts title="API"
 const files = await trpc.storage.listFiles.query({});

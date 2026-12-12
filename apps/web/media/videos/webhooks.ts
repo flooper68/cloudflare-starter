@@ -1,14 +1,12 @@
 /** Local recorder only. Verify the simulator before subscribing or sending. */
-import { go } from "./scenes";
+import { go, requireLocalDemo } from "./scenes";
 import type { VideoScript } from "./types";
 
 export const webhooks: VideoScript = {
   id: "webhooks",
   signedIn: true,
   async record({ d, page, baseURL }) {
-    const origin = new URL(baseURL);
-    if (!["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname))
-      throw new Error("Record webhooks only against the local demo");
+    requireLocalDemo(baseURL);
     await go(page, "/app/settings/webhooks");
     const receiver = page.getByRole("combobox", { name: "Receiver" });
     await receiver.waitFor({ state: "visible" });
@@ -47,6 +45,7 @@ export const webhooks: VideoScript = {
       "Keep the signing key private",
       "Save the key once. A live receiver uses it to verify each event."
     );
+    await button("Show key").waitFor();
     await d.moveToLocator(button("Copy key"));
     await d.pause(1600);
     await d.click(button("Done"));
@@ -77,6 +76,8 @@ export const webhooks: VideoScript = {
     );
     await d.moveToLocator(result);
     await d.pause(1200);
+    await d.click(history.getByText("Event ID", { exact: true }).first());
+    await d.pause(1500);
     await d.click(history.getByText("Event ID", { exact: true }).first());
 
     await d.step(

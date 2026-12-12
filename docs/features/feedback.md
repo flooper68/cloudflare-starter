@@ -8,14 +8,14 @@ Any signed-in person can send an idea or report a problem. The message belongs t
 
 ## Send a message
 
-1. Choose **Send feedback** in the sidebar or command palette.
+1. Choose **Send feedback** in the sidebar or command palette. On the dashboard, choose **Feedback** under **Account and support**.
 2. Describe what you expected and what happened. Use up to 2,000 characters.
 3. Optionally select one PNG, JPEG or WebP up to 1 MiB. Check the preview and remove any private details, including image metadata, before sending. The app uploads the file as selected and never captures the screen automatically.
 4. Choose **Send feedback**. The confirmation appears when the message has been saved.
 
 ## Read feedback
 
-With the [admin portal](admin.md) enabled, a platform admin can open **Feedback** to read messages newest first, follow the sender’s account link and open a screenshot on demand. A screenshot requires an authenticated admin browser. There is no public file link.
+With the [admin portal](admin.md) enabled, a platform admin can open **Insights → Feedback** to read messages newest first, follow the sender’s account link and open a screenshot on demand. A screenshot requires an authenticated admin browser. There is no public file link.
 
 | Action                         | API                         | Agent tool                        |
 | ------------------------------ | --------------------------- | --------------------------------- |

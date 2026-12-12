@@ -6,6 +6,8 @@ What changed in each release of the starter, for people evaluating it or buildin
 
 ### Changed
 
+- **Updated public walkthroughs and docs.** The home page links straight to the tour. The docs overview groups setup tasks and video guides, and the full index opens from section links. The feature map links to individual guides and filters the list as well as the diagram. Pricing examples now separate CPU time, log ingestion and storage.
+
 - **Find your way around the app and admin portal.** The dashboard and admin overview explain the sections you can open. The sidebar groups workspace tools, shows developer demos by default and remembers its size in the current tab. Settings uses the same sidebar for personal and workspace sections. The bell opens the inbox and notification preferences.
 - **Clearer forms and lists.** Profile and workspace uploads separate the file control from its status. Member actions fit on a phone. Admin lists use one control to load more rows and show a count aligned with the table.
 - **One theme across the app and admin.** The sun or moon in each top bar, the command palette and Appearance settings share your saved theme. Other tabs follow changes. Buttons and keyboard focus are clearer in Notes, API keys, Webhooks and admin tables.

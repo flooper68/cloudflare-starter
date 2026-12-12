@@ -78,4 +78,6 @@ The starter keeps one regenerated `0000_init` and no data migrations: an environ
 
 ## Removing Notes from a project
 
+First decide which records will replace Notes in [workspace API keys](../guides/how-to-use-api-keys.md) and [outgoing webhooks](../features/webhooks.md). Their shipped scopes and events refer to Notes. Update the scope allowlist, event producers and tests for your own feature, or remove those integrations. Review the dashboard’s **New note** action, workspace guide and command palette at the same time.
+
 Delete `packages/features/src/notes/`, its lines in `database.ts`, `index.ts`, `trash-catalog.ts`, `analytics-events.ts`, `data-catalog.ts`, `billing/measure-metric.ts` and the `notes` metric of the catalog, the `notes.*` actions, the `note.*` audit actions and target, `notes-router.ts` and its tools, the screens, the `notes` entry in `navigation.ts` and in `paletteSearchProviders` (and the `note` palette item kind), the dashboard's "Write your first note" step, and the tests. Regenerate `0000_init` (or, with real data, add a migration that drops the tables once no deployed code reads them) ([how-to-setup-d1.md](../guides/how-to-setup-d1.md)).

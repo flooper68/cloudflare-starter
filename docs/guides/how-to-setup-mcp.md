@@ -6,9 +6,9 @@ Let Claude use your app. Every app built from the starter is also an agent endpo
 
 ::flow[Claude -> Sign in and allow -> Token for /mcp -> Tool call -> Your procedure]{title="Agent call: Claude signs in and is allowed, gets a token for /mcp, calls a tool, which runs your procedure"}
 
-- **The rule:** anything the app can do over HTTP, an agent can do too.
+- Each tRPC procedure has an MCP tool or a [documented exception](../reference/agent-tools.md#procedures-without-a-tool). Issuing credentials and viewing private feedback screenshots require a browser.
 - **Checked by** `apps/web/src/server/mcp/parity.test.ts`: a procedure without a tool and without a reason fails the build.
-- **Works on deployed environments:** Claude connects from the internet; `localhost` is out of reach.
+- Hosted Claude connectors need a public HTTPS endpoint. To give a script limited access to Notes in a single workspace, use a [workspace API key](how-to-use-api-keys.md).
 
 ## Connect Claude
 

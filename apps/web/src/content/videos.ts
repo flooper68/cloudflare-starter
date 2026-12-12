@@ -42,7 +42,7 @@ export const VIDEOS: readonly Video[] = [
     status: "scripted",
     summary:
       "From the home page into the app: an agent connects and writes a note, a teammate is invited, plans, admin and health.",
-    rerecordAfter: ["demo-mode"],
+    rerecordAfter: [],
   },
   {
     id: "agents",
@@ -51,7 +51,7 @@ export const VIDEOS: readonly Video[] = [
     status: "scripted",
     summary:
       "An MCP client connects through OAuth, reads and writes notes with your permissions, and stops working the moment you disconnect it.",
-    rerecordAfter: ["demo-mode"],
+    rerecordAfter: [],
   },
   {
     id: "api-keys",
@@ -87,7 +87,7 @@ export const VIDEOS: readonly Video[] = [
     status: "planned",
     summary:
       "Sign-up with the bot check, email verification, two-factor, recovery codes, passkeys and sessions.",
-    rerecordAfter: ["demo-mode"],
+    rerecordAfter: [],
     followUp:
       "A TOTP generator in the script and Chrome's virtual authenticator for the passkey chapters.",
   },
@@ -98,7 +98,7 @@ export const VIDEOS: readonly Video[] = [
     status: "planned",
     summary:
       "Workspaces, invitations, roles, usage limits, trials, the admin portal, impersonation and the audit log.",
-    rerecordAfter: ["demo-mode"],
+    rerecordAfter: [],
     followUp:
       "A second browser for the invitee, a plan with a 10-note limit and a trial in the seed (billing seed data).",
   },
@@ -109,7 +109,7 @@ export const VIDEOS: readonly Video[] = [
     status: "planned",
     summary:
       "Trash and restore, data export built in the background, the audit trail and account deletion.",
-    rerecordAfter: ["demo-mode"],
+    rerecordAfter: [],
     followUp:
       "Waiting for the export job in the recording (the queue runs locally) and a throwaway user to delete.",
   },
@@ -120,7 +120,7 @@ export const VIDEOS: readonly Video[] = [
     status: "planned",
     summary:
       "Command palette, notifications and digests, file storage, background jobs, cron, feature flags and the Containers demo.",
-    rerecordAfter: ["demo-mode", "container-demo"],
+    rerecordAfter: [],
     followUp:
       "The Containers demo running beside the app (needs Docker in the recorder) and a cron trigger endpoint.",
   },
@@ -131,7 +131,7 @@ export const VIDEOS: readonly Video[] = [
     status: "planned",
     summary:
       "Health checks, error references, one trace from click to job, rate limits, security headers and analytics.",
-    rerecordAfter: ["demo-mode"],
+    rerecordAfter: [],
     followUp:
       "A terminal pane rendering the dev log beside the browser (a local page fed from the server's output).",
   },
@@ -152,7 +152,7 @@ export const VIDEOS: readonly Video[] = [
     kind: "loop",
     status: "scripted",
     summary: "An MCP client calls create_note and the note appears in Notes.",
-    rerecordAfter: ["demo-mode"],
+    rerecordAfter: [],
   },
   {
     id: "loop-invite",
@@ -160,24 +160,24 @@ export const VIDEOS: readonly Video[] = [
     kind: "loop",
     status: "scripted",
     summary: "The owner invites a teammate from the members page.",
-    rerecordAfter: ["demo-mode"],
+    rerecordAfter: [],
   },
   {
     id: "loop-job-mail",
-    title: "A job runs, the mail arrives",
+    title: "A data export runs in the background",
     kind: "loop",
     status: "scripted",
     summary:
-      "A job is queued, the Worker's consumer runs it and the mail arrives.",
-    rerecordAfter: ["demo-mode", "container-demo"],
+      "The owner requests a personal export and sees the download become available.",
+    rerecordAfter: [],
   },
   {
     id: "loop-health",
-    title: "A health check goes green",
+    title: "Check service health",
     kind: "loop",
     status: "scripted",
-    summary: "The admin portal's health card checks every binding.",
-    rerecordAfter: ["demo-mode"],
+    summary: "An admin refreshes the service checks on the overview page.",
+    rerecordAfter: [],
   },
   {
     id: "loop-consent",

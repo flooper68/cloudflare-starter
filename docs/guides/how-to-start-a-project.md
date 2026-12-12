@@ -81,12 +81,12 @@ Give the project its own name, tagline, mark, accent, fonts and radius in `packa
 
 Each script has `--dry-run`; run it first. Each creates or changes resources in your Cloudflare account, so read the plan before the real run.
 
-1. Log in: `bunx wrangler login` (in `apps/web`).
-2. Resources per environment, and the project's own rate-limit namespace block: `bun run setup:cloudflare --env all --dry-run`, then without `--dry-run` ([../start/run-locally.md](../start/deploy.md), [how-to-setup-d1.md](how-to-setup-d1.md), [how-to-configure-abuse-protection.md](../reference/abuse-protection.md#namespace-ids)). Create a Turnstile widget per deployed environment and put its site key in the vars (the script prints how).
+1. From the repository root, sign in with `(cd apps/web && bunx wrangler login)`. Run the following setup commands from the root.
+2. Resources per environment, and the project's own rate-limit namespace block: `bun run setup:cloudflare --env all --dry-run`, then without `--dry-run` ([Deploy](../start/deploy.md), [how-to-setup-d1.md](how-to-setup-d1.md), [how-to-configure-abuse-protection.md](../reference/abuse-protection.md#namespace-ids)). Create a Turnstile widget per deployed environment and put its site key in the vars (the script prints how).
 3. Product settings per environment: `bun run setup:auth --env <env>` (sign-in methods, two-factor and passkeys, workspace mode, sign-up, billing, admin portal; a deploy refuses to start until it ran: [how-to-setup-auth.md](how-to-setup-auth.md), [how-to-configure-workspaces.md](how-to-configure-workspaces.md)), `bun run setup:analytics --env <env>`, `bun run setup:storage`.
 4. Email: `bun run setup:email --env <env>` onboards the sender domain and writes `EMAIL_FROM` ([how-to-setup-email.md](how-to-setup-email.md)).
-5. Database: `bun run db:migrate:local`, and per environment `bunx wrangler d1 migrations apply DB --remote --env <env>` ([how-to-setup-d1.md](how-to-setup-d1.md)).
-6. Secrets: `bun run setup:secrets` (local `.dev.vars`) and `bun run setup:secrets --env <env>` (`APP_URL`, `BETTER_AUTH_SECRET`, `TURNSTILE_SECRET_KEY`, ...).
+5. Run `bun run db:migrate:local` for local development. For production, run `(cd apps/web && bunx wrangler d1 migrations apply DB --remote --env production)`. See [D1 setup](how-to-setup-d1.md) for other environments.
+6. Use `bun run setup:secrets` for the local `.dev.vars` file. Set Worker secrets after the first deployment in step 5 below.
 7. Domain: put the production hostname in `routes` of `env.production` (the strip left `app.example.com`) and in `SITE_URL` of `deploy:production` in `apps/web/package.json`.
 8. `bun run doctor` until it is clean.
 
@@ -96,11 +96,17 @@ The agent skills do these steps with you: `setup-d1`, `setup-auth` and `setup-em
 
 ```bash
 bun run verify && bun run build
-cd apps/web && CLOUDFLARE_ENV=production bun run deploy:dry-run   # packages without deploying
-bun run deploy:production
+(cd apps/web && CLOUDFLARE_ENV=production bun run deploy:dry-run)
 ```
 
-Then the production smoke suite: `bun run test:smoke -- --env production` ([how-to-qa-a-deployment.md](how-to-qa-a-deployment.md)). For deploys from CI, set up the Deploy workflow and its GitHub environments: [how-to-setup-ci.md](../reference/ci.md#deploy-workflow). Make yourself a platform admin with `bun run setup:admin --email <you> --remote --env production`.
+After the checks pass, review the Worker and bindings in the dry run. Verify the hostname in `apps/web/dist/server/wrangler.json`. Deploy and set the Worker secrets from the repository root. A new Worker may return HTTP 500 until these are set.
+
+```bash
+(cd apps/web && bun run deploy:production) &&
+bun run setup:secrets --env production
+```
+
+Then run the production smoke suite with `bun run test:smoke -- --env production` ([how-to-qa-a-deployment.md](how-to-qa-a-deployment.md)). For deploys from CI, set up the Deploy workflow and its GitHub environments: [how-to-setup-ci.md](../reference/ci.md#deploy-workflow). Make yourself a platform admin with `bun run setup:admin --email <you> --remote --env production`.
 
 ### 6. Decide what the starter's pages become
 

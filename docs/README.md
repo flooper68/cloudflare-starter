@@ -14,7 +14,7 @@ Create a new agent-native app called <name> from the template https://github.com
 
 :::steps
 1. **Run it locally.** Clone, install, run: everything runs on your machine, with nothing to sign up for. [Run it locally](start/run-locally.md), then [deploy](start/deploy.md); [what it costs](start/what-it-costs.md).
-   ::shot{id="dashboard" alt="The dashboard of a freshly started app, with the getting-started checklist"}
+   ::shot{id="dashboard" alt="Dashboard with workspace tools, Connections and the Get started checklist"}
 2. **Choose your modes.** Workspaces, sign-up and billing, per environment, by asking your coding agent. [Workspaces](features/workspaces.md), [billing](features/billing.md).
 3. **Deploy and connect an agent.** Deploy to Cloudflare, then add `https://<your-app>/mcp` as a connector in Claude. [Let agents use your app](features/agents.md).
    ::shot{id="consent" alt="The consent page an agent shows before it gets access"}
@@ -23,7 +23,9 @@ Create a new agent-native app called <name> from the template https://github.com
 
 ## Connect a script and send feedback
 
-Create a note and use a [workspace API key](guides/how-to-use-api-keys.md) to read it from a script. Subscribe to changes with [outgoing webhooks](features/webhooks.md), then edit the note and check the delivery log. The public demo uses a simulator and clears demo data after seven days. [Send feedback](features/feedback.md) to report a problem to the platform admins.
+Choose **New note** on the dashboard. If you own the workspace, use **Connections** on the dashboard to create a [workspace API key](guides/how-to-use-api-keys.md) for a script or subscribe to note updates with [outgoing webhooks](features/webhooks.md). Edit the note, then check **Recent deliveries**. The public demo uses a simulator.
+
+Select [Send feedback](features/feedback.md) in the sidebar to share an idea privately with the platform admins. You can attach a screenshot.
 
 ## Features
 
@@ -176,10 +178,10 @@ How work is planned, reviewed, documented and decided, and how dependencies are 
 
 ## Changelog and roadmap
 
-| Doc                                | Use when …                                      |
-| ---------------------------------- | ----------------------------------------------- |
-| [../CHANGELOG.md](../CHANGELOG.md) | you want to know what changed, and when         |
-| [roadmap.md](roadmap.md)           | you want to know what is planned next, in order |
+| Doc                                | Use when …                                   |
+| ---------------------------------- | -------------------------------------------- |
+| [../CHANGELOG.md](../CHANGELOG.md) | you want to know what changed, and when      |
+| [roadmap.md](roadmap.md)           | you want to try the features selected for v1 |
 
 ## Working with agents
 

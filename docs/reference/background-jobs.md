@@ -30,7 +30,7 @@ Lint keeps the rest of the code off the queue: `lint/rules/no-direct-queue-send.
      payload: z.object({ invoiceId: z.string() }),
      // No defaults: every job states its backoff.
      backoff: { initialDelaySeconds: 30, maxDelaySeconds: 3600, jitter: "full" },
-     // Optional: run at most once per invoice (see Idempotency).
+     // Deduplicate completed deliveries for this invoice (see Idempotency).
      idempotencyKey: (payload) => payload.invoiceId,
    });
    ```

@@ -155,12 +155,14 @@ In `apps/web`: `deploy`, `deploy:staging`, `deploy:production`, `deploy:dry-run`
 The web Worker's environment is chosen at **build** time with `CLOUDFLARE_ENV`; `wrangler deploy --env` does not retarget an already built bundle. The `deploy:*` scripts do both steps:
 
 ```bash
-cd apps/web
-bunx wrangler d1 migrations apply DB --remote --env production
-bun run deploy:production
+(
+  cd apps/web &&
+  bunx wrangler d1 migrations apply DB --remote --env production &&
+  bun run deploy:production
+)
 ```
 
-See [docs/start/run-locally.md](run-locally.md) for first-time provisioning. CI ([.github/workflows/ci.yml](../../.github/workflows/ci.yml)) runs `verify`, checks migrations against the schema and that they apply, and builds.
+For a first deployment, follow [Deploy](deploy.md) to create the resources, set secrets and verify the service. CI ([.github/workflows/ci.yml](../../.github/workflows/ci.yml)) runs `verify`, checks migrations against the schema and that they apply, and builds.
 
 ## Docs
 

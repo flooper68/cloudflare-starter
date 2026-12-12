@@ -6,7 +6,7 @@ The detail behind [the guide](../guides/how-to-setup-mcp.md) on the agent endpoi
 
 ## The Rule
 
-> Anything the app can do over HTTP, an MCP client can do too.
+> Give each tRPC procedure a tool or document why it needs to stay outside MCP.
 
 Enforced by [apps/web/src/server/mcp/parity.test.ts](../../apps/web/src/server/mcp/parity.test.ts), which runs in `bun run verify` and CI:
 
@@ -16,7 +16,9 @@ Enforced by [apps/web/src/server/mcp/parity.test.ts](../../apps/web/src/server/m
 
 Reviews treat a new exemption as a design decision: it needs a reason a reviewer would accept, not "later".
 
-Exempt today (`MCP_EXEMPT_PROCEDURES` in [server/mcp/tools.ts](../../apps/web/src/server/mcp/tools.ts)): `admin.impersonation.start` and `admin.impersonation.stop` (they create a browser cookie session; an MCP client has none), `admin.users.resetSecondFactor`, `admin.privacy.eraseUser` and its legacy alias `admin.users.remove` (account recovery and permanent erasure are browser-only, with fresh administrator assurance), and `analytics.track` (client telemetry, not an agent capability). Every other admin procedure has an `admin_*` tool: `admin_get_overview`, `admin_get_health`, `admin_get_settings`, `admin_list_users`, `admin_get_user`, `admin_ban_user`, `admin_unban_user`, `admin_revoke_user_sessions`, `admin_set_user_role`, `admin_send_password_reset` (outward), `admin_send_test_email` (outward), `admin_list_workspaces`, `admin_get_workspace`, `admin_assign_workspace_owner`, `admin_delete_workspace`, `admin_list_audit_events`, the billing tools `admin_get_workspace_billing`, `admin_get_workspace_usage`, `admin_assign_plan`, `admin_set_addons`, `admin_set_override`, the data-request tools `admin_list_data_requests`, `admin_request_data_export`, the storage tools `admin_storage_status`, `admin_reconcile_storage`, `admin_delete_storage_orphans`, and the feature-flag tools `list_feature_flags`, `update_feature_flag`, `set_feature_flag_rules`. They answer `NOT_FOUND` unless the token's user is a platform admin and `ADMIN_PORTAL=on`; the destructive ones need the admin's newest sign-in to the web app to be at most 15 minutes old and, for an admin enrolled in two-factor, a recent explicit factor verification on the browser session that granted the token ([how-to-use-admin-portal.md](admin-portal.md#recent-sign-in-for-destructive-actions)).
+The [tool catalog](agent-tools.md) lists the available tools and [procedures without a tool](agent-tools.md#procedures-without-a-tool). The browser handles interactive actions such as creating an API key, rotating a webhook key, opening a feedback screenshot, impersonating a user and permanently erasing an account. Client telemetry also stays outside MCP.
+
+Admin tools require an active platform admin and `ADMIN_PORTAL=on`. Other callers receive `NOT_FOUND`. Destructive actions require the admin’s latest sign-in to the web app to be within 15 minutes. An admin enrolled in two-factor authentication also needs recent explicit verification on the browser session that granted the token. See [admin checks](admin-portal.md#recent-sign-in-for-destructive-actions).
 
 The placeholder Notes app's tools, the worked example of a feature's tools ([how-to-add-a-feature.md](../guides/how-to-add-a-feature.md)): `list_notes`, `search_notes`, `get_note`, `create_note`, `update_note`, `delete_note` (moves to the trash; `restore_from_trash` with type `note` brings it back) and `add_note_comment`.
 
@@ -67,4 +69,4 @@ A tool may compose several procedures with a custom `run`; list them all in `pro
 
 ## Testing
 
-MCP is used against deployed environments only: Claude connects from Anthropic's servers and cannot reach `localhost`, and there is no local MCP setup. Locally, `bun run test` covers the tool layer (`server.test.ts` calls the MCP server in-process) and the parity rule; connect Claude to the develop environment to try the full flow.
+Use `bun run test` locally to exercise the MCP server, tool parity and scoped access. Connect a hosted client such as Claude to a deployed environment with a public HTTPS origin to try the full consent flow.

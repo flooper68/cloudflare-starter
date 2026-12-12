@@ -4,11 +4,9 @@
 
 Run your app without opening the database: find a user, suspend or sign them out, see what they see, rescue a workspace that lost its owner, flip a feature flag and read the audit log. From the browser or from an agent.
 
-::video{id="workspaces" poster="admin-overview" title="Workspaces, billing & admin in 90 seconds"}
-
 ## Where to find it
 
-Open **Admin** above the profile menu. **Overview** explains each admin section alongside the live health checks. Use **Insights** for analytics and feedback, **People** for users, workspaces and data requests, and **Platform** for audit history, flags and configuration. Select **Back to the app** to return to the dashboard. The theme and sidebar size follow you.
+Platform admins can open **Admin** in the sidebar or **Admin portal** from the dashboard under **Account and support**. **Overview** explains each admin section alongside the live health checks. Use **Insights** for analytics and feedback, **People** for users, workspaces and data requests, and **Platform** for audit history, flags and configuration. Select **Back to the app** to return to the dashboard. The theme and sidebar size follow you.
 
 ::shot{id="admin-overview" alt="Admin sections, activity and health checks"}
 
@@ -21,7 +19,7 @@ Open **Admin** above the profile menu. **Overview** explains each admin section 
 - Open **Feedback** to [read messages](feedback.md) and view a screenshot that someone chose to attach.
 - Only platform admins see it; everyone else gets "not found", so the portal does not reveal it exists.
 - Destructive actions need a sign-in from the last 15 minutes and, when enrolled, a fresh second factor.
-- Every action is audited with the admin as the actor.
+- The audit log records administrative changes and who made them.
 
 ## Turn it on
 
@@ -49,9 +47,13 @@ Make me a platform admin on production: run `bun run setup:admin --email <my add
 ```text title="In the app"
 Admin › Overview       users, sign-ups, workspaces, plans, health
 Admin › Analytics      the product funnel, sources, features tried
+Admin › Feedback       private messages and optional screenshots
 Admin › Users          search, suspend, sign out everywhere, reset password, impersonate
 Admin › Workspaces     billing panel, assign an owner, delete
-Admin › Flags, Audit, Data requests, Settings (read-only)
+Admin › Data requests  inspect exports and erasure requests
+Admin › Audit log      review recorded changes
+Admin › Feature flags  manage feature availability
+Admin › Settings       inspect the deployment configuration
 ```
 ```ts title="API"
 const overview = await trpc.admin.overview.get.query();

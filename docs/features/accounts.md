@@ -2,15 +2,13 @@
 
 ::reviewed{date="2026-11-08"}
 
-Your users sign in with email and password, Google or a passkey, and protect the account with an authenticator app. Rate limits and a bot check sit in front of every sign-in, so you start safe without building any of it.
-
-::video{id="accounts" poster="sign-in" title="Accounts & security in 70 seconds"}
+Choose sign-in methods for each environment. Users can sign in with email and password, Google or a passkey and add an authenticator app for a second factor.
 
 ## What your users see
 
 ::shot{id="sign-in" alt="The sign-in page with email, password and a passkey"}
 
-:::screenshot{shot="settings-security" alt="Settings › Security: two-factor, passkeys and sessions"}
+:::screenshot{shot="settings-security" alt="Settings › Security with authenticator setup and the passkey list"}
 - **Two-factor**: an authenticator app, with one-time recovery codes
 - **Passkeys**: sign in without a password
 
@@ -21,8 +19,8 @@ Your users sign in with email and password, Google or a passkey, and protect the
 ::flow[Sign up -> Verify email -> Sign in -> Second factor -> Your workspace]{title="Account flow: sign up, verify the email, sign in, complete the second factor, land in the workspace"}
 
 - Each sign-in method is switched on per environment; at least one must be on.
-- With two-factor on, an enrolled person always completes a code after the password, passkey or Google.
-- Security notices (a new sign-in, a changed password or factor) always reach the person, by email and in the app.
+- Enrolled users complete a second-factor challenge after signing in, unless their browser has a valid trusted-device grant.
+- Security notices about new sign-ins and changes to a password or factor appear in the inbox. They also go by email when sending is configured.
 
 ## Turn it on
 
@@ -57,9 +55,9 @@ Details: [Set up sign-in](../guides/how-to-setup-auth.md) and [Account security]
 
 :::tabs
 ```text title="In the app"
-Settings › Account    name, avatar, email change, linked accounts, locale, time zone
-Settings › Security   authenticator, recovery codes, passkeys, your sessions
-Settings › Appearance theme
+Settings › Account                name, avatar and verified email change
+Settings › Security               password, authenticator, passkeys, linked accounts and sessions
+Settings › Appearance & language  theme, time zone and locale
 ```
 ```ts title="API"
 const status = await trpc.account.security.status.query();
@@ -84,7 +82,7 @@ A passkey belongs to the app's hostname (`APP_URL`). Plan a hostname change: peo
 ## Limits
 
 - Ten failed code checks lock verification for 15 minutes.
-- Sign-up, sign-in and password reset are rate limited per IP and pass a bot check ([abuse protection](../guides/how-to-configure-abuse-protection.md)).
+- Sign-up, password sign-in and password reset use per-IP limits and a bot check when Turnstile is enabled ([abuse protection](../guides/how-to-configure-abuse-protection.md)).
 - Factor management and admin recovery stay in the browser; agents only read the status.
 
 ## Related

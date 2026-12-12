@@ -54,25 +54,25 @@ export const SECTIONS = {
   },
   map: {
     kicker: "Feature map",
-    title: "Everything in the box, and how it connects",
-    lead: "Every part of the starter, grouped by what it does for you, and the main ways the parts work together.",
+    title: "Explore the starter",
+    lead: "Choose a group to see how it connects to the app, or switch to the full feature list.",
   },
   tour: {
     kicker: "Feature tour",
-    title: "Watch each part work",
-    lead: "Recorded from the app itself with sample data, captions on, no sound.",
-    more: "More walkthroughs are in the docs:",
+    title: "Watch the app in action",
+    lead: "Follow an agent from sign-in to its first note, then invite a teammate and check the admin dashboard.",
+    more: "More walkthroughs",
   },
   costs: {
     kicker: "What it costs",
-    title: "One platform, one bill.",
-    lead: "Your app runs on Cloudflare's Workers Paid plan. A small app stays inside the included allowances; above them you pay per use.",
-    note: "Prices from Cloudflare's docs, checked 8 Nov 2026. Your domain is extra.",
+    title: "What the base plan covers",
+    lead: "The Workers Paid plan starts at $5 per month. Your bill depends on compute time, storage and other usage across the account.",
+    note: "Selected Cloudflare rates checked 12 December 2026. Domain registration and additional usage cost extra.",
   },
   start: {
     kicker: "Start in minutes",
     title: "Start with one prompt",
-    lead: "Paste this into Claude Code or your coding agent. It sets everything up and asks before touching your accounts.",
+    lead: "Replace <name> with your project name. Paste the prompt into your coding agent in an empty folder. It asks before making account changes.",
   },
   closing: {
     title: "Start from a working app",
@@ -83,7 +83,7 @@ export const SECTIONS = {
 /**
  * The receipt in "What it costs": what the $5 plan covers, the included allowance in short
  * form, and the price above it. Numbers as sourced from Cloudflare's pricing pages on
- * 8 Nov 2026 (plans/home-docs-v2.md, section 6); keep them exact when you update them.
+ * 12 December 2026. The cost guide links to the individual rate tables.
  */
 export const RECEIPT: readonly {
   readonly item: string;
@@ -93,11 +93,16 @@ export const RECEIPT: readonly {
   {
     item: "App, API and agents",
     included: "10M requests",
-    above: "then $0.30 / million",
+    above: "then $0.30 / million requests",
+  },
+  {
+    item: "Worker CPU",
+    included: "30M CPU ms",
+    above: "then $0.02 / million CPU ms",
   },
   {
     item: "Database",
-    included: "5 GB · 25B reads · 50M writes",
+    included: "5 GB · 25B row reads · 50M writes",
     above: "then $1 / million writes",
   },
   {
@@ -106,7 +111,7 @@ export const RECEIPT: readonly {
     above: "then $0.015 / GB-month",
   },
   {
-    item: "Jobs and schedules",
+    item: "Queue operations",
     included: "1M queue ops",
     above: "then $0.40 / million",
   },
@@ -116,8 +121,16 @@ export const RECEIPT: readonly {
     included: "10M data points",
     above: "not billed yet",
   },
-  { item: "Logs", included: "20M events", above: "then $0.60 / million" },
-  { item: "Bot checks", included: "unlimited", above: "free" },
+  {
+    item: "Logs and traces",
+    included: "50 GB in · 10 GB-month stored",
+    above: "then $0.25 / GB in · $0.10 / GB-month stored",
+  },
+  {
+    item: "Bot checks",
+    included: "Unlimited challenges",
+    above: "up to 20 widgets on Free",
+  },
 ];
 
 /**
@@ -129,14 +142,14 @@ export { START_PROMPT } from "./start-prompt";
 
 export const PRODUCTION_CHECKS: readonly string[] = [
   "Tested at every layer, in CI",
-  "Accessible components, checked on every story",
-  "Strict content policy, checked in every journey",
-  "Logs, metrics and traces in OpenTelemetry shape",
-  "Every change to data is audited",
+  "Automated accessibility checks in Storybook",
+  "Browser journeys check the content security policy",
+  "Structured logs, metrics and sampled traces",
+  "Audit history for key account and workspace changes",
   "Every table is in the privacy catalog",
-  "Every action has a rate limit",
-  "Health checks in the IETF format",
-  "Dependencies updated and audited daily by an agent",
+  "Rate-limit policies checked in CI",
+  "Separate liveness and readiness checks",
+  "Scheduled dependency checks in the starter repository",
 ];
 
 /** The only place the page names the technology. */

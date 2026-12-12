@@ -2,15 +2,13 @@
 
 ::reviewed{date="2026-11-08"}
 
-People work together in workspaces: invite a teammate by email, give them a role, and every screen, API call and agent follows the same rules. Your data belongs to a workspace, never to one person.
-
-::video{id="workspaces" poster="members" title="Workspaces, billing & admin in 90 seconds"}
+A workspace groups notes, files and members. Roles determine what people and agents can do there. Account preferences and [feedback](feedback.md) belong to the person across workspaces.
 
 ## Where to find it
 
 :::screenshot{shot="members" alt="Members of the sample workspace, with a pending invitation"}
 - **Invite people**: an email and a role
-- A pending invitation holds a seat until it is accepted or revoked
+- A pending invitation reserves a seat until it is accepted, revoked or expires
 
 :::
 
@@ -32,7 +30,7 @@ People work together in workspaces: invite a teammate by email, give them a role
 
 :::
 
-Deployed environments ship with no choice on purpose: the app refuses to start until you pick.
+Set the workspace mode and sign-up policy for each environment. The public demo uses multiple workspaces and open sign-up.
 
 :::prompt{title="Paste this into your coding agent"}
 ```text
@@ -52,11 +50,12 @@ The modes in full: [Configure workspaces](../reference/workspaces.md#modes).
 ## Use it
 
 :::steps
-1. **Create a workspace** from the workspace menu (many-workspaces mode).
+1. In multi mode, open the workspace menu at the top of the sidebar and choose **Create workspace**.
    ::shot{id="workspace-menu" alt="The workspace switcher, with Create workspace"}
-2. **Invite people** from Members. They get an email with a link.
+2. Open **Members** in the shared workspace and choose **Invite people**. Select a role and enter the teammate’s email address.
    ::shot{id="invite" alt="The Invite people dialog"}
-3. **Name it and add a logo** in Settings › Workspace.
+3. Open **Settings → Workspace**. **Upload logo** applies the image immediately. Select **Save workspace** after changing the name.
+   ::shot{id="settings-workspace" alt="Workspace settings with a logo picker, workspace name and deletion controls"}
 
 :::
 
@@ -66,7 +65,7 @@ await trpc.workspace.invitations.create.mutate({
   email: "grace@example.com",
   role: "member",
 });
-const members = await trpc.workspace.members.list.query();
+const { items: members } = await trpc.workspace.members.list.query({});
 ```
 ```json title="MCP"
 {

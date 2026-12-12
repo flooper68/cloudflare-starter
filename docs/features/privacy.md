@@ -2,9 +2,7 @@
 
 ::reviewed{date="2026-11-08"}
 
-People can take their data with them, delete their account, and get back what they deleted by mistake. Every change is written to an audit log you can search. It is built in, so a data request is a click, not a project.
-
-::video{id="privacy" poster="settings-privacy" title="Privacy & data in 60 seconds"}
+People can export personal data or delete their account in **Settings → Privacy**. Workspace owners can also request a workspace export. The trash lets members restore notes and files, and platform admins can search the audit log for recorded actions.
 
 ## Where to find it
 
@@ -45,7 +43,7 @@ change on the bucket, then run it for real if it only adds the export expiry rul
 ```text title="In the app"
 Settings › Privacy   export my data, export this workspace (owners), delete my account
 Trash (sidebar)      restore, delete for good (owners), empty
-Admin › Audit        who did what, when, filtered
+Admin › Audit log    filter by action and target type
 ```
 ```ts title="API"
 await trpc.privacy.requestExport.mutate(); // personal; { workspaceId } for a workspace
@@ -57,7 +55,7 @@ const trash = await trpc.trash.list.query({});
 :::
 
 :::decision{title="Why erasure has no agent tool"}
-Deleting an account for good is a browser-only action behind a fresh sign-in and the second factor. Agents can request exports, never erase.
+Account deletion requires a browser. People confirm their email and provide their password or a recent session. Administrators must satisfy the [destructive-action checks](admin.md). Agents can request exports.
 :::
 
 :::gotcha{title="A restored database brings erased people back"}

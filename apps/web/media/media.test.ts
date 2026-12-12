@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 
 import { MEDIA_MANIFEST } from "../src/content/media";
 import { HOME_CLIPS, HOME_WALKTHROUGH, VIDEOS } from "../src/content/videos";
-import { videoIds } from "../src/docs/walkthroughs";
+import { videoIds, WALKTHROUGH_GUIDES } from "../src/docs/walkthroughs";
 import { SCRIPTS } from "./videos";
 
 const scripted = VIDEOS.filter((video) => video.status === "scripted").map(
@@ -88,6 +88,14 @@ describe("walkthrough videos", () => {
     }
   });
 
+  it("links each public walkthrough card to the guide that embeds it", () => {
+    for (const { href, id, video } of WALKTHROUGH_GUIDES) {
+      const file = join(ROOT, `${href.slice(1, -1)}.md`);
+      expect(videoIds(readFileSync(file, "utf8")), href).toContain(id);
+      if (VIDEOS.length) expect(video?.kind, id).toBe("walkthrough");
+    }
+  });
+
   it("names only catalogued videos in the docs' ::video directives", () => {
     const markers = markdownFiles(join(ROOT, "docs")).flatMap((file) =>
       videoIds(readFileSync(file, "utf8")).map((id) => [file, id] as const)
@@ -96,6 +104,10 @@ describe("walkthrough videos", () => {
     if (VIDEOS.length === 0) return;
     expect(markers.length).toBeGreaterThan(0);
     for (const [file, id] of markers) {
+      expect(
+        MEDIA_MANIFEST.videos[id]?.kind,
+        `${file}: publish a recorded walkthrough or use a screenshot`
+      ).toBe("walkthrough");
       expect(
         VIDEOS.map((video) => video.id),
         `${file}: walkthrough ${id}`

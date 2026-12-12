@@ -6,7 +6,9 @@
  * (fixtures.ts).
  */
 import { GROUPS, PILLARS, roadmap } from "../../src/content/features";
-import { START_PROMPT } from "../../src/landing/content";
+import { mediaEntry } from "../../src/content/media";
+import { HOME_WALKTHROUGH } from "../../src/content/videos";
+import { RECEIPT, START_PROMPT } from "../../src/landing/content";
 import { PRERENDERED_PAGE_CSP } from "../../src/server/security-headers";
 import { expect, test } from "../e2e/fixtures";
 
@@ -53,6 +55,10 @@ test.describe("home page", () => {
       ).toBeVisible();
 
     const main = page.getByRole("main");
+    const tour = main.getByRole("link", { name: /Watch the tour/ });
+    if (HOME_WALKTHROUGH && mediaEntry(HOME_WALKTHROUGH)) {
+      await expect(tour).toHaveAttribute("href", "#feature-tour");
+    } else await expect(tour).toHaveCount(0);
     await expect(
       main.getByRole("link", { name: "Try the demo app" })
     ).toHaveCount(2);
@@ -126,13 +132,9 @@ test.describe("feature map", () => {
     await expect(
       card.getByRole("heading", { name: "Agents & MCP" })
     ).toBeVisible();
-    // Tab leaves the map for the card's link.
+    // Tab leaves the map for its first linked feature.
     await page.keyboard.press("Tab");
-    await expect(
-      card
-        .getByRole("link", { name: "Read the docs" })
-        .filter({ visible: true })
-    ).toBeFocused();
+    await expect(card.getByRole("link").first()).toBeFocused();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("End");
     await expect(
@@ -145,9 +147,9 @@ test.describe("feature map", () => {
   test("filters by pillar and switches to the list", async ({ page }) => {
     await page.goto("/");
     const filters = page.getByRole("group", { name: "Filter by pillar" });
-    await filters.getByRole("button", { name: "Infra solved" }).click();
+    await filters.getByRole("button", { name: "Operations" }).click();
     await expect(
-      filters.getByRole("button", { name: "Infra solved" })
+      filters.getByRole("button", { name: "Operations" })
     ).toHaveAttribute("aria-pressed", "true");
     const map = page.getByRole("group", { name: "Feature map" });
     await expect(
@@ -159,9 +161,46 @@ test.describe("feature map", () => {
 
     await page.getByRole("button", { name: "List" }).click();
     await expect(map).toBeHidden();
-    await page.locator(".fm-summary", { hasText: "Infra solved" }).click();
+    await expect(page.locator(".fm-row:visible")).toHaveCount(1);
+    await page.locator(".fm-summary", { hasText: "Operations" }).click();
     await expect(
       page.getByRole("link", { name: "Health checks" })
+    ).toBeVisible();
+    await filters.getByRole("button", { name: "All", exact: true }).click();
+    await expect(page.locator(".fm-row:visible")).toHaveCount(PILLARS.length);
+  });
+  for (const path of ["/", "/docs/"]) {
+    test(`links remain reachable when moving from the map to a feature at ${path}`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+      const map = page.getByRole("group", { name: "Feature map" });
+      const card = page.getByRole("complementary", { name: "Details" });
+      await map.getByRole("button", { name: "Jobs, email & files" }).hover();
+      const files = card.getByRole("link", {
+        name: "File storage",
+        exact: true,
+      });
+      await expect(files).toBeVisible();
+      await files.hover();
+      await files.click();
+      await expect(page).toHaveURL(/\/docs\/features\/files\/$/);
+    });
+  }
+  test("opens the selected group from the map in the full list", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const map = page.getByRole("group", { name: "Feature map" });
+    await map.getByRole("button", { name: "Jobs, email & files" }).click();
+    await page.getByRole("button", { name: /^See all .* features$/ }).click();
+    await expect(
+      page.getByRole("link", { name: "App platform", exact: true })
+    ).toBeFocused();
+    await expect(
+      page
+        .locator(".fm-group-list")
+        .getByRole("link", { name: "Outgoing webhooks" })
     ).toBeVisible();
   });
 });
@@ -248,11 +287,15 @@ test.describe("what it costs", () => {
   }) => {
     await page.goto("/");
     const section = page.getByRole("region", {
-      name: "One platform, one bill.",
+      name: "What the base plan covers",
     });
     await expect(section.getByRole("table")).toHaveCount(0);
     const lines = section.getByRole("list", { name: "Included every month" });
-    await expect(lines.getByRole("listitem")).toHaveCount(8);
+    await expect(lines.getByRole("listitem")).toHaveCount(RECEIPT.length);
+    await expect(lines.getByText("Worker CPU", { exact: true })).toBeVisible();
+    await expect(
+      lines.getByText("Logs and traces", { exact: true })
+    ).toBeVisible();
     await expect(lines.getByRole("listitem").first()).toHaveText(
       /App, API and agents.*10M requests.*then \$0\.30 \/ million/
     );
@@ -328,22 +371,45 @@ test.describe("phone width", () => {
     await expect(menu).toBeHidden();
   });
 
-  test("each receipt line stays on its two lines", async ({ page }) => {
+  test("the receipt stacks the name, allowance and overage without clipping on phones", async ({
+    page,
+  }) => {
     await page.goto("/");
-    const heights = await page
-      .locator(".receipt-line")
-      .evaluateAll((lines) =>
-        lines.map((line) => line.getBoundingClientRect().height)
+    const lines = page.locator(".receipt-line");
+    await expect(lines).toHaveCount(RECEIPT.length);
+    for (const width of [320, 375, 390]) {
+      await page.setViewportSize({ width, height: 812 });
+      const invalid = await lines.evaluateAll((items) =>
+        items
+          .filter((item) => {
+            const cells = [
+              ...item.querySelectorAll(
+                ".receipt-item,.receipt-included,.receipt-above"
+              ),
+            ];
+            const rects = cells.map((cell) => cell.getBoundingClientRect());
+            return (
+              cells.length !== 3 ||
+              cells.some(
+                (cell, i) =>
+                  cell.scrollWidth > cell.clientWidth + 1 ||
+                  rects[i].width === 0 ||
+                  rects[i].right > window.innerWidth ||
+                  (i > 0 && rects[i].top < rects[i - 1].bottom)
+              )
+            );
+          })
+          .map((item) => item.textContent)
       );
-    expect(heights).toHaveLength(8);
-    for (const height of heights) expect(height).toBeLessThanOrEqual(40);
+      expect(invalid).toEqual([]);
+    }
   });
 
   test("the feature map is a list of four pillars", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("group", { name: "Feature map" })).toBeHidden();
     const section = page.getByRole("region", {
-      name: "Everything in the box, and how it connects",
+      name: "Explore the starter",
     });
     for (const pillar of PILLARS)
       await expect(

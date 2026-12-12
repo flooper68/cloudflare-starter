@@ -2,13 +2,13 @@
 
 ::reviewed{date="2026-11-08"}
 
-Sell plans from day one without writing billing code: each workspace has a plan, a trial and usage meters, and when someone hits a limit they see what to upgrade to instead of an error. Start with billing off or manual, and bring a payment provider later.
-
-::video{id="workspaces" poster="billing" title="Workspaces, billing & admin in 90 seconds"}
+Set a plan for each workspace and show members how much they have used. Start with manual plan assignment, or connect a payment provider for checkout and a billing portal.
 
 ## Where to find it
 
-::shot{id="billing" alt="Billing: the plan, trial and usage meters"}
+Open **Billing** under **Workspace** in the sidebar. This page is hidden when billing is off.
+
+::shot{id="billing" alt="Billing with the current plan, trial and usage meters"}
 
 ## How it works
 
@@ -49,7 +49,7 @@ Upgrade prompts     where a limit stops someone: uploads, invitations, notes
 Admin › Workspaces  assign a plan, add-ons or an override with a reason
 ```
 ```ts title="API"
-const summary = await trpc.workspace.billing.summary.query();
+const summary = await trpc.workspace.billing.summary.query({});
 ```
 ```json title="MCP"
 {
@@ -61,7 +61,7 @@ const summary = await trpc.workspace.billing.summary.query();
 
 :::compare
 ::before[An action past the limit fails with an error]
-::after[It shows what to upgrade to, and owners can check out]
+::after[The upgrade prompt directs owners to an admin or to checkout, depending on billing mode]
 :::
 
 :::decision{title="Why the catalog is code"}

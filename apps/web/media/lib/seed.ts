@@ -42,6 +42,12 @@ export async function seed(options: {
   const ada = await adaContext.newPage();
   await stub(ada);
   await seedDemo(ada, { agent: false, persistTo: stateDir });
+  // Fail before recording if sign-in selected a different, empty workspace.
+  await ada.goto("/app/notes");
+  await ada
+    .getByRole("listbox", { name: "Notes" })
+    .getByText(DEMO.notes[0].title, { exact: true })
+    .waitFor();
   const adaState = join(stateDir, "ada.json");
   await adaContext.storageState({ path: adaState });
   await adaContext.close();

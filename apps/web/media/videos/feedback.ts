@@ -1,14 +1,16 @@
 /** Feedback, 36 seconds. Only the local sample account and seeded notes appear. */
-import { go, settle } from "./scenes";
+import { DEMO } from "../lib/seed";
+import { go, noteTitle, requireLocalDemo, settle, sidebarLink } from "./scenes";
 import type { VideoScript } from "./types";
 
 export const feedback: VideoScript = {
   id: "feedback",
   signedIn: true,
-  async record({ d, page }) {
+  async record({ d, page, baseURL }) {
+    requireLocalDemo(baseURL);
     const message = "Could we filter notes by label?";
     await go(page, "/app/notes");
-    await page.getByRole("button", { name: "New note" }).first().waitFor();
+    await noteTitle(page, DEMO.notes[0].title).waitFor();
     await d.placeCursor(880, 570);
     // A local file selected by the user. The app itself never captures the screen.
     const buffer = await page.screenshot({
@@ -23,9 +25,7 @@ export const feedback: VideoScript = {
       "Have an idea? Choose Send feedback in the sidebar."
     );
     await d.pause(1000);
-    await d.click(
-      page.getByRole("link", { name: "Send feedback", exact: true })
-    );
+    await d.click(sidebarLink(page, "Send feedback"));
     await settle(page);
     await d.step(5, "Write a message", "Describe what would help you.");
     await d.type(page.getByLabel("Your message"), message);
@@ -45,6 +45,7 @@ export const feedback: VideoScript = {
     });
     const preview = page.getByAltText("Screenshot preview");
     await d.moveToLocator(preview);
+    await preview.evaluate((image: HTMLImageElement) => image.decode());
     await d.poster();
 
     await d.step(
@@ -63,10 +64,10 @@ export const feedback: VideoScript = {
       "Read feedback",
       "In the admin portal, open Feedback to see the newest messages first."
     );
-    await d.click(page.getByRole("link", { name: "Admin", exact: true }));
+    await d.click(sidebarLink(page, "Admin"));
     await settle(page);
-    await d.click(page.getByRole("link", { name: "Feedback", exact: true }));
-    await d.moveToLocator(page.getByText(message, { exact: true }).first());
+    await d.click(sidebarLink(page, "Feedback"));
+    await d.moveToLocator(page.getByText(message, { exact: true }));
 
     await d.step(
       30,

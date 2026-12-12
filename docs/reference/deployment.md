@@ -6,10 +6,9 @@ The detail behind [Run it locally](../start/run-locally.md) and [Deploy](../star
 
 ## What You Need
 
-1. Bun.
-2. A Cloudflare account, and Wrangler logged in (`bunx wrangler login`).
+For local development, install Bun 1.3 or later and Node.js 24.14.1 or later. Wrangler runs D1, R2, the queue and cron locally. Email and password sign-in works without an external provider.
 
-That is enough to run locally: D1, R2 (binding), the queue and cron all run inside Wrangler, and auth needs no external provider.
+For deployment, use a Cloudflare account and sign in with Wrangler as described under [Deploy](#deploy).
 
 Optional:
 
@@ -67,7 +66,7 @@ Every response has `traceparent` and `x-request-id` headers; the trace id in the
 
 Per environment (`develop`, `staging`, `production`); every script takes `--dry-run`.
 
-1. Log in: `bunx wrangler login`.
+1. From the repository root, run `(cd apps/web && bunx wrangler login)`. The setup scripts run from the root.
 2. Create D1, R2 and the queues (with dead-letter queues, kept 14 days), and write the D1 id into `wrangler.jsonc`:
 
    ```bash
@@ -118,12 +117,14 @@ Per environment (`develop`, `staging`, `production`); every script takes `--dry-
 
 5. Turnstile, while `TURNSTILE=on` (the default in every environment): create a Managed widget for the environment's hostname in the Cloudflare dashboard and put its site key in that environment's `TURNSTILE_SITE_KEY` in `wrangler.jsonc` (the shipped value is Cloudflare's test key; `setup:cloudflare` prints these steps). Its secret key is set in step 7. Details: [how-to-configure-abuse-protection.md](abuse-protection.md#deployed-environments).
 
-6. Migrate, build and deploy:
+6. Migrate, build and deploy from the repository root. The subshell returns you to the root for step 7. Check the [migration guide](../guides/how-to-setup-d1.md#changing-the-schema) first if the database already has an older `0000_init`.
 
    ```bash
-   cd apps/web
-   bunx wrangler d1 migrations apply DB --remote --env production
-   bun run deploy:production
+   (
+     cd apps/web &&
+     bunx wrangler d1 migrations apply DB --remote --env production &&
+     bun run deploy:production
+   )
    ```
 
 7. Secrets, including `TURNSTILE_SECRET_KEY`, `ANALYTICS_ID_SECRET` and `QA_TOKEN` (required while the environment has `QA_BYPASS=on`, as production and develop ship; without it the Worker refuses every request, so set it or switch `QA_BYPASS` to `off` first) (asks for each one, sends them on stdin; this deploys a new version):
@@ -144,7 +145,7 @@ Background jobs, the queue consumer, retries, the dead-letter queue and the cron
 
 1. `curl https://<your-worker-url>/api/hello` returns a JSON hello.
 2. Sign up (the Turnstile widget appears and passes), sign out, sign in.
-3. `/` shows the landing page (signed in or out); its "Open app" opens `/app/dashboard` when signed in, and signed-out visits to `/app/*` land on `/sign-in`.
+3. The static landing page at `/` shows **Try the demo** even when signed in. The link opens `/sign-up`, which redirects signed-in visitors to `/app/dashboard`. Signed-out visits to `/app/*` go to `/sign-in`.
 4. Try the demos you configured.
 5. `/docs/` shows the docs index and a guide opens from its navigation.
 6. `curl -i https://<your-worker-url>/health/ready` answers 200 with `"status":"pass"`; point an uptime monitor at it ([how-to-monitor-health.md](../guides/how-to-monitor-health.md)).

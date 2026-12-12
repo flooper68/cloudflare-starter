@@ -4,15 +4,26 @@
  */
 import { AGENT_NAME } from "../lib/agent";
 import { LIVE } from "../lib/seed";
-import { connect, go, settle, summary, titles } from "./scenes";
+import {
+  connect,
+  go,
+  noteTitle,
+  requireLocalDemo,
+  settle,
+  sidebarLink,
+  summary,
+  titles,
+} from "./scenes";
 import type { VideoScript } from "./types";
 
 export const agents: VideoScript = {
   id: "agents",
   signedIn: true,
-  async record({ d, page, seed, agent: newAgent }) {
+  async record({ d, page, baseURL, seed, agent: newAgent }) {
+    requireLocalDemo(baseURL);
     const agent = newAgent();
     await go(page, "/app/settings/connected-agents");
+    await page.getByText("No agents connected", { exact: true }).waitFor();
     await d.placeCursor(900, 600);
 
     await d.step(0, "No agents connected yet", "No agents connected yet.");
@@ -27,7 +38,7 @@ export const agents: VideoScript = {
       onConsent: async () => {
         await d.step(
           16,
-          "Sign in and allow",
+          "Review access",
           "You see what it may do, then allow it."
         );
         await d.moveToLocator(page.getByText("It will be able to"));
@@ -40,25 +51,30 @@ export const agents: VideoScript = {
     await d.showConsole();
     await d.pause(800);
     const listed = await agent.call("list_notes", {});
+    if (!listed.ok) throw new Error("The demo agent could not read notes");
     await d.agentSays({
       call: "list_notes",
       result: summary(listed, titles),
       ok: listed.ok,
     });
 
-    await d.step(34, "It writes a note", "It writes one; you see it at once.");
+    await d.step(
+      34,
+      "It writes a note",
+      "Refresh Notes to see the note the agent just wrote."
+    );
     const created = await agent.call("create_note", LIVE.agentNote);
+    if (!created.ok) throw new Error("The demo agent could not write a note");
     await d.agentSays({
       call: `create_note  "${LIVE.agentNote.title}"`,
       result: summary(created, () => "created"),
       ok: created.ok,
     });
     await d.pause(600);
-    await d.click(page.getByRole("link", { name: "Notes", exact: true }));
     await page.reload();
     await settle(page);
     await d.showConsole();
-    await d.moveToLocator(page.getByText(LIVE.agentNote.title).first());
+    await d.moveToLocator(noteTitle(page, LIVE.agentNote.title));
     await d.poster();
 
     await d.step(
@@ -69,6 +85,8 @@ export const agents: VideoScript = {
     const denied = await agent.call("list_notes", {
       workspaceId: seed.otherWorkspaceId,
     });
+    if (denied.ok)
+      throw new Error("Expected the other workspace to be unavailable");
     await d.agentSays({
       call: "list_notes  in Grace's personal workspace",
       result: summary(denied),
@@ -81,12 +99,20 @@ export const agents: VideoScript = {
       "Settings › Connected agents",
       "Every agent you allowed, in one place."
     );
-    await d.click(page.getByRole("link", { name: "Settings", exact: true }));
+    await d.click(sidebarLink(page, "Settings"));
     await settle(page);
-    await d.click(page.getByRole("link", { name: "Connected agents" }));
+    await d.click(
+      page
+        .getByRole("navigation", { name: "Settings" })
+        .getByRole("link", { name: "Connected agents", exact: true })
+    );
     await settle(page);
     await d.showConsole();
-    await d.moveToLocator(page.getByText(AGENT_NAME, { exact: true }));
+    await d.moveToLocator(
+      page
+        .getByRole("list", { name: "Connected agents" })
+        .getByText(AGENT_NAME, { exact: true })
+    );
 
     await d.step(62, "Disconnect it", "Disconnect it.");
     await d.click(
@@ -99,6 +125,8 @@ export const agents: VideoScript = {
 
     await d.step(69, "Its next call is refused", "Its next call is refused.");
     const refused = await agent.call("list_notes", {});
+    if (refused.status !== 401)
+      throw new Error("Expected a disconnected agent to be refused");
     await d.agentSays({
       call: "list_notes",
       result: summary(refused),

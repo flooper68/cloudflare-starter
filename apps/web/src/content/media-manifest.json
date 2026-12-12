@@ -5,18 +5,18 @@
       "id": "agents",
       "title": "Agents & MCP",
       "kind": "walkthrough",
-      "hash": "b70925b758ed",
-      "duration": 74.8,
+      "hash": "52abfc89f2d8",
+      "duration": 74.9,
       "width": 1440,
       "height": 900,
       "audio": false,
       "poster": {
-        "src": "/media/b70925b758ed/agents.jpg",
-        "bytes": 86567
+        "src": "/media/52abfc89f2d8/agents.jpg",
+        "bytes": 75816
       },
       "captions": {
-        "src": "/media/b70925b758ed/agents.vtt",
-        "bytes": 569
+        "src": "/media/52abfc89f2d8/agents.vtt",
+        "bytes": 586
       },
       "chapters": [
         {
@@ -31,7 +31,7 @@
         },
         {
           "start": 16,
-          "title": "Sign in and allow",
+          "title": "Review access",
           "caption": "You see what it may do, then allow it."
         },
         {
@@ -42,7 +42,7 @@
         {
           "start": 34,
           "title": "It writes a note",
-          "caption": "It writes one; you see it at once."
+          "caption": "Refresh Notes to see the note the agent just wrote."
         },
         {
           "start": 44,
@@ -67,14 +67,14 @@
       ],
       "sources": [
         {
-          "src": "/media/b70925b758ed/agents.mp4",
+          "src": "/media/52abfc89f2d8/agents.mp4",
           "type": "video/mp4",
-          "bytes": 843323
+          "bytes": 804971
         },
         {
-          "src": "/media/b70925b758ed/agents.webm",
+          "src": "/media/52abfc89f2d8/agents.webm",
           "type": "video/webm",
-          "bytes": 979072
+          "bytes": 926455
         }
       ],
       "encoder": "ffmpeg"
@@ -83,17 +83,17 @@
       "id": "api-keys",
       "title": "Workspace API keys",
       "kind": "walkthrough",
-      "hash": "93269122d9fa",
-      "duration": 42,
+      "hash": "3dec7e42eeef",
+      "duration": 41.9,
       "width": 1440,
       "height": 900,
       "audio": false,
       "poster": {
-        "src": "/media/93269122d9fa/api-keys.jpg",
-        "bytes": 76253
+        "src": "/media/3dec7e42eeef/api-keys.jpg",
+        "bytes": 71899
       },
       "captions": {
-        "src": "/media/93269122d9fa/api-keys.vtt",
+        "src": "/media/3dec7e42eeef/api-keys.vtt",
         "bytes": 580
       },
       "chapters": [
@@ -135,14 +135,14 @@
       ],
       "sources": [
         {
-          "src": "/media/93269122d9fa/api-keys.mp4",
+          "src": "/media/3dec7e42eeef/api-keys.mp4",
           "type": "video/mp4",
-          "bytes": 484934
+          "bytes": 458596
         },
         {
-          "src": "/media/93269122d9fa/api-keys.webm",
+          "src": "/media/3dec7e42eeef/api-keys.webm",
           "type": "video/webm",
-          "bytes": 554777
+          "bytes": 513324
         }
       ],
       "encoder": "ffmpeg"
@@ -151,17 +151,17 @@
       "id": "feedback",
       "title": "Send feedback",
       "kind": "walkthrough",
-      "hash": "8c30e4d2c22d",
-      "duration": 35.8,
+      "hash": "61f5171b151b",
+      "duration": 36,
       "width": 1440,
       "height": 900,
       "audio": false,
       "poster": {
-        "src": "/media/8c30e4d2c22d/feedback.jpg",
-        "bytes": 75866
+        "src": "/media/61f5171b151b/feedback.jpg",
+        "bytes": 74027
       },
       "captions": {
-        "src": "/media/8c30e4d2c22d/feedback.vtt",
+        "src": "/media/61f5171b151b/feedback.vtt",
         "bytes": 518
       },
       "chapters": [
@@ -198,14 +198,14 @@
       ],
       "sources": [
         {
-          "src": "/media/8c30e4d2c22d/feedback.mp4",
+          "src": "/media/61f5171b151b/feedback.mp4",
           "type": "video/mp4",
-          "bytes": 335195
+          "bytes": 362627
         },
         {
-          "src": "/media/8c30e4d2c22d/feedback.webm",
+          "src": "/media/61f5171b151b/feedback.webm",
           "type": "video/webm",
-          "bytes": 403373
+          "bytes": 457232
         }
       ],
       "encoder": "ffmpeg"
@@ -214,27 +214,27 @@
       "id": "loop-agent-note",
       "title": "An agent adds a note",
       "kind": "loop",
-      "hash": "14bb35347b63",
-      "duration": 7.8,
+      "hash": "8ad15d28c62d",
+      "duration": 8,
       "width": 960,
       "height": 600,
       "audio": false,
       "poster": {
-        "src": "/media/14bb35347b63/loop-agent-note.jpg",
-        "bytes": 60566
+        "src": "/media/8ad15d28c62d/loop-agent-note.jpg",
+        "bytes": 47797
       },
       "captions": null,
       "chapters": [],
       "sources": [
         {
-          "src": "/media/14bb35347b63/loop-agent-note.mp4",
+          "src": "/media/8ad15d28c62d/loop-agent-note.mp4",
           "type": "video/mp4",
-          "bytes": 105853
+          "bytes": 96453
         },
         {
-          "src": "/media/14bb35347b63/loop-agent-note.webm",
+          "src": "/media/8ad15d28c62d/loop-agent-note.webm",
           "type": "video/webm",
-          "bytes": 102654
+          "bytes": 87560
         }
       ],
       "encoder": "ffmpeg"
@@ -243,56 +243,56 @@
       "id": "loop-consent",
       "title": "Consent, then Allow",
       "kind": "loop",
-      "hash": "9c83aa33b149",
-      "duration": 6,
+      "hash": "51bbab491bde",
+      "duration": 7.7,
       "width": 960,
       "height": 600,
       "audio": false,
       "poster": {
-        "src": "/media/9c83aa33b149/loop-consent.jpg",
-        "bytes": 10712
+        "src": "/media/51bbab491bde/loop-consent.jpg",
+        "bytes": 30415
       },
       "captions": null,
       "chapters": [],
       "sources": [
         {
-          "src": "/media/9c83aa33b149/loop-consent.mp4",
+          "src": "/media/51bbab491bde/loop-consent.mp4",
           "type": "video/mp4",
-          "bytes": 26387
+          "bytes": 25629
         },
         {
-          "src": "/media/9c83aa33b149/loop-consent.webm",
+          "src": "/media/51bbab491bde/loop-consent.webm",
           "type": "video/webm",
-          "bytes": 28850
+          "bytes": 39707
         }
       ],
       "encoder": "ffmpeg"
     },
     "loop-health": {
       "id": "loop-health",
-      "title": "A health check goes green",
+      "title": "Check service health",
       "kind": "loop",
-      "hash": "2fef52748bfa",
+      "hash": "3750e7e62409",
       "duration": 6,
       "width": 960,
       "height": 600,
       "audio": false,
       "poster": {
-        "src": "/media/2fef52748bfa/loop-health.jpg",
-        "bytes": 45306
+        "src": "/media/3750e7e62409/loop-health.jpg",
+        "bytes": 59555
       },
       "captions": null,
       "chapters": [],
       "sources": [
         {
-          "src": "/media/2fef52748bfa/loop-health.mp4",
+          "src": "/media/3750e7e62409/loop-health.mp4",
           "type": "video/mp4",
-          "bytes": 35229
+          "bytes": 47394
         },
         {
-          "src": "/media/2fef52748bfa/loop-health.webm",
+          "src": "/media/3750e7e62409/loop-health.webm",
           "type": "video/webm",
-          "bytes": 56337
+          "bytes": 79508
         }
       ],
       "encoder": "ffmpeg"
@@ -301,56 +301,56 @@
       "id": "loop-invite",
       "title": "Invite a teammate",
       "kind": "loop",
-      "hash": "cd5bbafb0584",
+      "hash": "e1a649f04777",
       "duration": 8,
       "width": 960,
       "height": 600,
       "audio": false,
       "poster": {
-        "src": "/media/cd5bbafb0584/loop-invite.jpg",
-        "bytes": 43823
+        "src": "/media/e1a649f04777/loop-invite.jpg",
+        "bytes": 44713
       },
       "captions": null,
       "chapters": [],
       "sources": [
         {
-          "src": "/media/cd5bbafb0584/loop-invite.mp4",
+          "src": "/media/e1a649f04777/loop-invite.mp4",
           "type": "video/mp4",
-          "bytes": 94463
+          "bytes": 94294
         },
         {
-          "src": "/media/cd5bbafb0584/loop-invite.webm",
+          "src": "/media/e1a649f04777/loop-invite.webm",
           "type": "video/webm",
-          "bytes": 84460
+          "bytes": 86267
         }
       ],
       "encoder": "ffmpeg"
     },
     "loop-job-mail": {
       "id": "loop-job-mail",
-      "title": "A job runs, the mail arrives",
+      "title": "A data export runs in the background",
       "kind": "loop",
-      "hash": "369c1a6ad79a",
-      "duration": 10,
+      "hash": "11487641e127",
+      "duration": 9.8,
       "width": 960,
       "height": 600,
       "audio": false,
       "poster": {
-        "src": "/media/369c1a6ad79a/loop-job-mail.jpg",
-        "bytes": 48009
+        "src": "/media/11487641e127/loop-job-mail.jpg",
+        "bytes": 51048
       },
       "captions": null,
       "chapters": [],
       "sources": [
         {
-          "src": "/media/369c1a6ad79a/loop-job-mail.mp4",
+          "src": "/media/11487641e127/loop-job-mail.mp4",
           "type": "video/mp4",
-          "bytes": 61062
+          "bytes": 64579
         },
         {
-          "src": "/media/369c1a6ad79a/loop-job-mail.webm",
+          "src": "/media/11487641e127/loop-job-mail.webm",
           "type": "video/webm",
-          "bytes": 83249
+          "bytes": 83949
         }
       ],
       "encoder": "ffmpeg"
@@ -359,34 +359,34 @@
       "id": "tour",
       "title": "The starter in 90 seconds",
       "kind": "walkthrough",
-      "hash": "e58bfec086f8",
+      "hash": "70c77cc889dd",
       "duration": 90,
       "width": 1440,
       "height": 900,
       "audio": false,
       "poster": {
-        "src": "/media/e58bfec086f8/tour.jpg",
-        "bytes": 86698
+        "src": "/media/70c77cc889dd/tour.jpg",
+        "bytes": 75988
       },
       "captions": {
-        "src": "/media/e58bfec086f8/tour.vtt",
-        "bytes": 690
+        "src": "/media/70c77cc889dd/tour.vtt",
+        "bytes": 836
       },
       "chapters": [
         {
           "start": 0,
           "title": "A small app your agents can use",
-          "caption": "This is Cloudflare Starter: a small app your agents can use."
+          "caption": "Cloudflare Starter gives you a workspace for people and agents."
         },
         {
           "start": 8,
           "title": "The demo is the starter",
-          "caption": "The demo is the starter itself."
+          "caption": "Sign in to explore the sample workspace."
         },
         {
-          "start": 19.8,
-          "title": "Already done for you",
-          "caption": "Sign-in, workspaces and billing are already done."
+          "start": 18.7,
+          "title": "Explore the dashboard",
+          "caption": "Find your workspace tools and connections on the dashboard."
         },
         {
           "start": 28,
@@ -395,8 +395,8 @@
         },
         {
           "start": 38,
-          "title": "It works as you",
-          "caption": "It works in your app, as you."
+          "title": "Write a note",
+          "caption": "The agent creates a note with your workspace permissions."
         },
         {
           "start": 48,
@@ -410,30 +410,30 @@
         },
         {
           "start": 68,
-          "title": "Admin, health and logs",
-          "caption": "Admin, health and logs: solved."
+          "title": "Check service health",
+          "caption": "Open the admin overview to check the services behind your app."
         },
         {
           "start": 78,
           "title": "The $5 plan",
-          "caption": "It all runs on the $5 Cloudflare plan."
+          "caption": "The $5 monthly plan includes usage allowances. Extra usage costs more."
         },
         {
           "start": 85,
-          "title": "Clone it and ship",
-          "caption": "Clone it and ship."
+          "title": "Start a project",
+          "caption": "Open the GitHub template to start your own project."
         }
       ],
       "sources": [
         {
-          "src": "/media/e58bfec086f8/tour.mp4",
+          "src": "/media/70c77cc889dd/tour.mp4",
           "type": "video/mp4",
-          "bytes": 1346022
+          "bytes": 1478433
         },
         {
-          "src": "/media/e58bfec086f8/tour.webm",
+          "src": "/media/70c77cc889dd/tour.webm",
           "type": "video/webm",
-          "bytes": 1549502
+          "bytes": 1714864
         }
       ],
       "encoder": "ffmpeg"
@@ -442,17 +442,17 @@
       "id": "webhooks",
       "title": "Outgoing webhooks",
       "kind": "walkthrough",
-      "hash": "2722e9f7d6d3",
+      "hash": "18a276899e54",
       "duration": 48,
       "width": 1440,
       "height": 900,
       "audio": false,
       "poster": {
-        "src": "/media/2722e9f7d6d3/webhooks.jpg",
-        "bytes": 70814
+        "src": "/media/18a276899e54/webhooks.jpg",
+        "bytes": 65365
       },
       "captions": {
-        "src": "/media/2722e9f7d6d3/webhooks.vtt",
+        "src": "/media/18a276899e54/webhooks.vtt",
         "bytes": 549
       },
       "chapters": [
@@ -489,14 +489,14 @@
       ],
       "sources": [
         {
-          "src": "/media/2722e9f7d6d3/webhooks.mp4",
+          "src": "/media/18a276899e54/webhooks.mp4",
           "type": "video/mp4",
-          "bytes": 451581
+          "bytes": 424235
         },
         {
-          "src": "/media/2722e9f7d6d3/webhooks.webm",
+          "src": "/media/18a276899e54/webhooks.webm",
           "type": "video/webm",
-          "bytes": 577131
+          "bytes": 512095
         }
       ],
       "encoder": "ffmpeg"
