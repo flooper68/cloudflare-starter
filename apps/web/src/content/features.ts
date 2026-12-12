@@ -728,6 +728,13 @@ const RAW = [
     "Roll the database back to any minute in 30 days.",
     "features/observability"
   ),
+  f(
+    "feedback",
+    "app-platform",
+    "Feedback",
+    "Send a message and optional screenshot. Admins can read messages in the portal and over MCP.",
+    "features/feedback"
+  ),
   // Next on the roadmap: planned, not built (ROADMAP below has the order)
   f(
     "api-keys",
@@ -782,14 +789,6 @@ const RAW = [
     "developer-experience",
     "Better agent skills and processes",
     "Sharper skills, the orchestrator, implementer and reviewer workflow, and briefs.",
-    "roadmap",
-    "planned"
-  ),
-  f(
-    "feedback",
-    "app-platform",
-    "Feedback",
-    "A Send feedback box with an optional screenshot, read in the admin portal and over MCP.",
     "roadmap",
     "planned"
   ),
@@ -1030,15 +1029,6 @@ export const ROADMAP: readonly RoadmapItem[] = [
       "Orchestrator, implementer, reviewer",
       "Briefs",
       "Daily dependency and audit agent",
-    ],
-  },
-  {
-    feature: "feedback",
-    points: [
-      "Send feedback in the app",
-      "Optional screenshot",
-      "In the admin portal",
-      "Agents read it over MCP",
     ],
   },
   {

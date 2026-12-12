@@ -70,7 +70,7 @@
 
 <!-- generated:features -->
 
-60 built, 1 demo, 11 planned.
+61 built, 1 demo, 10 planned.
 
 **Agent-native**
 
@@ -85,7 +85,7 @@
 
 **Everything a full app needs**
 
-- [App platform](https://starter.flooper.me/docs/features/notes/): Notes, the example feature · Command palette · Notifications · Email · File storage · Background jobs · Scheduled tasks · Feature flags · Typed API and a REST example · Containers _(demo)_
+- [App platform](https://starter.flooper.me/docs/features/notes/): Notes, the example feature · Command palette · Notifications · Email · File storage · Background jobs · Scheduled tasks · Feature flags · Typed API and a REST example · Containers _(demo)_ · Feedback
 
 **Infra solved**
 
@@ -93,7 +93,7 @@
 
 **[Planned](docs/roadmap.md)**
 
-Container tasks from jobs · API keys · Outgoing webhooks · Approval inbox for agent actions · Real-time updates · Onboarding · In-app agents · Better agent skills and processes · Feedback · Installable app with push · Announcements and maintenance mode
+Container tasks from jobs · API keys · Outgoing webhooks · Approval inbox for agent actions · Real-time updates · Onboarding · In-app agents · Better agent skills and processes · Installable app with push · Announcements and maintenance mode
 
 <!-- /generated:features -->
 

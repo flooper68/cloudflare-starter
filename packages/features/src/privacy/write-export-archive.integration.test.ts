@@ -1,10 +1,47 @@
 import { describe, expect, it } from "vitest";
 import { seedUser, seedWorkspace, storeTestFile } from "../../test/fixtures";
 import { privacyFixture } from "../../test/privacy-fixtures";
+import { sendFeedback } from "../feedback";
 import { createFileRecord } from "../files";
 import { writeExportArchive } from "./write-export-archive";
 
 describe("writeExportArchive", () => {
+  it("exports only the sender's feedback and screenshots, never through a workspace", async () => {
+    const { deps, person, actor } = await privacyFixture();
+    const other = await seedUser("Other");
+    const screenshot = {
+      contentType: "image/png",
+      base64:
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+    } as const;
+    const { id } = await sendFeedback(deps, person.id, {
+      message: "private idea",
+      screenshot,
+    });
+    const hidden = await sendFeedback(deps, other.id, {
+      message: "other idea",
+      screenshot,
+    });
+    for (const scope of ["workspace", "user"] as const) {
+      const multipart = await deps.bucket.createMultipartUpload(`${scope}.zip`);
+      await writeExportArchive(
+        deps,
+        {
+          scope,
+          userId: person.id,
+          workspaceId: scope === "workspace" ? actor.workspaceId : null,
+        },
+        { multipart, createdAt: deps.clock.now().toISOString() }
+      );
+      const text = new TextDecoder().decode(
+        deps.zip.entries.get("data/feedback/000001.ndjson")
+      );
+      expect(text.includes("private idea")).toBe(scope === "user");
+      expect(text).not.toContain("other idea");
+      expect(deps.zip.entries.has(`feedback/${id}`)).toBe(scope === "user");
+      expect(deps.zip.entries.has(`feedback/${hidden.id}`)).toBe(false);
+    }
+  });
   it("includes manifest, safe data and personal files; excludes another user's bytes", async () => {
     const { deps, person, actor } = await privacyFixture();
     const file = await storeTestFile(actor, "mine.txt", "my private bytes");

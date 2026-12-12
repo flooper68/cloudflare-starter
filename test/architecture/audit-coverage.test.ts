@@ -14,6 +14,7 @@ import { filesUnder, read } from "./repo";
 const AUDITED_FEATURES = [
   "accounts",
   "admin",
+  "feedback",
   "billing",
   "workspaces",
   "feature-flags",

@@ -333,6 +333,10 @@ Guides: [how-to-use-admin-portal.md](../../../../docs/guides/how-to-use-admin-po
 Expected: destructive actions ask for a recent sign-in (and the admin's second factor when enrolled); an admin cannot act on their own account.
 Mail: **Your password was changed** or security notices only if those actions are taken; none for suspension.
 
+### Feedback
+
+Using the run’s account, send a message and a test PNG from **Send feedback**. Open **Admin › Feedback** as the QA admin. Check that the run’s own message appears and its screenshot opens. The [feedback guide](../../../../docs/features/feedback.md) covers storage and access.
+
 ### Analytics
 
 Guide: [how-to-setup-product-analytics.md](../../../../docs/guides/how-to-setup-product-analytics.md). As the QA admin; read-only.

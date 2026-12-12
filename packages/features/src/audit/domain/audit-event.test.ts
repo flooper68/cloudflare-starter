@@ -51,6 +51,10 @@ const VALID: Record<AuditAction, AuditEventInput> = {
     action: "account.session_revoked",
     target: user,
   },
+  "feedback.sent": {
+    action: "feedback.sent",
+    target: { type: "feedback", id: "entry" },
+  },
   "account.avatar_updated": { action: "account.avatar_updated", target: user },
   "account.avatar_removed": { action: "account.avatar_removed", target: user },
   "workspace.updated": {

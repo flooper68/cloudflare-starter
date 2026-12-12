@@ -5,9 +5,11 @@ import {
   createPresignedUpload,
   evaluateClientFlags,
   FEATURE_TRIAL_CLIENT_EVENTS,
+  feedbackInputSchema,
   listWorkspaceFiles,
   recordFeatureTried,
   resolveEntitlements,
+  sendFeedback,
   sendHello,
   testEmail,
   trackClientEvents,
@@ -51,6 +53,11 @@ export const appRouter = router({
   workspace: workspaceRouter,
   account: accountRouter,
 
+  feedback: router({
+    send: protectedProcedure
+      .input(feedbackInputSchema)
+      .mutation(({ ctx, input }) => sendFeedback(ctx, ctx.user.id, input)),
+  }),
   notifications: notificationsRouter,
   privacy: privacyRouter,
   admin: adminRouter,

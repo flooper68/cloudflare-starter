@@ -5,6 +5,7 @@ import {
   findReferencedContainerRunKeys,
 } from "./container-runs";
 import type { Database } from "./database";
+import { findReferencedFeedbackKeys } from "./feedback";
 import { findReferencedFileKeys } from "./files";
 import type { StorageReferenceSource } from "./storage-reconciliation";
 import { findReferencedLogoKeys } from "./workspaces";
@@ -13,6 +14,10 @@ export function storageReferenceCatalog(deps: {
   readonly db: Database;
 }): readonly StorageReferenceSource[] {
   return [
+    {
+      matches: (key) => /^users\/[^/]+\/feedback\/[^/]+$/.test(key),
+      referenced: (keys) => findReferencedFeedbackKeys(deps, keys),
+    },
     {
       matches: (key) => /^users\/[^/]+\/avatar\/[^/]+$/.test(key),
       referenced: (keys) => findReferencedAvatarKeys(deps, keys),

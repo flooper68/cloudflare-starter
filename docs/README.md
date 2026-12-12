@@ -31,6 +31,7 @@ What each part does for you, with a screenshot, how to switch it on and how to u
 | [features/accounts.md](features/accounts.md)               | you choose sign-in methods, passkeys or the two-factor policy                           |
 | [features/workspaces.md](features/workspaces.md)           | you decide how people are grouped, who may sign up, invitations and roles               |
 | [features/billing.md](features/billing.md)                 | you sell plans, run trials or limit usage                                               |
+| [features/feedback.md](features/feedback.md)               | you send a message with an optional screenshot or review incoming feedback as an admin  |
 | [features/admin.md](features/admin.md)                     | you run the app: users, workspaces, flags, the audit log                                |
 | [features/notifications.md](features/notifications.md)     | you tell people what happened, in the app and by email                                  |
 | [features/privacy.md](features/privacy.md)                 | you handle exports, account deletion, the trash and the audit log                       |

@@ -3,6 +3,7 @@ import {
   Building2,
   Flag,
   LayoutDashboard,
+  MessageSquareText,
   ScrollText,
   Settings,
   Users,
@@ -21,6 +22,7 @@ export interface AdminNavItem {
 export const adminNav: readonly AdminNavItem[] = [
   { to: "/admin/overview", label: "Overview", icon: <LayoutDashboard /> },
   { to: "/admin/analytics", label: "Analytics", icon: <BarChart3 /> },
+  { to: "/admin/feedback", label: "Feedback", icon: <MessageSquareText /> },
   { to: "/admin/users", label: "Users", icon: <Users /> },
   {
     to: "/admin/workspaces",

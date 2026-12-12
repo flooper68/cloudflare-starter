@@ -90,6 +90,7 @@ describe("the app's navigation source", () => {
       "members",
       "billing",
       "trash",
+      "feedback",
       "settings",
     ]);
     expect(ids(sidebarDestinations(owner, "product"))).toEqual([
@@ -115,6 +116,7 @@ describe("the app's navigation source", () => {
       "members",
       "billing",
       "trash",
+      "feedback",
       "settings-account",
       "settings-appearance",
       "settings-security",

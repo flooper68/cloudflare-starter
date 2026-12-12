@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   ListTodo,
   Mail,
+  MessageSquareText,
   NotebookPen,
   Settings,
   ShieldCheck,
@@ -27,6 +28,7 @@ import type { NavIcon } from "./navigation";
 
 /** The icon of each navigation entry (navigation.ts names them, so it stays pure). */
 export const navIcons: Readonly<Record<NavIcon, ReactNode>> = {
+  feedback: <MessageSquareText />,
   dashboard: <LayoutDashboard />,
   members: <Users />,
   billing: <CreditCard />,

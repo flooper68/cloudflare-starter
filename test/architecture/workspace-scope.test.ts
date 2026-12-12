@@ -24,7 +24,7 @@ const TABLES_WITHOUT_WORKSPACE: Readonly<Record<string, string>> = {
   container_run_user_quota:
     "the container demo's per-person hourly limit across workspaces; must survive deleting a workspace, cascades with the user",
   pending_file_cleanup:
-    "Temporary targeted cleanup state survives erasure; avatar prefixes are user-scoped and have no workspace. It is not user content or job history.",
+    "Temporary targeted cleanup state survives erasure; avatar and feedback prefixes are user-scoped and have no workspace. It is not user content or job history.",
   data_requests:
     "Privacy request control plane: explicit user owner and scoped subject; exports themselves enforce workspace permission.",
   erasure_records:
@@ -32,6 +32,8 @@ const TABLES_WITHOUT_WORKSPACE: Readonly<Record<string, string>> = {
   privacy_erasure_lock:
     "Expiring global serialization lease protects concurrent last-admin and last-owner deletion checks.",
   workspaces: "the tenant itself; its id is what workspace_id points at",
+  feedback:
+    "personal correspondence sent to platform admins, never exported to a workspace owner; cascades with the sender",
   user_settings:
     "personal preferences and avatar reference across workspaces; cascades with user",
   audit_events: "platform table; workspace_id optional",

@@ -27,7 +27,7 @@ export function buildErasureHandlers(deps: {
       await rememberErasureStorage(deps, {
         userId: input.userId,
         workspaceIds: [],
-        includeAvatar: true,
+        includePersonalImages: true,
       });
       await eraseUserExports(deps, { userId: input.userId });
       await purgeAccountImages(deps, input);
