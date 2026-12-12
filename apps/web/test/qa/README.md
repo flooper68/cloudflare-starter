@@ -29,6 +29,7 @@ The [QA checklist](README.md#the-checklist) as unattended Playwright journeys, o
 | Admin portal                                         | `admin.qa.ts`           | As the QA admin: overview, user detail, suspend and lift, impersonate and stop, plan, add-on and override on the run's own workspace, audit log, read-only pages.                                                             |
 | Analytics                                            | `analytics.qa.ts`       | As the QA admin, read-only: the Analytics page shows the funnel (24 hours) or the settings to set, never an error; the public pages send no site events from the suite's automated browser.                                   |
 | MCP                                                  | `mcp.qa.ts`             | Registration, consent page, `whoami`, `list_workspaces`, `list_files`, `list_connected_agents` (`thisConnection: true`), Disconnect, token refused.                                                                           |
+| Webhooks                                             | `notes-tasks.qa.ts`     | Add a subscription, send a simulated test, check the delivery history and remove the endpoint.                                                                                                                                |
 | Notes and Tasks                                      | `notes-tasks.qa.ts`     | Placeholder notice, create, edit, comment, search, trash and restore, dashboard step; the sample board.                                                                                                                       |
 | Dashboard and system screens                         | `dashboard.qa.ts`       | Get started, in-app 404, offline (context offline).                                                                                                                                                                           |
 | Command palette                                      | `command-palette.qa.ts` | ⌘K, groups, note search, keyboard, Search trigger and Esc, no results, theme action, phone width.                                                                                                                             |
@@ -357,6 +358,10 @@ Guide: [how-to-setup-mcp.md](../../../../docs/guides/how-to-setup-mcp.md).
 
 Expected: the tools answer as A with A's workspaces only; A's audit log shows the tool calls' changes, none for reads, plus `mcp.client.authorized` and `mcp.client.revoked`.
 Mail: possibly **New sign-in to your account** for the consent sign-in.
+
+### Webhooks
+
+As a workspace owner, open **Settings → Webhooks**, add a Simulator subscription, dismiss the one-time signing key and send a test. Check that the delivery becomes **simulated** and remove the subscription. No outbound traffic is needed. See [Outgoing webhooks](../../../../docs/features/webhooks.md).
 
 ### Placeholder apps: Notes and Tasks
 

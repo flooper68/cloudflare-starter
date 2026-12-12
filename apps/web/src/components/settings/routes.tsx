@@ -5,6 +5,7 @@ import { AppearanceSettingsPage } from "./pages/AppearanceSettingsPage";
 import { ConnectedAgentsSettingsPage } from "./pages/ConnectedAgentsSettingsPage";
 import { PrivacySettingsPage } from "./pages/PrivacySettingsPage";
 import { SecuritySettingsPage } from "./pages/SecuritySettingsPage";
+import { WebhooksSettingsPage } from "./pages/WebhooksSettingsPage";
 import { WorkspaceSettingsPage } from "./pages/WorkspaceSettingsPage";
 import { SettingsLayout } from "./SettingsLayout";
 
@@ -50,7 +51,13 @@ const privacy = createRoute({
   path: "privacy",
   component: PrivacySettingsPage,
 });
+const webhooks = createRoute({
+  getParentRoute: () => settingsLayoutRoute,
+  path: "webhooks",
+  component: WebhooksSettingsPage,
+});
 export const settingsRoutes = [
+  webhooks,
   index,
   account,
   appearance,

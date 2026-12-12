@@ -132,6 +132,38 @@ export const DATA_CATALOG: readonly DataEntity[] = [
       "Own-file metadata in shared workspaces; bytes only for personal-workspace or authorized workspace export. Erasure purges files of deleted workspaces, keeps shared content with attribution nulled.",
   },
   {
+    table: "webhook_endpoints",
+    scope: "workspace",
+    columns: ["id", "workspace_id", "url", "events", "created_at"],
+    workspaceColumn: "workspace_id",
+    userMode: "personal-workspaces",
+    erase: "workspace-cascade",
+    reason:
+      "Workspace endpoint configuration, excluding key material. Removed with the workspace.",
+  },
+  {
+    table: "webhook_deliveries",
+    scope: "workspace",
+    columns: [
+      "id",
+      "workspace_id",
+      "endpoint_id",
+      "event_id",
+      "event",
+      "note_id",
+      "occurred_at",
+      "created_at",
+      "status",
+      "attempts",
+      "http_status",
+    ],
+    workspaceColumn: "workspace_id",
+    userMode: "personal-workspaces",
+    erase: "workspace-cascade",
+    reason:
+      "Delivery metadata only. Expires after seven days and goes with the endpoint or workspace.",
+  },
+  {
     table: "notes",
     scope: "workspace",
     columns: [

@@ -21,6 +21,7 @@ const AUDITED_FEATURES = [
   "trash",
   "storage-reconciliation",
   "privacy",
+  "webhooks",
   "notes",
   "demo",
 ] as const;
@@ -39,6 +40,12 @@ const AUDIT_EXEMPT: Readonly<Record<string, string>> = {
     "Cleanup inside account/workspace erasure; privacy.user_erased or workspace.deleted is recorded by its owner.",
   "packages/features/src/privacy/erase-identity-references.ts":
     "Cleanup inside erasure; completion records privacy.user_erased.",
+  "packages/features/src/webhooks/prepare-webhooks.ts":
+    "Delivery intent recorded atomically with the audited note write.",
+  "packages/features/src/webhooks/deliver-webhook.ts":
+    "System delivery outcome stored on the delivery record. Manual sends are audited by sendWebhook.",
+  "packages/features/src/webhooks/maintain-webhooks.ts":
+    "Hourly retention and repair of delivery intents. No user action.",
   "packages/features/src/privacy/prepare-user-erasure.ts":
     "Pre-auth cleanup; completion after the auth gateway records privacy.user_erased, never claim erasure before auth deletion.",
   "packages/features/src/privacy/purge-data-exports.ts":

@@ -66,6 +66,7 @@ From `audit/domain/audit-event.ts`. Every state-changing use case records one: [
 | `storage`       | `storage.reconciliation_page`, `storage.reconciliation_requested`                                                                                                                                                                                                                                                                                                                                  |
 | `trash`         | `trash.item_purged`, `trash.item_restored`, `trash.item_trashed`                                                                                                                                                                                                                                                                                                                                   |
 | `user`          | `user.banned`, `user.deleted`, `user.password_reset_sent`, `user.role_changed`, `user.second_factor_reset`, `user.sessions_revoked`, `user.unbanned`                                                                                                                                                                                                                                               |
+| `webhook`       | `webhook.configured`, `webhook.requested`                                                                                                                                                                                                                                                                                                                                                          |
 | `workspace`     | `workspace.created`, `workspace.deleted`, `workspace.invitation_accepted`, `workspace.invitation_created`, `workspace.invitation_revoked`, `workspace.logo_removed`, `workspace.logo_updated`, `workspace.member_joined`, `workspace.member_left`, `workspace.member_removed`, `workspace.member_role_changed`, `workspace.owner_assigned`, `workspace.ownership_transferred`, `workspace.updated` |
 
 <!-- /generated:audit-actions -->
@@ -163,6 +164,8 @@ From `job-catalog.ts` and `cron-catalog.ts`: [background jobs](../guides/how-to-
 | `qa-outbox.purge`             |
 | `storage.reconcile`           |
 | `trash.purge-expired`         |
+| `webhooks.deliver`            |
+| `webhooks.maintain`           |
 
 **Schedules** (UTC)
 
@@ -170,6 +173,7 @@ From `job-catalog.ts` and `cron-catalog.ts`: [background jobs](../guides/how-to-
 | ----------------------------- | ------------ |
 | `files.retry-cleanup`         | `17 * * * *` |
 | `privacy.purge-exports`       | `17 * * * *` |
+| `webhooks.maintain`           | `17 * * * *` |
 | `audit.purge-events`          | `17 3 * * *` |
 | `jobs.purge-idempotency-keys` | `17 3 * * *` |
 | `billing.expire-trials`       | `17 3 * * *` |

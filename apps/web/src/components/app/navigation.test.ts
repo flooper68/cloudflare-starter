@@ -120,6 +120,7 @@ describe("the app's navigation source", () => {
       "settings-security",
       "settings-connected-agents",
       "settings-privacy",
+      "settings-webhooks",
       "settings-workspace",
       "demos",
       "upload-demo",

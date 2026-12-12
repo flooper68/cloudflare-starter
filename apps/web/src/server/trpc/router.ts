@@ -31,6 +31,7 @@ import { notificationsRouter } from "./notifications-router";
 import { privacyRouter } from "./privacy-router";
 import { requireFeature } from "./require-feature";
 import { trashRouter } from "./trash-router";
+import { webhooksRouter } from "./webhooks-router";
 import { workspaceRouter } from "./workspace-router";
 
 /**
@@ -49,6 +50,7 @@ export const appRouter = router({
   }),
 
   workspace: workspaceRouter,
+  webhooks: webhooksRouter,
   account: accountRouter,
 
   notifications: notificationsRouter,

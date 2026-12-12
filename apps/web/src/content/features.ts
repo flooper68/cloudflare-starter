@@ -649,6 +649,13 @@ const RAW = [
     "features/jobs-and-email"
   ),
   f(
+    "outgoing-webhooks",
+    "app-platform",
+    "Outgoing webhooks",
+    "Signed note events with retries, delivery history and a local simulator.",
+    "features/webhooks"
+  ),
+  f(
     "scheduled-tasks",
     "app-platform",
     "Scheduled tasks",
@@ -734,14 +741,6 @@ const RAW = [
     "agents-mcp",
     "API keys",
     "Per-workspace keys for scripts, CI and server-to-server calls, on the API and MCP.",
-    "roadmap",
-    "planned"
-  ),
-  f(
-    "outgoing-webhooks",
-    "app-platform",
-    "Outgoing webhooks",
-    "Signed events to your endpoints, delivered through the queue with retries.",
     "roadmap",
     "planned"
   ),
@@ -979,16 +978,6 @@ export const ROADMAP: readonly RoadmapItem[] = [
       "Revocable and audited",
       "Rate limited",
       "API and MCP",
-    ],
-  },
-  {
-    feature: "outgoing-webhooks",
-    points: [
-      "Endpoints subscribed to events",
-      "Standard Webhooks signing",
-      "Secret rotation",
-      "Queue retries and a dead-letter queue",
-      "Delivery log, redeliver, test event",
     ],
   },
   {

@@ -47,6 +47,7 @@ export interface JobDeps {
   readonly email: EmailService;
   /** The app as mail sees it: name, public URL (links) and the secret keys derive from. */
   readonly app: {
+    readonly webhookUrls?: readonly string[];
     readonly name: string;
     readonly url: string;
     readonly secret: string;

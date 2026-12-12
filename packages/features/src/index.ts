@@ -34,4 +34,5 @@ export * from "./storage-reconciliation";
 export { storageReferenceCatalog } from "./storage-reference-catalog";
 export * from "./trash";
 export { TRASH_CATALOG } from "./trash-catalog";
+export * from "./webhooks";
 export * from "./workspaces";

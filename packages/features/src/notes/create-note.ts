@@ -1,8 +1,9 @@
 import { recordAuditEvent } from "../audit";
 import type { Database } from "../database";
 import type { BillingGate, Clock, Ids, RequestContext } from "../kernel";
-import type { ProductAnalytics } from "../platform";
+import type { ErrorReporter, JobQueue, ProductAnalytics } from "../platform";
 import { trackEvent } from "../product-analytics";
+import { dispatchWebhooks, prepareWebhooks } from "../webhooks";
 import { type Actor, requirePermission } from "../workspaces";
 import {
   type CreateNoteInput,
@@ -20,6 +21,8 @@ import { notes } from "./notes.schema";
 export async function createNote(
   deps: {
     readonly db: Database;
+    readonly jobQueue?: JobQueue;
+    readonly errors?: ErrorReporter;
     readonly clock: Clock;
     readonly ids: Ids;
     readonly requestContext: RequestContext;
@@ -35,16 +38,19 @@ export async function createNote(
 
   const id = deps.ids.uuid();
   const now = deps.clock.now();
-  await deps.db.insert(notes).values({
-    id,
-    workspaceId: actor.workspaceId,
-    title: parsed.title,
-    body: parsed.body,
-    createdBy: actor.userId,
-    createdAt: now,
-    updatedBy: actor.userId,
-    updatedAt: now,
-  });
+  const [, deliveries] = await deps.db.batch([
+    deps.db.insert(notes).values({
+      id,
+      workspaceId: actor.workspaceId,
+      title: parsed.title,
+      body: parsed.body,
+      createdBy: actor.userId,
+      createdAt: now,
+      updatedBy: actor.userId,
+      updatedAt: now,
+    }),
+    prepareWebhooks(deps, actor, "note.created", id, now),
+  ]);
 
   await recordAuditEvent(deps, deps.requestContext, {
     action: "note.created",
@@ -62,5 +68,6 @@ export async function createNote(
     noteCreatedEvent,
     { length: noteLengthBucket(parsed.body) }
   );
+  await dispatchWebhooks(deps, deliveries);
   return { id, createdAt: now.toISOString() };
 }

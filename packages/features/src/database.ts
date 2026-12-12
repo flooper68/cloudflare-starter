@@ -15,9 +15,11 @@ import { createDb, type Db } from "./platform";
 import * as privacySchema from "./privacy/privacy.schema";
 import * as productAnalyticsSchema from "./product-analytics/product-analytics.schema";
 import * as qaSchema from "./qa/qa.schema";
+import * as outgoingWebhooksSchema from "./webhooks/webhooks.schema";
 import * as workspacesSchema from "./workspaces/workspaces.schema";
 
 export const schema = {
+  ...outgoingWebhooksSchema,
   ...privacySchema,
   ...accountsSchema,
   ...userSettingsSchema,

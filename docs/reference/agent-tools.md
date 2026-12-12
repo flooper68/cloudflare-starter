@@ -48,12 +48,15 @@ Every tool an agent can call at `<APP_URL>/mcp`, generated from the tool registr
 | `list_notifications`              | List notifications              | read               | `notifications.list`, `notifications.unreadCount` |
 | `list_sessions`                   | List sessions                   | read               | `account.sessions.list`                           |
 | `list_trash`                      | List trash                      | read               | `trash.list`                                      |
+| `list_webhooks`                   | List outgoing webhooks          | read               | `webhooks.list`                                   |
 | `list_workspaces`                 | List workspaces                 | read               | `workspace.list`                                  |
 | `mark_notifications_read`         | Mark notifications read         | write              | `notifications.markRead`                          |
 | `ping`                            | Ping                            | read               | `public.hello`                                    |
 | `preview_invitation`              | Preview invitation              | read               | `workspace.invitations.preview`                   |
+| `redeliver_webhook`               | Redeliver a webhook             | write, outward     | `webhooks.redeliver`                              |
 | `remove_avatar`                   | Remove avatar                   | write              | `account.removeAvatar`                            |
 | `remove_member`                   | Remove member                   | write, destructive | `workspace.members.remove`                        |
+| `remove_webhook`                  | Remove a webhook                | write, destructive | `webhooks.remove`                                 |
 | `remove_workspace_logo`           | Remove workspace logo           | write              | `workspace.removeLogo`                            |
 | `request_data_export`             | Request a data export           | write              | `privacy.requestExport`                           |
 | `restore_from_trash`              | Restore from trash              | write              | `trash.restore`                                   |
@@ -63,6 +66,7 @@ Every tool an agent can call at `<APP_URL>/mcp`, generated from the tool registr
 | `send_test_email`                 | Send test email                 | write, outward     | `email.sendTest`                                  |
 | `start_container_run`             | Start a container run           | write              | `containerRuns.start`                             |
 | `switch_workspace`                | Switch workspace                | write              | `workspace.switch`                                |
+| `test_webhook`                    | Send a test event               | write, outward     | `webhooks.test`                                   |
 | `transfer_ownership`              | Transfer ownership              | write              | `workspace.transferOwnership`                     |
 | `update_account_settings`         | Update account settings         | write              | `account.settings.update`                         |
 | `update_note`                     | Update note                     | write              | `notes.update`                                    |
@@ -115,6 +119,8 @@ The parity test (`apps/web/src/server/mcp/parity.test.ts`) fails when a procedur
 
 | Procedure                       | Why it has no tool                                                                                                |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `webhooks.create`               | Creates a signing key shown once to the owner in Settings. Signing material stays out of agent conversations.     |
+| `webhooks.rotate`               | Replaces the endpoint signing key. Only the owner's browser receives signing material.                            |
 | `admin.users.resetSecondFactor` | Recovery resets authentication and is deliberately browser-only with fresh administrator assurance.               |
 | `admin.users.remove`            | Legacy web alias of privacy.eraseUser; permanent erasure requires an interactive browser with fresh assurance.    |
 | `admin.privacy.eraseUser`       | Permanent account erasure requires an interactive administrator with fresh second-factor assurance; browser only. |

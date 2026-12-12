@@ -10,11 +10,12 @@ This page is generated from `apps/web/src/docs/reference/settings.ts`; a test fa
 
 ### Core
 
-| Setting              | Kind   | Values                                      | What it does                                                                                                          |
-| -------------------- | ------ | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `APP_ENV`            | var    | `local`, `develop`, `staging`, `production` | Which environment this is; `local` is the only one where auth links may be logged. [Docs](../start/deploy.md)         |
-| `APP_URL`            | var    | text                                        | The app's public origin. Sign-in trusts only this origin; passkeys belong to its hostname. [Docs](../start/deploy.md) |
-| `BETTER_AUTH_SECRET` | secret | text                                        | Signs sessions and tokens; at least 32 characters. [Docs](../guides/how-to-setup-auth.md)                             |
+| Setting                 | Kind   | Values                                      | What it does                                                                                                                                              |
+| ----------------------- | ------ | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_ENV`               | var    | `local`, `develop`, `staging`, `production` | Which environment this is; `local` is the only one where auth links may be logged. [Docs](../start/deploy.md)                                             |
+| `OUTGOING_WEBHOOK_URLS` | var    | text                                        | Optional list of up to five approved HTTPS receiver URLs separated by commas. Without it only the simulator is available. [Docs](../features/webhooks.md) |
+| `APP_URL`               | var    | text                                        | The app's public origin. Sign-in trusts only this origin; passkeys belong to its hostname. [Docs](../start/deploy.md)                                     |
+| `BETTER_AUTH_SECRET`    | secret | text                                        | Signs sessions and tokens; at least 32 characters. [Docs](../guides/how-to-setup-auth.md)                                                                 |
 
 ### Sign-in and security
 

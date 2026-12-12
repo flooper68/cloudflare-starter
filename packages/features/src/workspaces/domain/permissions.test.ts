@@ -26,6 +26,7 @@ describe("permissions", () => {
     expect(can("member", "invitations.read")).toBe(false);
     expect(can("member", "ownership.transfer")).toBe(false);
     expect(can("member", "billing.read")).toBe(true);
+    expect(can("member", "webhooks.manage")).toBe(false);
     expect(can("member", "billing.manage")).toBe(false);
   });
 

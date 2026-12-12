@@ -1,3 +1,9 @@
+import {
+  deliverWebhook,
+  deliverWebhookJob,
+  maintainWebhooks,
+  maintainWebhooksJob,
+} from "./webhooks";
 // Composition root for background jobs: every job type the queue consumer runs, paired with
 // the use case that handles it. Features declare their jobs in their domain (defineJob) and
 // enqueue them with enqueueJob; registering one here is what makes the consumer run it.
@@ -102,6 +108,12 @@ export const jobCatalog = createJobCatalog<JobDeps>([
       .add(result.deleted, { "app.storage.mode": result.mode });
     return result;
   }),
+  registerJob(deliverWebhookJob, (deps: JobDeps, payload, job) =>
+    deliverWebhook(deps, payload, job.attempts)
+  ),
+  registerJob(maintainWebhooksJob, (deps: JobDeps, _payload, job) =>
+    maintainWebhooks(deps, job.context)
+  ),
   registerJob(helloJob, sayHello),
   // The cutoff comes from the cron run's time, so every retry purges the same mail.
   registerJob(purgeQaOutboxJob, (deps: JobDeps, payload) =>
