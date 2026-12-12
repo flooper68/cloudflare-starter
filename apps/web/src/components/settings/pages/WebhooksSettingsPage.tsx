@@ -6,6 +6,7 @@ import {
   Checkbox,
   DataState,
   EmptyState,
+  ErrorState,
   Field,
   Select,
   SelectItem,
@@ -27,8 +28,20 @@ const events = ["note.created", "note.updated"] as const;
 type EventName = (typeof events)[number];
 
 export function WebhooksSettingsPage() {
-  const { active } = useWorkspace();
-  if (!active) return <SkeletonCard />;
+  const { active, list } = useWorkspace();
+  if (list.status === "pending" || list.status === "loading")
+    return <SkeletonCard />;
+  if (list.status === "error")
+    return (
+      <ErrorState variant="compact" error={list.error} onRetry={list.refetch} />
+    );
+  if (!active)
+    return (
+      <EmptyState
+        title="No workspace selected"
+        description="Select or create a workspace to manage webhooks."
+      />
+    );
   if (!clientCan(active.role, "webhooks.manage"))
     return (
       <NoAccess reason="Only workspace owners can manage outgoing webhooks." />

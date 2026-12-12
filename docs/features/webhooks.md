@@ -8,7 +8,7 @@ A workspace owner can subscribe a service to `note.created` and `note.updated`. 
 
 1. Open **Settings → Webhooks**. Choose **Simulator**, select events and click **Add webhook**. The simulator makes no network requests.
 2. Copy the signing key into your receiver's secret storage. Once you close the prompt you can only rotate the key. Rotation immediately changes the signature on subsequent attempts, including retries. Changing the deployment's `BETTER_AUTH_SECRET` also changes all derived keys.
-3. Choose **Send test** for a `webhook.test` event with empty data, or create a note. **Recent deliveries** lists the newest 50 attempts in the last seven days. The simulator shows **simulated**. A live receiver should return a 2xx response within eight seconds.
+3. Choose **Send test** for a `webhook.test` event with empty data, or create a note. **Recent deliveries** lists the newest 50 deliveries in the last seven days. The simulator shows **simulated**. A live receiver should return a 2xx response within eight seconds.
 4. Use **Redeliver** to send a completed event again. Its event ID stays the same. To change the subscription, remove the receiver and add it again. Removing it also clears history and stops pending work. A request already in flight can finish.
 
 ## Approve a live receiver
@@ -30,6 +30,8 @@ The receiver gets a JSON POST using [Standard Webhooks](https://github.com/stand
 ```
 
 D1 records delivery intents in the same batch as the note change. An hourly job recovers queued intents older than 15 minutes. A network error or any non-2xx response retries up to five times with backoff before the [dead-letter queue](../guides/how-to-add-background-jobs.md). The log keeps attempt counts and HTTP status codes. Response bodies are discarded.
+
+Tests and manual redeliveries share a limit of 10 sends per minute per user with invitations and test email.
 
 ## API and agents
 

@@ -7,6 +7,9 @@ test("owners can test, redeliver and rotate a webhook without external traffic",
   page,
 }) => {
   await open(page, "/app/settings/webhooks");
+  await expect(page.getByRole("combobox", { name: "Receiver" })).toHaveText(
+    "Simulator"
+  );
   await page.getByRole("button", { name: "Add webhook" }).click();
   const saved = page.getByRole("heading", { name: "Save your signing key" });
   await expect(saved).toBeVisible();
