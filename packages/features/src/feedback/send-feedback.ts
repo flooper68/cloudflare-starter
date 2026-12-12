@@ -38,14 +38,25 @@ export async function sendFeedback(
  SELECT ${id},${userId},${message},${imageKey},${now}
  WHERE (SELECT COUNT(*) FROM feedback WHERE user_id=${userId} AND created_at>${now - 86400000}) < 10
  AND EXISTS (SELECT 1 FROM user WHERE id=${userId})
- AND NOT EXISTS (SELECT 1 FROM privacy_erasure_lock WHERE user_id=${userId})
+ AND NOT EXISTS (SELECT 1 FROM privacy_erasure_lock WHERE user_id=${userId} AND lease_until >= ${now})
  RETURNING id`);
-    if (!inserted.length)
+    if (!inserted.length) {
+      const [available] = await deps.db.all<{
+        id: string;
+      }>(sql`SELECT id FROM user WHERE id=${userId}
+        AND NOT EXISTS (SELECT 1 FROM privacy_erasure_lock WHERE user_id=${userId} AND lease_until >= ${now})`);
+      if (!available)
+        throw new DomainError(
+          "conflict",
+          "Feedback is unavailable during account deletion.",
+          "ACCOUNT_ERASING"
+        );
       throw new DomainError(
         "rate_limited",
         "You can send up to 10 messages in 24 hours. Please try again later.",
         "FEEDBACK_LIMIT"
       );
+    }
   } catch (error) {
     if (imageKey) await deps.bucket.delete(imageKey);
     throw error;

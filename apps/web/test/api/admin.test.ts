@@ -716,18 +716,22 @@ describe("admin tools through /mcp", () => {
       message,
       screenshot,
     });
-    const browser = browserCallerFor(admin).caller;
+    const { caller: browser, resHeaders } = browserCallerFor(admin);
     expect((await browser.admin.feedback.list({})).items).toContainEqual(
       expect.objectContaining({
         message,
         id,
         userId: member.id,
+        senderName: member.name,
         hasScreenshot: true,
       })
     );
+    expect(resHeaders.get("Cache-Control")).toContain("no-store");
+    resHeaders.delete("Cache-Control");
     expect(await browser.admin.feedback.screenshot({ id })).toEqual({
       url: `data:image/png;base64,${screenshot.base64}`,
     });
+    expect(resHeaders.get("Cache-Control")).toContain("no-store");
     await expect(
       callerFor(admin).admin.feedback.screenshot({ id })
     ).rejects.toMatchObject({ code: "NOT_FOUND" });

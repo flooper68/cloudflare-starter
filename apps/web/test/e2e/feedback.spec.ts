@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "./fixtures";
 import { open, sharedSession } from "./helpers";
@@ -39,13 +39,13 @@ test("feedback requires text and supports preview, removal, and a second submiss
   await expect(page.getByText(/Choose a PNG/)).toBeVisible();
   await capture(page, "invalid");
   await expect(send).toBeDisabled();
+  const screenshot = readFileSync(
+    new URL("../../../../docs/images/screens/notes.light.webp", import.meta.url)
+  );
   await file.setInputFiles({
-    name: "example.png",
-    mimeType: "image/png",
-    buffer: Buffer.from(
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
-      "base64"
-    ),
+    name: "example.webp",
+    mimeType: "image/webp",
+    buffer: screenshot,
   });
   await expect(page.getByAltText("Screenshot preview")).toBeVisible();
   await capture(page, "preview");
@@ -59,12 +59,9 @@ test("feedback requires text and supports preview, removal, and a second submiss
   await expect(send).toBeDisabled();
   await message.fill("Please let us filter notes by label.");
   await file.setInputFiles({
-    name: "notes.png",
-    mimeType: "image/png",
-    buffer: Buffer.from(
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
-      "base64"
-    ),
+    name: "notes.webp",
+    mimeType: "image/webp",
+    buffer: screenshot,
   });
   await expect(page.getByAltText("Screenshot preview")).toBeVisible();
   await send.click();

@@ -85,11 +85,11 @@ export function FeedbackPage() {
         <h1 className="text-2xl font-semibold text-fg">Send feedback</h1>
         <p className="text-sm text-fg-muted">
           Share an idea or tell us what went wrong. Your message goes to the app
-          admins, along with your account ID.
+          admins with your name and account ID.
         </p>
       </header>
       <Card>
-        <CardContent className="pt-6">
+        <CardContent className="pt-0">
           {sent ? (
             <div className="flex flex-col items-start gap-4">
               <p

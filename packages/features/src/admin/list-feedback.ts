@@ -1,4 +1,5 @@
 import { and, desc, eq, isNotNull, lt, or, sql } from "drizzle-orm";
+import { user } from "../accounts";
 import type { Database } from "../database";
 import { feedback } from "../feedback";
 import {
@@ -24,6 +25,7 @@ export async function listFeedback(
     .select({
       id: feedback.id,
       userId: feedback.userId,
+      senderName: user.name,
       message: feedback.message,
       createdAt: feedback.createdAt,
       hasScreenshot: sql<boolean>`${isNotNull(feedback.imageKey)}`.mapWith(
@@ -31,6 +33,7 @@ export async function listFeedback(
       ),
     })
     .from(feedback)
+    .innerJoin(user, eq(user.id, feedback.userId))
     .where(
       cursor && at
         ? or(

@@ -76,11 +76,15 @@ export const adminRouter = router({
   feedback: router({
     list: adminProcedure
       .input(adminUserQuerySchema.pick({ cursor: true, limit: true }))
-      .query(({ ctx, input }) => listFeedback(ctx, ctx.admin, input)),
+      .query(({ ctx, input }) => {
+        ctx.browser?.resHeaders.set("Cache-Control", "private, no-store");
+        return listFeedback(ctx, ctx.admin, input);
+      }),
     screenshot: adminProcedure
       .input(z.object({ id: z.uuid() }))
       .query(({ ctx, input }) => {
         if (!ctx.browser) throw new TRPCError({ code: "NOT_FOUND" });
+        ctx.browser.resHeaders.set("Cache-Control", "private, no-store");
         return getFeedbackImage(ctx, ctx.admin, input.id);
       }),
   }),

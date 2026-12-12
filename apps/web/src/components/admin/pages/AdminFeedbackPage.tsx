@@ -11,6 +11,7 @@ import { ImageIcon, MessageSquareText } from "lucide-react";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc/client";
 import { useAsync } from "@/lib/use-async";
+import { useFormatters } from "@/lib/use-formatters";
 import { usePagedList } from "../use-paged-list";
 
 function Screenshot({ id }: { id: string }) {
@@ -39,6 +40,7 @@ function Screenshot({ id }: { id: string }) {
 }
 
 export function AdminFeedbackPage() {
+  const { dateTime } = useFormatters();
   const [opened, setOpened] = useState<string>();
   const list = usePagedList(
     (cursor) => trpc.admin.feedback.list.query({ cursor }),
@@ -71,17 +73,17 @@ export function AdminFeedbackPage() {
           <div className="space-y-4">
             {list.items.map((item) => (
               <Card key={item.id}>
-                <CardContent className="space-y-4 pt-6">
+                <CardContent className="space-y-4 pt-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
                     <Link
                       className="break-all font-medium text-accent-text hover:underline"
                       to="/admin/users/$userId"
                       params={{ userId: item.userId }}
                     >
-                      {item.userId}
+                      {item.senderName || item.userId}
                     </Link>
                     <time className="text-fg-muted" dateTime={item.createdAt}>
-                      {new Date(item.createdAt).toLocaleString()}
+                      {dateTime(new Date(item.createdAt))}
                     </time>
                   </div>
                   <p className="whitespace-pre-wrap break-words text-sm/6 text-fg">

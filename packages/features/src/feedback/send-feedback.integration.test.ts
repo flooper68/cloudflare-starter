@@ -4,6 +4,7 @@ import { rows, seedUser, sequentialIds } from "../../test/fixtures";
 import { profileDeps } from "../../test/profile-fixtures";
 import { user } from "../accounts";
 import { buildErasureHandlers } from "../erasure-catalog";
+import { erasureLock } from "../privacy";
 import { sendFeedback } from "./send-feedback";
 
 const screenshot = {
@@ -35,6 +36,28 @@ describe("sendFeedback", () => {
     expect(await deps.bucket.head(key)).toBeNull();
     await deps.db.delete(user).where(eq(user.id, person.id));
     expect(await rows("SELECT * FROM feedback")).toHaveLength(0);
+  });
+  it("refuses a concurrent erasure but allows messages after its lease expires", async () => {
+    const deps = {
+      ...profileDeps(),
+      ids: sequentialIds("33333333-0000-4000-8000-"),
+    };
+    const { id: userId } = await seedUser("Erasing");
+    const leaseUntil = deps.clock.now();
+    await deps.db
+      .insert(erasureLock)
+      .values({ id: "global", operationId: "erasure", userId, leaseUntil });
+    await expect(
+      sendFeedback(deps, userId, { message: "busy", screenshot })
+    ).rejects.toMatchObject({ code: "ACCOUNT_ERASING" });
+    expect(
+      (await deps.bucket.list({ prefix: `users/${userId}/feedback/` })).objects
+    ).toHaveLength(0);
+    await sendFeedback(
+      { ...deps, clock: { now: () => new Date(leaseUntil.getTime() + 1) } },
+      userId,
+      { message: "resumed" }
+    );
   });
   it("enforces ten messages per rolling day, cleaning up a rejected screenshot", async () => {
     const deps = {
