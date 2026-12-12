@@ -26,7 +26,7 @@ For MCP, use the same header on the app's `/mcp` endpoint. Only permitted Notes 
 
 ## Rotate or revoke
 
-A workspace can have 20 unexpired keys. Create a replacement, update your integration, verify it, then **Revoke** the old key. New requests using it will receive 401. An owner connected via [OAuth](how-to-setup-mcp.md) can list metadata and revoke through `list_api_keys` and `revoke_api_key`. Issuance is browser-only.
+A workspace can have 20 unexpired keys. Create a replacement, save its short public ID alongside the secret and update your integration. Verify that it works, then **Revoke** the old key by checking its ID in the confirmation. New requests using it will receive 401. An owner connected via [OAuth](how-to-setup-mcp.md) can list metadata and revoke through `list_api_keys` and `revoke_api_key`. Issuance is browser-only.
 
 D1 stores a SHA-256 digest. The audit log records creation, successful authentication and revocation by key ID. Workspace and account exports include metadata only. Losing owner access, suspension or a change in factor enrollment blocks use. Removing the membership, deleting the user or deleting the workspace removes the keys. Expired rows are removed when the next key is created.
 

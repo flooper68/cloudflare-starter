@@ -9,6 +9,7 @@ import {
   ConfirmDialog,
   DataState,
   EmptyState,
+  ErrorState,
   Field,
   Input,
   Select,
@@ -30,7 +31,24 @@ export function ApiKeysSettingsPage() {
   const { active, list } = useWorkspace();
   const { impersonatedBy } = useAuth();
   if (list.status === "pending") return <SkeletonCard />;
-  if (impersonatedBy || !active || !clientCan(active.role, "apiKeys.manage"))
+  if (list.status === "error") {
+    return (
+      <ErrorState
+        title="Couldn't load your workspaces"
+        error={list.error}
+        onRetry={list.refetch}
+      />
+    );
+  }
+  if (!active) {
+    return (
+      <EmptyState
+        title="No workspace selected"
+        description="Choose a workspace to manage its API keys."
+      />
+    );
+  }
+  if (impersonatedBy || !clientCan(active.role, "apiKeys.manage"))
     return (
       <NoAccess reason="Only workspace owners using their own account can manage API keys." />
     );
@@ -63,7 +81,9 @@ function WorkspaceKeys({
   );
   const [busy, setBusy] = useState(false);
   const [revealed, setRevealed] = useState(false);
-  const [issued, setIssued] = useState<string | null>(null);
+  const [issued, setIssued] = useState<{ id: string; token: string } | null>(
+    null
+  );
   const [asking, setAsking] = useState<{ name: string; id: string } | null>(
     null
   );
@@ -122,6 +142,9 @@ function WorkspaceKeys({
         <Card>
           <CardHeader>
             <CardTitle>Save your key now</CardTitle>
+            <p className="text-sm text-fg-muted">
+              Key ID <code>{issued.id.slice(0, 12)}</code>
+            </p>
             <CardDescription>
               This is the only time you can copy it. Save it in your secret
               manager.
@@ -134,7 +157,7 @@ function WorkspaceKeys({
                 autoComplete="off"
                 type={revealed ? "text" : "password"}
                 className="font-mono"
-                value={issued}
+                value={issued.token}
                 onFocus={(event) => event.currentTarget.select()}
               />
             </Field>
@@ -145,7 +168,7 @@ function WorkspaceKeys({
                 icon={<Copy />}
                 onClick={async () => {
                   try {
-                    await navigator.clipboard.writeText(issued);
+                    await navigator.clipboard.writeText(issued.token);
                     toast.success("API key copied");
                   } catch {
                     toast.error(
@@ -193,7 +216,7 @@ function WorkspaceKeys({
                     days: Number(days),
                   });
                   setRevealed(false);
-                  setIssued(key.token);
+                  setIssued({ id: key.id, token: key.token });
                   setScope("notes.read");
                   setDays("30");
                   setName("");
@@ -290,6 +313,9 @@ function WorkspaceKeys({
                         <strong className="break-all text-sm text-fg">
                           {item.name}
                         </strong>
+                        <code className="text-xs text-fg-muted">
+                          {item.id.slice(0, 12)}
+                        </code>
                         <Badge>
                           {item.scope === "notes.write"
                             ? "Read and write"
@@ -304,7 +330,7 @@ function WorkspaceKeys({
                     <Button
                       size="sm"
                       className="self-start"
-                      aria-label={`Revoke ${item.name}`}
+                      aria-label={`Revoke ${item.name} (${item.id.slice(0, 12)})`}
                       disabled={busy || issued !== null}
                       onClick={() => setAsking(item)}
                     >
@@ -323,7 +349,7 @@ function WorkspaceKeys({
           if (!open) setAsking(null);
         }}
         title={`Revoke ${asking?.name ?? "key"}?`}
-        description="Any integration using this key will lose access immediately. This cannot be undone."
+        description={`Any integration using key ${asking?.id.slice(0, 12)} will lose access immediately. This cannot be undone.`}
         tone="danger"
         confirmLabel="Revoke key"
         onConfirm={() => {

@@ -1,6 +1,7 @@
 import type { APIContext } from "astro";
 import { expect, it } from "vitest";
 import { POST } from "@/pages/api/trpc/[...trpc]";
+import { getAuth } from "@/server/auth";
 import { handleMcp } from "@/server/mcp/handler";
 import {
   APP_URL,
@@ -8,6 +9,7 @@ import {
   callerFor,
   env,
   expectCrossWorkspaceDenied,
+  mcpAccessToken,
   signUp,
   testRequestContext,
 } from "./helpers";
@@ -124,4 +126,42 @@ it("checks each management procedure across workspaces", async () => {
   await expectCrossWorkspaceDenied("apiKeys.revoke", {
     id: "00000000-0000-4000-8000-000000000001",
   });
+});
+
+it("lets OAuth owners review and revoke keys without disclosing the value or granting issuance", async () => {
+  const owner = await signUp("Agent owner", "oauth@key.test");
+  const browser = browserCallerFor(owner).caller;
+  const key = await browser.apiKeys.create(input);
+  const session = await getAuth(env).api.getSession({
+    headers: new Headers({ cookie: owner.cookie }),
+  });
+  const agent = await mcpAccessToken(owner, {
+    clientId: "key-manager",
+    sessionId: session?.session.id,
+  });
+  const tools = await (await mcp(agent)).text();
+  expect(tools).toContain("list_api_keys");
+  expect(tools).not.toContain("create_api_key");
+  const listed = await (
+    await mcp(agent, "tools/call", { name: "list_api_keys", arguments: {} })
+  ).text();
+  expect(listed).toContain(key.id);
+  expect(listed).not.toContain(key.token);
+  const revoked = await mcp(agent, "tools/call", {
+    name: "revoke_api_key",
+    arguments: { id: key.id },
+  });
+  expect(await revoked.text()).toContain(key.id);
+  expect((await browser.apiKeys.list({})).items).toHaveLength(0);
+});
+
+it("requires sign-in for every management call", async () => {
+  const guest = callerFor(null).apiKeys;
+  await expect(guest.list({})).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  await expect(guest.create(input)).rejects.toMatchObject({
+    code: "UNAUTHORIZED",
+  });
+  await expect(
+    guest.revoke({ id: "00000000-0000-4000-8000-000000000001" })
+  ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
 });
