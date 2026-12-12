@@ -8,15 +8,17 @@ import {
   EmptyState,
   ErrorState,
   Field,
+  IconButton,
   Select,
   SelectItem,
   SkeletonCard,
+  Tooltip,
   toast,
   useConfirm,
   WebhookDeliveries,
 } from "@cloudflare-starter/ui";
-import { Copy, Plus, Send } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Plus, Send, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/shared/spa/auth-context";
 import { NoAccess } from "@/components/shared/spa/NoAccess";
 import { useWorkspace } from "@/components/shared/spa/workspace-context";
@@ -24,6 +26,7 @@ import { trpc } from "@/lib/trpc/client";
 import { useAsync } from "@/lib/use-async";
 import { useFormatters } from "@/lib/use-formatters";
 import { clientCan } from "@/lib/workspace-permissions";
+import { IssuedKeyActions } from "./IssuedKeyActions";
 
 const events = ["note.created", "note.updated"] as const;
 type EventName = (typeof events)[number];
@@ -68,6 +71,13 @@ function Webhooks({ workspaceId }: { workspaceId: string }) {
     null
   );
   const [visible, setVisible] = useState(false);
+  const returnTo = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (!issued) return;
+    const clear = () => setIssued(null);
+    window.addEventListener("pagehide", clear);
+    return () => window.removeEventListener("pagehide", clear);
+  }, [issued]);
   const pending = data?.deliveries.some(
     (item) => item.status === "queued" || item.status === "retrying"
   );
@@ -129,28 +139,16 @@ function Webhooks({ workspaceId }: { workspaceId: string }) {
               {issued.key}
             </code>
           )}
-          <div className="flex flex-wrap gap-2">
-            <Button
-              icon={<Copy />}
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(issued.key);
-                  toast.success("Signing key copied");
-                } catch {
-                  setVisible(true);
-                  toast.error("Copy the key manually.");
-                }
-              }}
-            >
-              Copy key
-            </Button>
-            <Button variant="ghost" onClick={() => setVisible(!visible)}>
-              {visible ? "Hide key" : "Show key"}
-            </Button>
-            <Button variant="ghost" onClick={() => setIssued(null)}>
-              Done
-            </Button>
-          </div>
+          <IssuedKeyActions
+            value={issued.key}
+            revealed={visible}
+            onReveal={setVisible}
+            copied="Signing key copied"
+            onDone={() => {
+              setIssued(null);
+              requestAnimationFrame(() => returnTo.current?.focus());
+            }}
+          />
         </Card>
       )}
       <DataState
@@ -207,7 +205,8 @@ function Webhooks({ workspaceId }: { workspaceId: string }) {
                 </fieldset>
                 <Button
                   variant="primary"
-                  icon={<Plus />}
+                  icon={<Plus aria-hidden />}
+                  className="max-sm:h-10"
                   disabled={busy || !selected.length || !!issued}
                   onClick={() =>
                     run(async () => {
@@ -237,10 +236,14 @@ function Webhooks({ workspaceId }: { workspaceId: string }) {
                     <Badge key={event}>{event}</Badge>
                   ))}
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center gap-2 max-sm:[&_button]:h-10">
                   <Button
+                    ref={(element) => {
+                      if (issued?.url === sub.url && element)
+                        returnTo.current = element;
+                    }}
                     disabled={busy}
-                    icon={<Send />}
+                    icon={<Send aria-hidden />}
                     onClick={() =>
                       run(async () => {
                         await trpc.webhooks.test.mutate({
@@ -277,31 +280,43 @@ function Webhooks({ workspaceId }: { workspaceId: string }) {
                   >
                     Rotate key
                   </Button>
-                  <Button
-                    variant="ghost"
-                    disabled={busy}
-                    onClick={async () => {
-                      if (
-                        await confirm({
-                          title: "Remove webhook?",
-                          description:
-                            "This deletes the subscription and its delivery history. Pending deliveries will stop.",
-                          confirmLabel: "Remove",
-                          tone: "danger",
-                        })
-                      ) {
-                        await run(async () => {
-                          await trpc.webhooks.remove.mutate({
-                            workspaceId,
-                            endpointId: sub.id,
-                          });
-                          if (issued?.url === sub.url) setIssued(null);
-                        });
-                      }
-                    }}
+                  <Tooltip
+                    content={`Remove webhook for ${label(sub.url)}`}
+                    className="max-w-72 break-all"
                   >
-                    Remove
-                  </Button>
+                    <IconButton
+                      label="Remove"
+                      title={undefined}
+                      className="ml-auto hover:text-danger focus-visible:text-danger max-sm:size-10"
+                      disabled={busy}
+                      onClick={async () => {
+                        if (
+                          await confirm({
+                            title: "Remove webhook?",
+                            description: (
+                              <span className="break-words">
+                                This deletes the subscription to{" "}
+                                {label(sub.url)} and its history. Pending
+                                deliveries will stop.
+                              </span>
+                            ),
+                            confirmLabel: "Remove",
+                            tone: "danger",
+                          })
+                        ) {
+                          await run(async () => {
+                            await trpc.webhooks.remove.mutate({
+                              workspaceId,
+                              endpointId: sub.id,
+                            });
+                            if (issued?.url === sub.url) setIssued(null);
+                          });
+                        }
+                      }}
+                    >
+                      <Trash2 aria-hidden />
+                    </IconButton>
+                  </Tooltip>
                 </div>
               </Card>
             ))}

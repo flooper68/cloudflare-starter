@@ -78,6 +78,9 @@ export const OpenAndLoadMore: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByText("Grace Hopper"));
     await expect(args.onOpen).toHaveBeenCalledWith("u-grace");
+    canvas.getByRole("row", { name: /Ada Lovelace.*/ }).focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onOpen).toHaveBeenLastCalledWith("u-ada");
     await userEvent.click(canvas.getByRole("button", { name: "Load more" }));
     await expect(args.onLoadMore).toHaveBeenCalled();
     await expect(canvas.getByText("Suspended")).toBeVisible();

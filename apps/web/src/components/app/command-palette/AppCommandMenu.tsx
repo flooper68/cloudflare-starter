@@ -18,10 +18,9 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { themeUpdates } from "@/components/shared/spa/theme-updates";
+import { useAppearance } from "@/components/shared/spa/AppearanceProvider";
 import { useWorkspace } from "@/components/shared/spa/workspace-context";
 import { trackClientEvent } from "@/lib/analytics";
-import { trpc } from "@/lib/trpc/client";
 import { clientCan } from "@/lib/workspace-permissions";
 
 import { navIcons } from "../nav-icons";
@@ -43,14 +42,6 @@ function shortcutKeys(): { readonly keys: string[]; readonly aria: string } {
     : { keys: ["Ctrl", "K"], aria: "Control+K" };
 }
 
-function currentTheme(): "light" | "dark" {
-  const set = document.documentElement.dataset.theme;
-  if (set === "light" || set === "dark") return set;
-  return window.matchMedia("(prefers-color-scheme: light)").matches
-    ? "light"
-    : "dark";
-}
-
 /**
  * The app shell's search-and-jump tool: the top bar's Search trigger and the ⌘K / Ctrl+K
  * palette. Groups, in order: Navigate (navigation.ts, filtered by permission), one group
@@ -68,7 +59,7 @@ export function AppCommandMenu() {
   const openedBy = useRef<"shortcut" | "trigger">("shortcut");
   const closedBySelection = useRef(false);
   const [shortcut] = useState(shortcutKeys);
-  const [theme, setTheme] = useState(currentTheme);
+  const { nextTheme, toggleTheme } = useAppearance();
 
   useEffect(() => {
     if (!open) return;
@@ -77,7 +68,6 @@ export function AppCommandMenu() {
     });
     openedBy.current = "shortcut";
     closedBySelection.current = false;
-    setTheme(currentTheme());
   }, [open]);
 
   const providers = useMemo(
@@ -101,29 +91,6 @@ export function AppCommandMenu() {
     closedBySelection.current = movesOn;
     setOpen(false);
     void run();
-  }
-
-  async function toggleTheme() {
-    if (themeUpdates.pending) return;
-    themeUpdates.start();
-    const previous = document.documentElement.dataset.theme;
-    const next = currentTheme() === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    setTheme(next);
-    try {
-      const { locale, timezone } = await trpc.account.settings.get.query();
-      const preferences = { locale, timezone, theme: next } as const;
-      await trpc.account.settings.update.mutate(preferences);
-      themeUpdates.finish(next);
-    } catch (error) {
-      if (previous === undefined) delete document.documentElement.dataset.theme;
-      else document.documentElement.dataset.theme = previous;
-      setTheme(currentTheme());
-      toast.error(
-        error instanceof Error ? error.message : "Couldn't save the theme"
-      );
-      themeUpdates.finish();
-    }
   }
 
   const groups: PaletteGroup[] = [];
@@ -233,7 +200,7 @@ export function AppCommandMenu() {
   actions.push(
     {
       id: "theme",
-      label: `Switch to the ${theme === "dark" ? "light" : "dark"} theme`,
+      label: `Switch to the ${nextTheme} theme`,
       icon: <SunMoon />,
       keywords: ["theme", "dark", "light", "appearance", "toggle"],
       onSelect: () => pick("action", toggleTheme, false),

@@ -10,7 +10,7 @@ import {
 } from "@cloudflare-starter/ui";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { NotebookPen, Plus, SearchX } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { BillingLimitPrompt } from "@/components/app/billing/BillingLimitPrompt";
 import { useWorkspace } from "@/components/shared/spa/workspace-context";
@@ -42,6 +42,7 @@ export function NotesPage() {
   const workspaceId = active?.id ?? "";
   const [search, setSearch] = useState("");
   const query = useDebounced(search.trim());
+  const createButton = useRef<HTMLButtonElement>(null);
   const [creating, setCreating] = useState(false);
   const [refusal, setRefusal] = useState<LimitRefusal | null>(null);
   // `?new=true` (the command palette's "New note"): open the form, then drop the flag.
@@ -79,8 +80,10 @@ export function NotesPage() {
 
   const newNote = (
     <Button
+      ref={createButton}
       variant="primary"
-      icon={<Plus />}
+      className="max-sm:h-10"
+      icon={<Plus aria-hidden />}
       onClick={() => {
         setRefusal(null);
         setCreating(true);
@@ -95,7 +98,6 @@ export function NotesPage() {
       <PlaceholderHeader
         title="Notes"
         description={`Shared notes for everyone in ${active?.name ?? "the workspace"}.`}
-        actions={creating ? null : newNote}
       />
 
       {refusal ? <BillingLimitPrompt refusal={refusal} /> : null}
@@ -106,19 +108,25 @@ export function NotesPage() {
             submitLabel="Create note"
             autoFocus
             onSave={create}
-            onCancel={() => setCreating(false)}
+            onCancel={() => {
+              setCreating(false);
+              requestAnimationFrame(() => createButton.current?.focus());
+            }}
           />
         </Card>
       ) : null}
 
-      <SearchInput
-        aria-label="Search notes"
-        placeholder="Search notes"
-        value={search}
-        onValueChange={setSearch}
-        onClear={() => setSearch("")}
-        className="max-w-sm"
-      />
+      <div className="flex items-center justify-between gap-2">
+        <SearchInput
+          aria-label="Search notes"
+          placeholder="Search notes"
+          value={search}
+          onValueChange={setSearch}
+          onClear={() => setSearch("")}
+          className="min-w-0 max-w-sm flex-1 max-sm:[&_input]:h-10"
+        />
+        {creating ? null : newNote}
+      </div>
 
       <DataState
         status={notes.status}
@@ -143,8 +151,11 @@ export function NotesPage() {
             <EmptyState
               icon={<NotebookPen />}
               title="No notes yet"
-              description="Notes you and your workspace write show up here."
-              primaryAction={creating ? undefined : newNote}
+              description={
+                creating
+                  ? "Save the note above to add it here."
+                  : "Choose New note to write the first note in this workspace."
+              }
             />
           )
         }

@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Columns3, List, ListFilter, SlidersHorizontal } from "lucide-react";
 
+import { expect, userEvent, waitFor, within } from "storybook/test";
+
 import { Button } from "../button";
 import { Text } from "../typography";
 import {
@@ -105,8 +107,23 @@ export const EmptyPage: Story = {
   ),
 };
 
-/** Below 768px the sidebar is a drawer: use the button at the top left. */
+/** Force drawer mode even when the test runner ignores the Storybook viewport. */
 export const Mobile: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },
+  args: { mobileBreakpoint: 10000 },
   render: Playground.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    const trigger = canvas.getByRole("button", { name: "Open navigation" });
+    await userEvent.click(trigger);
+    const drawer = await page.findByRole("dialog", { name: "Navigation" });
+    const close = within(drawer).getByRole("button", {
+      name: "Close navigation",
+    });
+    await waitFor(() => expect(close).toBeVisible());
+    await userEvent.click(close);
+    await waitFor(() => expect(drawer).not.toBeInTheDocument());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
 };

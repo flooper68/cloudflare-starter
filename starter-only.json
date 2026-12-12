@@ -607,12 +607,7 @@
         },
         {
           "file": "apps/web/src/components/app/pages/DashboardPage.tsx",
-          "find": "        <Destination\n          icon={<FlaskConical />}\n          title=\"Developer demos\"\n          description=\"Upload to R2, a queued job and a test email: the platform's bindings at work.\"\n        >\n          <Button asChild size=\"sm\">\n            <Link to=\"/app/demos\">Open demos</Link>\n          </Button>\n        </Destination>\n",
-          "replace": ""
-        },
-        {
-          "file": "apps/web/src/components/app/pages/DashboardPage.tsx",
-          "find": "  FlaskConical,\n",
+          "find": "        <Button asChild variant=\"ghost\">\n          <Link to=\"/app/demos\">{navIcons.demos}Open demos</Link>\n        </Button>\n",
           "replace": ""
         },
         {
@@ -1165,13 +1160,18 @@
         },
         {
           "file": "apps/web/src/components/app/navigation.ts",
-          "find": "  {\n    id: \"tasks\",\n    label: \"Tasks\",\n    title: \"Tasks\",\n    to: \"/app/tasks\",\n    icon: \"tasks\",\n    sidebar: \"product\",\n    palette: true,\n    keywords: [\"issues\", \"board\", \"kanban\"],\n    visible: always,\n  },\n",
+          "find": "  {\n    id: \"tasks\",\n    label: \"Tasks\",\n    title: \"Tasks\",\n    to: \"/app/tasks\",\n    icon: \"tasks\",\n    sidebar: \"workspace\",\n    palette: true,\n    keywords: [\"issues\", \"board\", \"kanban\"],\n    visible: always,\n  },\n",
           "replace": ""
         },
         {
           "file": "apps/web/src/components/app/navigation.test.ts",
-          "find": "\"product\"))).toEqual([\n      \"notes\",\n      \"tasks\",\n    ]);",
-          "replace": "\"product\"))).toEqual([\"notes\"]);"
+          "find": "      \"notes\",\n      \"tasks\",\n      \"members\",",
+          "replace": "      \"notes\",\n      \"members\","
+        },
+        {
+          "file": "apps/web/src/components/app/navigation.test.ts",
+          "find": "[\"notes\", \"tasks\", \"trash\"]",
+          "replace": "[\"notes\", \"trash\"]"
         },
         {
           "file": "apps/web/src/components/app/navigation.test.ts",
@@ -1181,6 +1181,11 @@
         {
           "file": "apps/web/test/e2e/notes.spec.ts",
           "find": "\ntest(\"tasks: the sample board switches to a list and filters\", async ({\n  page,\n}) => {\n  await open(page, \"/app/tasks\");\n  await expect(\n    page.getByRole(\"complementary\", { name: \"Placeholder app\" })\n  ).toContainText(\"nothing is saved\");\n  await expect(page.getByText(\"6 of 6 tasks\")).toBeVisible();\n  await page.getByRole(\"radio\", { name: \"List\" }).click();\n  await expect(page.getByRole(\"grid\", { name: \"Tasks\" })).toBeVisible();\n});\n",
+          "replace": ""
+        },
+        {
+          "file": "apps/web/test/e2e/spa-navigation.spec.ts",
+          "find": "    [\"Tasks\", /\\/app\\/tasks$/],\n",
           "replace": ""
         }
       ]

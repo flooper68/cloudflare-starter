@@ -4,6 +4,11 @@ What changed in each release of the starter, for people evaluating it or buildin
 
 ## [Unreleased]
 
+### Changed
+
+- **Find your way around the app and admin portal.** The dashboard and admin overview explain the sections you can open. The sidebar groups workspace tools, keeps demos folded until needed and remembers its size in the current tab. Settings separates personal and workspace choices, with a compact section menu on phones.
+- **One theme across the app and admin.** The sun or moon in each top bar, the command palette and Appearance settings share your saved theme. Other tabs follow changes. Buttons and keyboard focus are clearer in Notes, API keys, Webhooks and admin tables.
+
 ## [1.0.0] - 2026-12-12
 
 Connect a script to a workspace, follow changes through signed webhooks and collect feedback from people using the app. This release also updates the dashboard and mobile navigation, the public demo, the documentation and the project setup flow. Existing deployments should review the [database upgrade](docs/guides/how-to-setup-d1.md#upgrading-from-the-november-demo) and environment changes before deploying.

@@ -94,6 +94,9 @@ export const List: Story = {
     await expect(canvas.getByText("No owner")).toBeVisible();
     await userEvent.click(canvas.getByText("Orphaned Labs"));
     await expect(args.onOpen).toHaveBeenCalledWith("ws-o");
+    canvas.getByRole("row", { name: /Acme Robotics.*/ }).focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onOpen).toHaveBeenLastCalledWith("ws-a");
   },
 };
 

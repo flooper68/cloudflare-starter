@@ -87,16 +87,27 @@ describe("the app's navigation source", () => {
   it("builds the sidebar sections in their order", () => {
     expect(ids(sidebarDestinations(owner, "main"))).toEqual([
       "dashboard",
+      "notifications",
+    ]);
+    expect(ids(sidebarDestinations(owner, "workspace"))).toEqual([
+      "notes",
+      "tasks",
       "members",
       "billing",
       "trash",
+    ]);
+    expect(ids(sidebarDestinations(owner, "account"))).toEqual([
       "feedback",
       "settings",
     ]);
-    expect(ids(sidebarDestinations(owner, "product"))).toEqual([
-      "notes",
-      "tasks",
-    ]);
+    expect(
+      ids(
+        sidebarDestinations(
+          { ...member, billingMode: "off", mode: "personal" },
+          "workspace"
+        )
+      )
+    ).toEqual(["notes", "tasks", "trash"]);
     expect(ids(sidebarDestinations(owner, "demos"))).toEqual([
       "upload-demo",
       "queue-demo",
@@ -122,9 +133,9 @@ describe("the app's navigation source", () => {
       "settings-security",
       "settings-connected-agents",
       "settings-privacy",
-      "settings-webhooks",
       "settings-workspace",
       "settings-api-keys",
+      "settings-webhooks",
       "demos",
       "upload-demo",
       "queue-demo",
@@ -149,6 +160,13 @@ describe("the app's navigation source", () => {
 });
 
 describe("permission filtering", () => {
+  it("omits integration controls during impersonation without hiding personal settings", () => {
+    const seen = ids(paletteDestinations({ ...owner, impersonating: true }));
+    expect(seen).not.toContain("settings-api-keys");
+    expect(seen).not.toContain("settings-webhooks");
+    expect(seen).toContain("settings-account");
+  });
+
   it("hides workspace settings from a member, and admin from everyone but admins", () => {
     const seen = ids(paletteDestinations(member));
     expect(seen).not.toContain("settings-workspace");

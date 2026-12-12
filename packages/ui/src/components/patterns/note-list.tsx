@@ -1,4 +1,4 @@
-import { MessageSquare } from "lucide-react";
+import { ChevronRight, MessageSquare } from "lucide-react";
 
 import { cn } from "../../lib/utils";
 import { Avatar } from "../avatar";
@@ -46,6 +46,7 @@ export function NoteList({
       {notes.map((note) => (
         <ListItem
           key={note.id}
+          className="h-auto min-h-12 cursor-pointer py-2 max-sm:[&>div:nth-child(2)]:flex-col max-sm:[&>div:nth-child(2)]:items-stretch max-sm:[&>div:nth-child(2)]:gap-1"
           leading={<Avatar name={note.author ?? "Deleted account"} size="sm" />}
           title={note.title}
           description={
@@ -56,15 +57,21 @@ export function NoteList({
             </>
           }
           trailing={
-            note.commentCount > 0 ? (
-              <span className="flex items-center gap-1 text-xs text-fg-muted">
-                <MessageSquare aria-hidden="true" className="size-3.5" />
-                {note.commentCount}
-                <span className="sr-only">
-                  {note.commentCount === 1 ? " comment" : " comments"}
+            <>
+              {note.commentCount > 0 ? (
+                <span className="flex items-center gap-1 text-xs text-fg-muted">
+                  <MessageSquare aria-hidden="true" className="size-3.5" />
+                  {note.commentCount}
+                  <span className="sr-only">
+                    {note.commentCount === 1 ? " comment" : " comments"}
+                  </span>
                 </span>
-              </span>
-            ) : null
+              ) : null}
+              <ChevronRight
+                aria-hidden
+                className="size-4 text-fg-subtle group-hover/list-item:text-fg group-focus-visible/list-item:text-fg"
+              />
+            </>
           }
           onSelect={() => onOpen(note.id)}
         />

@@ -8,7 +8,7 @@ Know what your app is doing without adding a service: every request and job is l
 
 ## Where to find it
 
-::shot{id="admin-overview" alt="The admin overview: counts, health and the database"}
+::shot{id="admin-overview" alt="Admin sections, activity and health checks"}
 
 ## How it works
 

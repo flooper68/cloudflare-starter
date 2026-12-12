@@ -2,6 +2,7 @@ import {
   AdminUserFilterBar,
   type AdminUserFilters,
   AdminUsersTable,
+  Button,
   Card,
   DataState,
   EmptyState,
@@ -55,6 +56,16 @@ export function AdminUsersPage() {
           loading={<MembersTableSkeleton rows={6} />}
           empty={
             <EmptyState
+              primaryAction={
+                filtered ? (
+                  <Button
+                    className="max-sm:h-10"
+                    onClick={() => setFilters({ search: "" })}
+                  >
+                    Clear filters
+                  </Button>
+                ) : undefined
+              }
               variant="compact"
               icon={<Users />}
               title={filtered ? "No users match" : "No users yet"}

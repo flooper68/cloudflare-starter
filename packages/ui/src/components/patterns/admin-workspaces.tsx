@@ -1,4 +1,10 @@
-import { Trash2, TriangleAlert, UserCog } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Trash2,
+  TriangleAlert,
+  UserCog,
+} from "lucide-react";
 import { type FormEvent, type ReactNode, useState } from "react";
 
 import { useConfirm } from "../alert-dialog";
@@ -43,6 +49,7 @@ const columns: DataTableColumnDef<AdminWorkspaceRow>[] = [
     cell: ({ row }) => (
       <span className="flex items-center gap-2">
         <span className="font-medium">{row.original.name}</span>
+        <ChevronRight className="size-4 shrink-0 text-fg-subtle" aria-hidden />
         {row.original.kind === "shared" && row.original.managerCount === 0 ? (
           // Neutral fill: a tinted one is too faint under small text on a hovered row.
           <Badge
@@ -108,7 +115,8 @@ export function AdminWorkspacesTable({
       />
       {onLoadMore ? (
         <Button
-          className="self-center"
+          className="mb-3 self-center max-sm:h-10"
+          icon={<ChevronDown aria-hidden />}
           loading={loadingMore}
           onClick={onLoadMore}
         >

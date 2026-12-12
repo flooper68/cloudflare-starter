@@ -17,10 +17,21 @@ setup("sign up an admin and a member", async ({ page }) => {
   await signOut(page);
   await signUp(page, admin);
   await signOut(page);
-  execFileSync("bun", ["scripts/setup-admin.ts", "--email", admin.email], {
-    cwd: ROOT,
-    stdio: "pipe",
-  });
+  execFileSync(
+    "bun",
+    [
+      "scripts/setup-admin.ts",
+      "--email",
+      admin.email,
+      ...(process.env.MEDIA_STATE_DIR
+        ? ["--persist-to", process.env.MEDIA_STATE_DIR]
+        : []),
+    ],
+    {
+      cwd: ROOT,
+      stdio: "pipe",
+    }
+  );
   mkdirSync(dirname(adminAccounts), { recursive: true });
   writeFileSync(adminAccounts, JSON.stringify({ admin, member }));
 });

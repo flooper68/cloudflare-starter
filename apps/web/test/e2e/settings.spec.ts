@@ -121,10 +121,11 @@ test("settings persists profile, image and preferences, then renames and deletes
   }
   await expect(page.getByLabel("Theme", { exact: true })).toContainText("Dark");
   await expect(page.getByLabel("Time zone")).toHaveValue("Europe/Paris");
-  await Promise.all([
-    page.waitForEvent("framenavigated", (frame) => frame === page.mainFrame()),
-    page.getByRole("button", { name: "Save preferences" }).click(),
-  ]);
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await expect(
+    page.getByRole("button", { name: "Save preferences" })
+  ).toBeEnabled();
+  await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.getByLabel("Time zone")).toHaveValue("Europe/Paris");
   await page.getByLabel("Theme", { exact: true }).click();

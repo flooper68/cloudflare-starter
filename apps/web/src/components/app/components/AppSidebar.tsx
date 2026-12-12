@@ -9,10 +9,11 @@ import {
   SidebarMenuSeparator,
   SidebarSection,
   toast,
+  useAppShell,
   WorkspaceSwitcher,
 } from "@cloudflare-starter/ui";
 import { Link, useLocation } from "@tanstack/react-router";
-import { LogOut, UserRoundX } from "lucide-react";
+import { ArrowUpRight, LogOut, UserRoundX } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 
 import { useAuth } from "@/components/shared/spa/auth-context";
@@ -74,6 +75,9 @@ export function AppSidebar() {
   const { mode, list, active, switchTo, create } = useWorkspace();
   const navContext = useNavContext();
   const multi = mode === "multi";
+  const { collapsed } = useAppShell();
+  const demos = sidebarDestinations(navContext, "demos");
+  const showingDemo = demos.some((item) => isActiveDestination(item, pathname));
   const workspaceEntries = workspaceMenuEntries(navContext);
 
   /** One sidebar section's entries, from the app's navigation source (navigation.ts). */
@@ -91,7 +95,12 @@ export function AppSidebar() {
       >
         {destination.document ? (
           // A full load: the server checks access (the admin portal) before serving it.
-          <a href={destination.to}>{destination.label}</a>
+          <a href={destination.to}>
+            <span className="flex items-center justify-between">
+              {destination.label}
+              {!collapsed && <ArrowUpRight aria-hidden className="size-4" />}
+            </span>
+          </a>
         ) : (
           <Link to={destination.to}>{destination.label}</Link>
         )}
@@ -124,16 +133,23 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarSection>{items("main")}</SidebarSection>
-        {/* Placeholder apps: where a project's own product goes. */}
-        <SidebarSection label="Product · placeholder">
-          {items("product")}
-        </SidebarSection>
-        {sidebarDestinations(navContext, "admin").length > 0 ? (
-          <SidebarSection>{items("admin")}</SidebarSection>
-        ) : null}
-        <SidebarSection label="Demos" collapsible>
-          {items("demos")}
-        </SidebarSection>
+        <SidebarSection label="Workspace">{items("workspace")}</SidebarSection>
+        {demos.length > 0 && (
+          <SidebarSection
+            key={showingDemo ? "current" : "examples"}
+            label="Developer demos"
+            collapsible
+            defaultOpen={showingDemo}
+          >
+            {items("demos")}
+          </SidebarSection>
+        )}
+        <div className="mt-auto border-t border-line pt-3">
+          <SidebarSection>
+            {items("account")}
+            {items("admin")}
+          </SidebarSection>
+        </div>
       </SidebarContent>
       {user ? (
         <SidebarFooter>

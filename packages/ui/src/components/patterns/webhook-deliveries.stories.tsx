@@ -46,6 +46,10 @@ type Story = StoryObj<typeof meta>;
 export const History: Story = {
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
+    const refresh = c.getByRole("button", { name: "Refresh" });
+    refresh.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.refresh).toHaveBeenCalledOnce();
     const actions = c.getAllByRole("button", { name: "Redeliver" });
     await expect(actions).toHaveLength(2);
     const failed = actions[1];

@@ -6,9 +6,9 @@ import {
   CircleUserRound,
   CreditCard,
   FlaskConical,
+  House,
   KeyRound,
   Layers,
-  LayoutDashboard,
   ListTodo,
   Mail,
   MessageSquareText,
@@ -19,7 +19,6 @@ import {
   SunMoon,
   Trash2,
   Upload,
-  UserRound,
   Users,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -29,11 +28,11 @@ import type { NavIcon } from "./navigation";
 /** The icon of each navigation entry (navigation.ts names them, so it stays pure). */
 export const navIcons: Readonly<Record<NavIcon, ReactNode>> = {
   feedback: <MessageSquareText />,
-  dashboard: <LayoutDashboard />,
+  dashboard: <House />,
   members: <Users />,
   billing: <CreditCard />,
   trash: <Trash2 />,
-  settings: <UserRound />,
+  settings: <Settings />,
   notes: <NotebookPen />,
   tasks: <SquareKanban />,
   notifications: <Bell />,

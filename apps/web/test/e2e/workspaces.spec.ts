@@ -38,7 +38,15 @@ test.describe("invite a teammate into a workspace", () => {
       page.getByRole("button", { name: `${team} workspace menu` })
     ).toBeVisible();
 
-    await page.getByRole("link", { name: "Upload" }).click();
+    {
+      const demos = page.getByRole("button", {
+        name: "Developer demos",
+        exact: true,
+      });
+      if ((await demos.getAttribute("aria-expanded")) === "false")
+        await demos.click();
+      await page.getByRole("link", { name: "Upload", exact: true }).click();
+    }
     await page.locator("#binding-upload-file").setInputFiles({
       name: "shared-plan.txt",
       mimeType: "text/plain",
@@ -131,7 +139,15 @@ test("the invitee signs up from the link, joins and opens the shared file", asyn
   await expect(palette).toBeHidden();
   await expect(page.getByRole("link", { name: "Admin" })).toHaveCount(0);
 
-  await page.getByRole("link", { name: "Upload" }).click();
+  {
+    const demos = page.getByRole("button", {
+      name: "Developer demos",
+      exact: true,
+    });
+    if ((await demos.getAttribute("aria-expanded")) === "false")
+      await demos.click();
+    await page.getByRole("link", { name: "Upload", exact: true }).click();
+  }
   const file = page
     .getByRole("list", { name: "Workspace files" })
     .getByRole("link", { name: "shared-plan.txt" });

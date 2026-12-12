@@ -1,4 +1,10 @@
-import { Shield, ShieldCheck, UserRound } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Shield,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Avatar } from "../avatar";
@@ -40,6 +46,7 @@ const columns: DataTableColumnDef<AdminUserRow>[] = [
       <span className="flex min-w-0 items-center gap-2">
         <Avatar name={row.original.name || row.original.email} size="sm" />
         <span className="truncate font-medium">{row.original.name}</span>
+        <ChevronRight className="size-4 shrink-0 text-fg-subtle" aria-hidden />
       </span>
     ),
   }),
@@ -123,7 +130,8 @@ export function AdminUsersTable({
       />
       {onLoadMore ? (
         <Button
-          className="self-center"
+          className="mb-3 self-center max-sm:h-10"
+          icon={<ChevronDown aria-hidden />}
           variant="secondary"
           loading={loadingMore}
           onClick={onLoadMore}
@@ -207,7 +215,7 @@ export function AdminUserFilterBar({
         placeholder="Search name or email…"
         value={value.search}
         onValueChange={(search) => onValueChange({ ...value, search })}
-        className="w-64"
+        className="w-full sm:w-64 max-sm:[&_input]:h-10"
       />
       <FilterBar
         className="flex-1"

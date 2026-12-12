@@ -26,7 +26,10 @@ test("an admin suspends a member; the member cannot sign in; the audit log shows
   await expect(page).toHaveURL(/\/admin\/overview$/);
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Users" }).click();
+  await page
+    .getByRole("navigation", { name: "Admin" })
+    .getByRole("link", { name: "Users", exact: true })
+    .click();
   await page
     .getByRole("searchbox", { name: "Search users" })
     .fill(member.email);

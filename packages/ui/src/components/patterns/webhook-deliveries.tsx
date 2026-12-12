@@ -1,7 +1,8 @@
-import { RefreshCw, RotateCw } from "lucide-react";
+import { RefreshCw, Send } from "lucide-react";
 import { Badge } from "../badge";
-import { Button } from "../button";
+import { Button, IconButton } from "../button";
 import { Card, CardTitle } from "../card";
+import { Tooltip } from "../tooltip";
 
 export interface WebhookDeliveriesProps {
   readonly items: readonly {
@@ -43,15 +44,17 @@ export function WebhookDeliveries({
     <Card className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <CardTitle>Recent deliveries</CardTitle>
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={<RefreshCw />}
-          onClick={refresh}
-          disabled={busy}
-        >
-          Refresh
-        </Button>
+        <Tooltip content="Refresh deliveries">
+          <IconButton
+            title={undefined}
+            label="Refresh"
+            className="max-sm:size-10"
+            onClick={refresh}
+            disabled={busy}
+          >
+            <RefreshCw aria-hidden />
+          </IconButton>
+        </Tooltip>
       </div>
       {items.length === 0 ? (
         <p className="text-sm text-fg-muted">
@@ -94,7 +97,8 @@ export function WebhookDeliveries({
                 {item.status !== "queued" && item.status !== "retrying" && (
                   <Button
                     size="sm"
-                    icon={<RotateCw />}
+                    className="max-sm:h-10"
+                    icon={<Send aria-hidden />}
                     disabled={busy}
                     onClick={() => onRedeliver(item.id)}
                   >

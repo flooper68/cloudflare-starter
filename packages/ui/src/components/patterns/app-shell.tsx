@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, PanelLeft } from "lucide-react";
+import { ChevronDown, ChevronRight, Menu, PanelLeft, X } from "lucide-react";
 import {
   Collapsible as CollapsiblePrimitive,
   Dialog as DialogPrimitive,
@@ -12,9 +12,11 @@ import {
   createContext,
   isValidElement,
   type ReactNode,
+  type RefObject,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -41,6 +43,7 @@ interface AppShellContextValue {
   /** Narrow viewport: the sidebar is an overlay drawer. */
   readonly isMobile: boolean;
   readonly mobileOpen: boolean;
+  readonly triggerRef: RefObject<HTMLButtonElement | null>;
   readonly setMobileOpen: (open: boolean) => void;
   /** Collapses on desktop, opens/closes the drawer on mobile. */
   readonly toggleSidebar: () => void;
@@ -110,6 +113,7 @@ export function AppShell({
   );
   const isMobile = useMediaQuery(`(max-width: ${mobileBreakpoint - 1}px)`);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isMobile) setMobileOpen(false);
@@ -121,6 +125,7 @@ export function AppShell({
       setCollapsed,
       isMobile,
       mobileOpen,
+      triggerRef,
       setMobileOpen,
       toggleSidebar: () =>
         isMobile ? setMobileOpen(!mobileOpen) : setCollapsed(!collapsed),
@@ -159,6 +164,13 @@ export function AppShell({
                 <DialogPrimitive.Overlay className={backdrop} />
                 <DialogPrimitive.Content
                   aria-describedby={undefined}
+                  onCloseAutoFocus={(event) => {
+                    // The button belongs to the top bar, outside this dialog root.
+                    if (triggerRef.current) {
+                      event.preventDefault();
+                      triggerRef.current.focus();
+                    }
+                  }}
                   className={cn(
                     "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-line bg-canvas shadow-overlay outline-none",
                     "data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out"
@@ -167,6 +179,14 @@ export function AppShell({
                   <DialogPrimitive.Title className="sr-only">
                     Navigation
                   </DialogPrimitive.Title>
+                  <DialogPrimitive.Close asChild>
+                    <IconButton
+                      label="Close navigation"
+                      className="absolute top-2 right-2 size-10"
+                    >
+                      <X aria-hidden />
+                    </IconButton>
+                  </DialogPrimitive.Close>
                   {sidebar}
                 </DialogPrimitive.Content>
               </DialogPrimitive.Portal>
@@ -176,7 +196,7 @@ export function AppShell({
               data-collapsed={collapsed || undefined}
               className={cn(
                 "flex shrink-0 flex-col transition-[width] duration-150 ease-out",
-                collapsed ? "w-13" : "w-60"
+                collapsed ? "w-15" : "w-60"
               )}
             >
               {sidebar}
@@ -232,7 +252,7 @@ export function SidebarHeader({
   return (
     <div
       className={cn(
-        "flex shrink-0 gap-1 px-2 pb-2",
+        "mb-3 flex min-h-13 shrink-0 justify-center gap-1 border-b border-line px-2 pb-2 max-md:pr-13",
         collapsed ? "flex-col items-center" : "flex-col",
         className
       )}
@@ -254,7 +274,7 @@ export function SidebarContent({
   return (
     <div
       className={cn(
-        "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-2 py-1",
+        "flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-2.5 py-1",
         collapsed && "items-center",
         className
       )}
@@ -275,7 +295,7 @@ export function SidebarFooter({
   return (
     <div
       className={cn(
-        "flex shrink-0 gap-1 px-2 pt-2",
+        "mt-2 flex shrink-0 gap-1 border-t border-line px-2.5 pt-2",
         collapsed ? "flex-col items-center" : "items-center",
         className
       )}
@@ -312,7 +332,7 @@ export function SidebarWorkspaceSwitcher({
     <DropdownMenuPrimitive.Trigger
       aria-label={`${name} workspace menu`}
       className={cn(
-        "flex h-8 min-w-0 items-center gap-2 rounded-md px-1.5 text-sm font-semibold text-fg hover:bg-hover data-[state=open]:bg-hover",
+        "flex min-h-10 min-w-0 items-center gap-2.5 rounded-md px-1.5 text-sm font-semibold text-fg hover:bg-hover data-[state=open]:bg-hover",
         collapsed ? "justify-center" : "flex-1",
         focusRing
       )}
@@ -321,7 +341,7 @@ export function SidebarWorkspaceSwitcher({
       {collapsed ? null : (
         <>
           <span className="truncate">{name}</span>
-          <ChevronDown className="size-3.5 shrink-0 text-fg-subtle" />
+          <ChevronDown className="ml-auto size-3.5 shrink-0 text-fg-subtle" />
         </>
       )}
     </DropdownMenuPrimitive.Trigger>
@@ -445,7 +465,14 @@ export function SidebarSection({
   const { collapsed } = useAppShell();
   const [open, setOpen] = useState(defaultOpen);
   const list = (
-    <ul className={cn("flex flex-col gap-px", collapsed && "items-center")}>
+    <ul
+      aria-label={typeof label === "string" ? label : undefined}
+      className={cn(
+        "flex flex-col gap-0.5",
+        collapsed && "items-center",
+        collapsed && label && "border-t border-line pt-3"
+      )}
+    >
       {children}
     </ul>
   );
@@ -457,7 +484,7 @@ export function SidebarSection({
   if (!collapsible) {
     return (
       <div className="flex flex-col">
-        <div className="px-2 pb-1 text-xs font-medium text-fg-subtle">
+        <div className="px-2 pb-1.5 text-2xs font-semibold uppercase tracking-wider text-fg-muted">
           {label}
         </div>
         {list}
@@ -469,7 +496,7 @@ export function SidebarSection({
     <CollapsiblePrimitive.Root open={open} onOpenChange={setOpen}>
       <CollapsiblePrimitive.Trigger
         className={cn(
-          "group/section flex h-6 w-full items-center gap-1 rounded-md px-2 text-xs font-medium text-fg-subtle hover:text-fg-muted",
+          "group/section mb-1 flex h-8 w-full items-center justify-between gap-1 rounded-md px-2 text-2xs font-semibold uppercase tracking-wider text-fg-muted hover:bg-hover hover:text-fg max-md:h-11",
           focusRing
         )}
       >
@@ -551,10 +578,10 @@ export function SidebarItem({
         if (isMobile) setMobileOpen(false);
       }}
       className={cn(
-        "relative flex h-8 items-center gap-2.5 rounded-md text-sm text-fg-muted transition-colors max-md:h-11",
+        "relative flex h-9 items-center gap-2.5 rounded-md text-sm text-fg-muted transition-colors max-md:h-11",
         "hover:bg-hover hover:text-fg data-[active]:bg-accent-subtle data-[active]:font-semibold data-[active]:text-fg data-[active]:[&_svg]:text-accent-text",
         "[&_svg]:size-4 [&_svg]:shrink-0",
-        collapsed ? "w-8 justify-center" : "w-full px-2",
+        collapsed ? "w-9 justify-center" : "w-full px-2.5",
         inset && !collapsed && "pl-7",
         focusRing,
         className
@@ -686,7 +713,7 @@ export function SidebarTeam({
 
 /** Opens the drawer on mobile, collapses the sidebar on desktop. */
 export function SidebarTrigger({ className }: { readonly className?: string }) {
-  const { toggleSidebar, collapsed, isMobile } = useAppShell();
+  const { toggleSidebar, collapsed, isMobile, triggerRef } = useAppShell();
   const label = isMobile
     ? "Open navigation"
     : collapsed
@@ -696,11 +723,12 @@ export function SidebarTrigger({ className }: { readonly className?: string }) {
     <Tooltip content={label} shortcut={["["]}>
       <IconButton
         label={label}
+        ref={triggerRef}
         size="sm"
         onClick={toggleSidebar}
-        className={className}
+        className={cn("size-8 max-md:size-10", className)}
       >
-        <PanelLeft />
+        {isMobile ? <Menu aria-hidden /> : <PanelLeft aria-hidden />}
       </IconButton>
     </Tooltip>
   );
@@ -730,7 +758,7 @@ export function AppTopBar({
   return (
     <header
       className={cn(
-        "flex h-13 shrink-0 items-center gap-2 border-b border-line bg-surface px-3 sm:px-4",
+        "flex h-14 shrink-0 items-center gap-2 border-b border-line bg-surface-raised px-2 sm:px-4",
         className
       )}
     >

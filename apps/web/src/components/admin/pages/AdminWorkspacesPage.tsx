@@ -1,5 +1,6 @@
 import {
   AdminWorkspacesTable,
+  Button,
   Card,
   DataState,
   EmptyState,
@@ -53,7 +54,7 @@ function WorkspacesList() {
       <SearchInput
         aria-label="Search workspaces"
         placeholder="Search by name…"
-        className="w-64"
+        className="w-full sm:w-64 max-sm:[&_input]:h-10"
         value={search}
         onValueChange={setSearch}
       />
@@ -67,6 +68,13 @@ function WorkspacesList() {
           loading={<MembersTableSkeleton rows={6} />}
           empty={
             <EmptyState
+              primaryAction={
+                settled ? (
+                  <Button className="max-sm:h-10" onClick={() => setSearch("")}>
+                    Show all workspaces
+                  </Button>
+                ) : undefined
+              }
               variant="compact"
               icon={<Building2 />}
               title={settled ? "No workspaces match" : "No workspaces yet"}

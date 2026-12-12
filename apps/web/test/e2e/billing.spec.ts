@@ -63,7 +63,15 @@ test("a storage limit shows the upgrade prompt; the admin raises it and the uplo
   await setStorageOverride(admin, "0", "E2E: a small test plan");
 
   // The owner's upload is refused: the prompt says what happened and whom to ask.
-  await owner.getByRole("link", { name: "Upload" }).click();
+  {
+    const demos = owner.getByRole("button", {
+      name: "Developer demos",
+      exact: true,
+    });
+    if ((await demos.getAttribute("aria-expanded")) === "false")
+      await demos.click();
+    await owner.getByRole("link", { name: "Upload", exact: true }).click();
+  }
   await upload(owner);
   await expect(
     owner.getByText("You've reached the storage limit")
@@ -81,7 +89,15 @@ test("a storage limit shows the upgrade prompt; the admin raises it and the uplo
   await expect(admin.getByText("10 MB", { exact: true })).toBeVisible();
 
   // The same upload now succeeds.
-  await owner.getByRole("link", { name: "Upload" }).click();
+  {
+    const demos = owner.getByRole("button", {
+      name: "Developer demos",
+      exact: true,
+    });
+    if ((await demos.getAttribute("aria-expanded")) === "false")
+      await demos.click();
+    await owner.getByRole("link", { name: "Upload", exact: true }).click();
+  }
   await upload(owner);
   await expect(owner.getByText(/Status: Stored as /)).toBeVisible();
   await expect(owner.getByText("You've reached the storage limit")).toHaveCount(

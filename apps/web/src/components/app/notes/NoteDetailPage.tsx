@@ -6,14 +6,16 @@ import {
   DataState,
   EmptyState,
   ErrorState,
+  IconButton,
   NoteEditor,
   RelativeTime,
   SkeletonText,
+  Tooltip,
   toast,
 } from "@cloudflare-starter/ui";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { ArrowLeft, FileQuestion, Pencil, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { useAuth } from "@/components/shared/spa/auth-context";
 import { useWorkspace } from "@/components/shared/spa/workspace-context";
@@ -29,7 +31,7 @@ function isNotFound(error: unknown): boolean {
 }
 
 const back = (
-  <Button asChild variant="ghost" size="sm">
+  <Button asChild variant="ghost" className="-ml-2 max-sm:h-10">
     <Link to="/app/notes">
       <ArrowLeft aria-hidden="true" />
       All notes
@@ -47,14 +49,21 @@ export function NoteDetailPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const workspaceId = active?.id ?? "";
+  const editButton = useRef<HTMLButtonElement>(null);
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const note = useAsync(
     () => trpc.notes.get.query({ workspaceId, noteId }),
     `note:${workspaceId}:${noteId}`
   );
-  // The browser tab names the note ("Q3 planning · Starter"), the top bar says "Note".
-  usePageTitle(note.data?.title);
+  // A refetch can retain previous data after switching workspaces.
+  const current = note.status === "success" ? note.data : undefined;
+  usePageTitle(current?.title);
+
+  function closeEditor() {
+    setEditing(false);
+    requestAnimationFrame(() => editButton.current?.focus());
+  }
 
   async function moveToTrash(title: string) {
     setDeleting(true);
@@ -86,7 +95,33 @@ export function NoteDetailPage() {
 
   return (
     <section className="space-y-6">
-      <div>{back}</div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {back}
+        {!editing && current && (
+          <div className="flex items-center gap-1">
+            <Button
+              ref={editButton}
+              icon={<Pencil aria-hidden />}
+              disabled={deleting}
+              className="max-sm:h-10"
+              onClick={() => setEditing(true)}
+            >
+              Edit
+            </Button>
+            <Tooltip content="Move to trash">
+              <IconButton
+                label="Move to trash"
+                title={undefined}
+                className="hover:text-danger focus-visible:text-danger max-sm:size-10"
+                loading={deleting}
+                onClick={() => void moveToTrash(current.title)}
+              >
+                {!deleting && <Trash2 aria-hidden />}
+              </IconButton>
+            </Tooltip>
+          </div>
+        )}
+      </div>
       <DataState
         status={note.status}
         data={note.data}
@@ -126,6 +161,7 @@ export function NoteDetailPage() {
             <Card className="space-y-4">
               {editing ? (
                 <NoteEditor
+                  autoFocus
                   defaultValue={{ title: data.title, body: data.body }}
                   onSave={async (draft) => {
                     await trpc.notes.update.mutate({
@@ -133,44 +169,24 @@ export function NoteDetailPage() {
                       noteId,
                       ...draft,
                     });
-                    setEditing(false);
+                    closeEditor();
                     await note.refetch();
                     toast.success("Note saved");
                   }}
-                  onCancel={() => setEditing(false)}
+                  onCancel={closeEditor}
                 />
               ) : (
                 <>
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0 space-y-1">
-                      <h2 className="break-words text-xl font-semibold text-fg">
-                        {data.title}
-                      </h2>
-                      <p className="text-xs text-fg-muted">
-                        {(data.updatedBy ?? data.createdBy)?.name ??
-                          "Deleted account"}{" "}
-                        · edited <RelativeTime date={data.updatedAt} />
-                      </p>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        icon={<Pencil />}
-                        onClick={() => setEditing(true)}
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        icon={<Trash2 />}
-                        loading={deleting}
-                        onClick={() => void moveToTrash(data.title)}
-                      >
-                        Move to trash
-                      </Button>
-                    </div>
-                  </div>
+                  <header className="min-w-0 space-y-1">
+                    <h2 className="text-xl font-semibold tracking-tight text-fg [overflow-wrap:anywhere]">
+                      {data.title}
+                    </h2>
+                    <p className="text-xs text-fg-muted [overflow-wrap:anywhere]">
+                      {(data.updatedBy ?? data.createdBy)?.name ??
+                        "Deleted account"}{" "}
+                      · edited <RelativeTime date={data.updatedAt} />
+                    </p>
+                  </header>
                   {data.body ? (
                     <p className="whitespace-pre-wrap break-words text-sm text-fg">
                       {data.body}

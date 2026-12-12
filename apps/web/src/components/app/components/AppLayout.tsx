@@ -1,6 +1,4 @@
 import {
-  AppShell,
-  AppTopBar,
   brand,
   DemoBanner,
   EmptyState,
@@ -10,11 +8,15 @@ import {
   SkeletonCard,
   Toaster,
 } from "@cloudflare-starter/ui";
-import { Outlet, useLocation } from "@tanstack/react-router";
+import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { FolderX } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
-
 import { useAuth } from "@/components/shared/spa/auth-context";
+import {
+  PageBody,
+  WorkspaceHeader,
+  WorkspaceShell,
+} from "@/components/shared/spa/WorkspaceShell";
 import { useWorkspace } from "@/components/shared/spa/workspace-context";
 import { connectivity } from "@/lib/connectivity";
 import {
@@ -134,36 +136,41 @@ export function AppLayout() {
 
   return (
     <PageTitleContext.Provider value={setPageTitle}>
-      <AppShell sidebar={<AppSidebar />}>
+      <WorkspaceShell sidebar={<AppSidebar />}>
         <Offline />
         <Impersonation />
         <DemoNotice />
         <TrialBanner />
-        <AppTopBar
-          title={
-            <span className="truncate text-sm font-medium text-fg">
-              {navTitle}
-            </span>
+        <WorkspaceHeader
+          section={
+            pathname.startsWith("/app/settings/") ? (
+              "Settings"
+            ) : pathname.startsWith("/app/notes/") ? (
+              <Link
+                to="/app/notes"
+                aria-label="Back to Notes"
+                className="hover:text-fg hover:underline"
+              >
+                Notes
+              </Link>
+            ) : pathname.endsWith("-demo") ? (
+              "Developer demos"
+            ) : undefined
           }
-          actions={
-            <>
-              <AppCommandMenu />
-              <NotificationBellMenu />
-            </>
-          }
+          title={pageTitle ?? navTitle}
+          beforeTheme={<AppCommandMenu />}
+          afterTheme={<NotificationBellMenu />}
         />
-        <div className="flex-1 overflow-y-auto">
-          <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-5 sm:px-6 sm:py-8">
-            {pathname.startsWith("/app/settings") ||
-            pathname === "/app/feedback" ? (
-              <Outlet />
-            ) : (
-              <WorkspaceGate />
-            )}
-          </div>
-        </div>
+        <PageBody wide={pathname === "/app/dashboard"}>
+          {pathname.startsWith("/app/settings") ||
+          pathname === "/app/feedback" ? (
+            <Outlet />
+          ) : (
+            <WorkspaceGate />
+          )}
+        </PageBody>
         <Toaster />
-      </AppShell>
+      </WorkspaceShell>
     </PageTitleContext.Provider>
   );
 }
