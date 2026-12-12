@@ -124,77 +124,52 @@ test.describe("HTTP endpoints", () => {
     expect(await response.json()).toEqual({ message: "hello world" });
   });
 
-  // Health endpoints arrive with the health PR (#35); until it is deployed they are 404.
   test("/health/live passes", smoke, async ({ request }) => {
     const response = await request.get("/health/live");
-    test.skip(
-      response.status() === 404,
-      "/health/live is 404: the health endpoints (PR #35) are not deployed yet"
-    );
     expect(response.status()).toBe(200);
     expect(await response.json()).toMatchObject({ status: "pass" });
   });
 
   test("/health/ready passes or warns", smoke, async ({ request }) => {
     const response = await request.get("/health/ready");
-    test.skip(
-      response.status() === 404,
-      "/health/ready is 404: the health endpoints (PR #35) are not deployed yet"
-    );
     expect(response.status()).toBe(200);
     expect((await response.json()).status).toMatch(/^(pass|warn)$/);
   });
 });
 
-/**
- * Security headers on the landing page. A row with `pending` names the PR that adds the
- * header; it is `test.fixme` until that PR is deployed, then drop `pending`.
- */
 const securityHeaders: readonly {
   readonly name: string;
   readonly expected: RegExp;
-  readonly pending?: string;
 }[] = [
-  // TODO(security-headers PR, not yet opened): drop `pending` once it is deployed.
   {
     name: "strict-transport-security",
     expected: /max-age=\d{7,}/,
-    pending: "security-headers PR",
   },
   {
     name: "x-content-type-options",
     expected: /^nosniff$/,
-    pending: "security-headers PR",
   },
   {
     name: "referrer-policy",
     expected: /strict-origin-when-cross-origin|no-referrer/,
-    pending: "security-headers PR",
   },
   {
     name: "content-security-policy",
     expected: /frame-ancestors/,
-    pending: "security-headers PR",
   },
   {
     name: "permissions-policy",
     expected: /camera=\(\)/,
-    pending: "security-headers PR",
   },
   {
     name: "cross-origin-opener-policy",
     expected: /same-origin/,
-    pending: "security-headers PR",
   },
 ];
 
 test.describe("security headers", () => {
   for (const header of securityHeaders) {
     const title = `${header.name} is set`;
-    if (header.pending) {
-      test.fixme(`${title} (pending: ${header.pending})`, smoke, () => {});
-      continue;
-    }
     test(title, smoke, async ({ request }) => {
       const response = await request.get("/");
       expect(response.headers()[header.name] ?? "").toMatch(header.expected);
