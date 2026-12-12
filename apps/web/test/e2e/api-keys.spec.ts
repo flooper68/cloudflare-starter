@@ -36,7 +36,13 @@ test("an owner rotates two same-name keys without revoking the replacement", asy
   const create = async () => {
     await page.getByLabel("Key name").fill(name);
     await page.getByRole("button", { name: "Create key" }).click();
-    await expect(page.getByRole("button", { name: "Copy key" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Copy key" })).toBeFocused();
+    const keyField = page.getByLabel("API key", { exact: true });
+    await expect(keyField).toHaveAttribute("type", "password");
+    await page.getByRole("button", { name: "Show key" }).click();
+    await expect(keyField).toHaveAttribute("type", "text");
+    await page.getByRole("button", { name: "Hide key" }).click();
+    await expect(keyField).toHaveAttribute("type", "password");
     const id = await page
       .getByText(/^Key ID /)
       .locator("code")

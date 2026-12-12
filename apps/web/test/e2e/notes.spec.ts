@@ -19,7 +19,12 @@ test("notes: create, edit, comment, move to trash, restore from the trash", asyn
   ).toBeVisible();
 
   // Create: the new note opens.
-  await page.getByRole("button", { name: "New note" }).first().click();
+  const newNote = page.getByRole("button", { name: "New note" });
+  await expect(newNote).toHaveCount(1);
+  await newNote.click();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(newNote).toBeFocused();
+  await newNote.click();
   await page.getByLabel("Title").fill(title);
   await page
     .getByRole("textbox", { name: /^Note/ })
@@ -29,12 +34,15 @@ test("notes: create, edit, comment, move to trash, restore from the trash", asyn
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
 
   // Edit the body.
-  await page.getByRole("button", { name: "Edit" }).click();
+  const edit = page.getByRole("button", { name: "Edit" });
+  await edit.click();
+  await expect(page.getByLabel("Title")).toBeFocused();
   await page
     .getByRole("textbox", { name: /^Note/ })
     .fill("Freeze the pricing page\nRun the restore drill");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Note saved")).toBeVisible();
+  await expect(edit).toBeFocused();
   await expect(page.getByText("Run the restore drill")).toBeVisible();
 
   // Comment.

@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import { Button } from "../button";
@@ -72,6 +73,7 @@ export function NoteEditor({
       <Field label="Title" error={titleError}>
         <Input
           ref={titleRef}
+          readOnly={saving}
           value={title}
           maxLength={titleMax}
           onChange={(event) => {
@@ -84,6 +86,7 @@ export function NoteEditor({
         <Textarea
           value={body}
           rows={8}
+          readOnly={saving}
           maxLength={bodyMax}
           onChange={(event) => setBody(event.target.value)}
         />
@@ -93,15 +96,25 @@ export function NoteEditor({
           {error}
         </p>
       ) : null}
-      <div className="flex gap-2">
-        <Button type="submit" variant="primary" loading={saving}>
-          {submitLabel}
-        </Button>
+      <div className="flex items-center justify-end gap-2 max-sm:[&_button]:h-10">
         {onCancel ? (
-          <Button type="button" variant="ghost" onClick={onCancel}>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={saving}
+            onClick={onCancel}
+          >
             Cancel
           </Button>
         ) : null}
+        <Button
+          type="submit"
+          variant="primary"
+          icon={<Check aria-hidden />}
+          loading={saving}
+        >
+          {submitLabel}
+        </Button>
       </div>
     </form>
   );

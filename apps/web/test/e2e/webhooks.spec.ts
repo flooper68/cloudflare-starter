@@ -13,6 +13,8 @@ test("owners can test, redeliver and rotate a webhook without external traffic",
   await page.getByRole("button", { name: "Add webhook" }).click();
   const saved = page.getByRole("heading", { name: "Save your signing key" });
   await expect(saved).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy key" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Show key" })).toBeVisible();
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.getByRole("button", { name: "Send test" }).click();
   const history = page.getByRole("list", { name: "Recent deliveries" });

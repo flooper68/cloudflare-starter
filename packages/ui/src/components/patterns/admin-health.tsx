@@ -1,9 +1,10 @@
 import { HeartPulse, RefreshCw } from "lucide-react";
 
 import { Badge, type Tone } from "../badge";
-import { Button } from "../button";
+import { IconButton } from "../button";
 import { Card } from "../card";
 import { Skeleton } from "../skeleton";
+import { Tooltip } from "../tooltip";
 
 export type AdminHealthStatus = "pass" | "warn" | "fail";
 
@@ -92,9 +93,12 @@ export function AdminHealth({
             <span className="text-xs text-fg-muted">{health.output}</span>
           ) : null}
         </div>
-        <div className="flex items-center gap-3">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
           {checked ? (
-            <span className="text-xs text-fg-muted">
+            <span
+              aria-live="polite"
+              className="text-xs tabular-nums text-fg-muted"
+            >
               Checked{" "}
               <time dateTime={checked.toISOString()}>
                 {clock.format(checked)} UTC
@@ -102,15 +106,18 @@ export function AdminHealth({
             </span>
           ) : null}
           {onRefresh ? (
-            <Button
-              size="sm"
-              variant="secondary"
-              icon={<RefreshCw />}
-              loading={refreshing}
-              onClick={onRefresh}
-            >
-              Check again
-            </Button>
+            <Tooltip content="Run health checks again">
+              <IconButton
+                label="Check again"
+                title={undefined}
+                variant="secondary"
+                className="max-sm:size-10"
+                loading={refreshing}
+                onClick={onRefresh}
+              >
+                {!refreshing && <RefreshCw aria-hidden />}
+              </IconButton>
+            </Tooltip>
           ) : null}
         </div>
       </div>
@@ -139,7 +146,7 @@ export function AdminHealth({
           </li>
         ))}
       </ul>
-      <p className="text-xs text-fg-muted">
+      <p className="text-xs text-fg-muted [overflow-wrap:anywhere]">
         Release <code className="text-fg">{health.releaseId}</code> · reference{" "}
         <code className="text-fg">{health.reference}</code>
       </p>

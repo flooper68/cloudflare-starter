@@ -153,7 +153,16 @@ export const CheckAgain: Story = {
 };
 
 /** While the checks run again. */
-export const Refreshing: Story = { args: { refreshing: true } };
+export const Refreshing: Story = {
+  args: { refreshing: true },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole("button", {
+      name: "Check again",
+    });
+    await expect(button).toBeDisabled();
+    await expect(button).toHaveAttribute("aria-busy", "true");
+  },
+};
 
 function Page({ status }: { readonly status: "pending" | "error" }) {
   return (

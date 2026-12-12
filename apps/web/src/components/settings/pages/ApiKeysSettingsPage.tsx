@@ -17,7 +17,7 @@ import {
   SkeletonCard,
   toast,
 } from "@cloudflare-starter/ui";
-import { Copy, KeyRound, Plus } from "lucide-react";
+import { KeyRound, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/shared/spa/auth-context";
 import { NoAccess } from "@/components/shared/spa/NoAccess";
@@ -26,6 +26,7 @@ import { trpc } from "@/lib/trpc/client";
 import { useAsync } from "@/lib/use-async";
 import { useFormatters } from "@/lib/use-formatters";
 import { clientCan } from "@/lib/workspace-permissions";
+import { IssuedKeyActions } from "./IssuedKeyActions";
 
 export function ApiKeysSettingsPage() {
   const { active, list } = useWorkspace();
@@ -88,12 +89,10 @@ function WorkspaceKeys({
     null
   );
   const [error, setError] = useState("");
-  const copyButton = useRef<HTMLButtonElement>(null);
   const nameField = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!issued) return;
-    copyButton.current?.focus();
     function clear() {
       setIssued(null);
     }
@@ -139,7 +138,7 @@ function WorkspaceKeys({
         </p>
       ) : null}
       {issued ? (
-        <Card>
+        <Card className="border-accent">
           <CardHeader>
             <CardTitle>Save your key now</CardTitle>
             <p className="text-sm text-fg-muted">
@@ -161,37 +160,17 @@ function WorkspaceKeys({
                 onFocus={(event) => event.currentTarget.select()}
               />
             </Field>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                ref={copyButton}
-                variant="primary"
-                icon={<Copy />}
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(issued.token);
-                    toast.success("API key copied");
-                  } catch {
-                    toast.error(
-                      "Clipboard unavailable. Show the key and copy it manually."
-                    );
-                  }
-                }}
-              >
-                Copy key
-              </Button>
-              <Button onClick={() => setRevealed(!revealed)}>
-                {revealed ? "Hide key" : "Show key"}
-              </Button>
-              <Button
-                onClick={() => {
-                  setRevealed(false);
-                  setIssued(null);
-                  requestAnimationFrame(() => nameField.current?.focus());
-                }}
-              >
-                Done
-              </Button>
-            </div>
+            <IssuedKeyActions
+              value={issued.token}
+              revealed={revealed}
+              onReveal={setRevealed}
+              copied="API key copied"
+              onDone={() => {
+                setRevealed(false);
+                setIssued(null);
+                requestAnimationFrame(() => nameField.current?.focus());
+              }}
+            />
           </CardContent>
         </Card>
       ) : (
@@ -262,7 +241,8 @@ function WorkspaceKeys({
               <Button
                 variant="primary"
                 type="submit"
-                icon={<Plus />}
+                icon={<Plus aria-hidden />}
+                className="max-sm:h-10"
                 loading={busy}
                 disabled={
                   !name.trim() ||
@@ -306,7 +286,7 @@ function WorkspaceKeys({
                 {items.map((item) => (
                   <li
                     key={item.id}
-                    className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
+                    className="flex items-start gap-3 py-4 first:pt-0 last:pb-0 sm:items-center"
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -329,7 +309,8 @@ function WorkspaceKeys({
                     </div>
                     <Button
                       size="sm"
-                      className="self-start"
+                      variant="ghost"
+                      className="hover:text-danger focus-visible:text-danger max-sm:h-10"
                       aria-label={`Revoke ${item.name} (${item.id.slice(0, 12)})`}
                       disabled={busy || issued !== null}
                       onClick={() => setAsking(item)}
