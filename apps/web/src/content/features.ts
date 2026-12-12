@@ -684,14 +684,6 @@ const RAW = [
     "guides/how-to-run-container-workflows",
     "demo"
   ),
-  f(
-    "container-tasks",
-    "app-platform",
-    "Container tasks from jobs",
-    "Send a bounded task to a container through the queue and keep the result.",
-    "guides/how-to-run-container-workflows",
-    "planned"
-  ),
   // Observability & ops
   f(
     "product-analytics",
@@ -745,66 +737,10 @@ const RAW = [
     "planned"
   ),
   f(
-    "approval-inbox",
-    "agents-mcp",
-    "Approval inbox for agent actions",
-    "An agent proposes a risky change; a person approves or rejects it, and can undo it.",
-    "roadmap",
-    "planned"
-  ),
-  f(
-    "realtime-updates",
-    "app-platform",
-    "Real-time updates",
-    "Lists, comments and notifications update live, with presence.",
-    "roadmap",
-    "planned"
-  ),
-  f(
-    "onboarding",
-    "workspaces-billing-admin",
-    "Onboarding",
-    "A first-run checklist, empty states and sample data for a new workspace.",
-    "roadmap",
-    "planned"
-  ),
-  f(
-    "in-app-agents",
-    "agents-mcp",
-    "In-app agents",
-    "Agents that run inside the app on its data and tools, with the same tools and permissions.",
-    "roadmap",
-    "planned"
-  ),
-  f(
-    "agentic-development",
-    "developer-experience",
-    "Better agent skills and processes",
-    "Sharper skills, the orchestrator, implementer and reviewer workflow, and briefs.",
-    "roadmap",
-    "planned"
-  ),
-  f(
     "feedback",
     "app-platform",
     "Feedback",
     "A Send feedback box with an optional screenshot, read in the admin portal and over MCP.",
-    "roadmap",
-    "planned"
-  ),
-  f(
-    "pwa",
-    "app-platform",
-    "Installable app with push",
-    "Install the app and get web push notifications.",
-    "roadmap",
-    "planned"
-  ),
-  f(
-    "announcements-maintenance",
-    "workspaces-billing-admin",
-    "Announcements and maintenance mode",
-    "An admin banner for everyone, and a read-only maintenance mode.",
     "roadmap",
     "planned"
   ),
@@ -981,47 +917,6 @@ export const ROADMAP: readonly RoadmapItem[] = [
     ],
   },
   {
-    feature: "approval-inbox",
-    points: [
-      "An agent proposes a risky change",
-      "A person approves or rejects",
-      "Approved changes can be undone",
-    ],
-  },
-  {
-    feature: "realtime-updates",
-    points: [
-      "Live lists",
-      "Live comments",
-      "Live notifications",
-      "Presence",
-      "Durable Objects WebSockets",
-    ],
-  },
-  {
-    feature: "onboarding",
-    points: ["First-run checklist", "Empty states", "Sample data"],
-  },
-  {
-    feature: "in-app-agents",
-    points: [
-      "A workspace assistant",
-      "Scheduled and background agents",
-      "Cloudflare Agents SDK",
-      "Same MCP tools and permissions",
-      "Risky actions need approval",
-    ],
-  },
-  {
-    feature: "agentic-development",
-    points: [
-      "Better skills in .claude/",
-      "Orchestrator, implementer, reviewer",
-      "Briefs",
-      "Daily dependency and audit agent",
-    ],
-  },
-  {
     feature: "feedback",
     points: [
       "Send feedback in the app",
@@ -1029,14 +924,6 @@ export const ROADMAP: readonly RoadmapItem[] = [
       "In the admin portal",
       "Agents read it over MCP",
     ],
-  },
-  {
-    feature: "pwa",
-    points: ["Installable", "Web push notifications"],
-  },
-  {
-    feature: "announcements-maintenance",
-    points: ["Admin banner", "Read-only maintenance mode"],
   },
 ];
 

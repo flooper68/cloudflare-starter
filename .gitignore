@@ -13,3 +13,6 @@ storybook-static/
 .dev.vars
 # Git worktrees created by agents (each is a full checkout)
 .claude/worktrees/
+
+# Local Playwright MCP captures
+.playwright-mcp/
