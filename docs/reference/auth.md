@@ -1,6 +1,6 @@
 # Sign-in reference
 
-::reviewed{date="2026-11-09"}
+::reviewed{date="2026-12-12"}
 
 The detail behind [the guide](../guides/how-to-setup-auth.md) on sign-in: read it when the guide is not enough.
 
@@ -14,6 +14,8 @@ The detail behind [the guide](../guides/how-to-setup-auth.md) on sign-in: read i
 - tRPC: `protectedProcedure` refuses requests without a user (`UNAUTHORIZED`); `workspaceProcedure` also resolves the user's workspace and role.
 - Database hooks: `user.create.before` applies the sign-up policy (`enforceSignUpPolicy`), `user.create.after` gives the new user their workspace; deletion (`user.deleteUser.beforeDelete` and `user.delete.before`) runs the common privacy preflight, including the last-owner and sole-active-admin rules, before any cleanup, and the after-delete hook completes the minimal erasure ledger ([how-to-configure-workspaces.md](../guides/how-to-configure-workspaces.md), [erasure rules](data-privacy.md#erasure-and-retained-data)).
 - Account security: the two-factor and passkey plugins and the session-assurance plugin in [server/auth-security.ts](../../apps/web/src/server/auth-security.ts) ([how-to-configure-account-security.md](../guides/how-to-configure-account-security.md)).
+
+The Worker caches only successfully initialized Better Auth instances per environment. Overlapping cold requests can each perform the initial D1 lookup. A cancelled request cannot leave another waiting for its unfinished initialization.
 
 Pages:
 

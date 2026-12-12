@@ -1,17 +1,10 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { AUTH_CONTEXT_STALL_MS, getAuth, readyAuth } from "@/server/auth";
-import type { AppEnv } from "@/server/env";
+import { createAuthCache, getAuth, readyAuth } from "@/server/auth";
 
 import { env } from "./helpers";
 
-// Better Auth's `auth.$context` is one promise per isolate, created by the first request
-// that calls getAuth and awaited by every later one. Building it queries D1 (the OAuth
-// provider plugin's init). In Workers that query belongs to the first request: when that
-// request ends early its I/O is cancelled and the promise never settles. Better Auth
-// 1.7.14 has no option to build the context eagerly or per request, so getAuth replaces an
-// instance whose context has not settled after AUTH_CONTEXT_STALL_MS.
-
+// Simulate requests whose D1 initialization is stalled or rejected after navigation.
 const never = () => new Promise<never>(() => {});
 
 /** D1 whose queries never answer while `hanging()` is true, as for a cancelled request. */
@@ -44,75 +37,82 @@ function settlesWithin(promise: Promise<unknown>, ms: number) {
   ]);
 }
 
-afterEach(() => {
-  vi.useRealTimers();
-});
-
-describe("getAuth and Better Auth's shared context", () => {
-  it("building the context waits on D1 (why a stalled build must be replaced)", async () => {
-    const stalledEnv: AppEnv = {
-      ...env,
-      DB: switchableD1(env.DB, () => true),
-    };
+describe("Better Auth initialization across Worker requests", () => {
+  it("building the context waits on D1", async () => {
+    const stalledEnv = { ...env, DB: switchableD1(env.DB, () => true) };
     expect(await settlesWithin(getAuth(stalledEnv).$context, 1_000)).toBe(
       false
     );
   });
 
-  it("replaces an instance whose context has not settled after the stall window", async () => {
+  it("never shares a pending context, even within the former stall window", async () => {
     let hanging = true;
-    const isolated: AppEnv = {
-      ...env,
-      DB: switchableD1(env.DB, () => hanging),
-    };
-    vi.useFakeTimers({ toFake: ["Date"] });
-    const first = getAuth(isolated);
-    expect(await settlesWithin(first.$context, 200)).toBe(false);
-
-    // Within the window the same instance is served.
-    vi.setSystemTime(Date.now() + AUTH_CONTEXT_STALL_MS - 1_000);
-    expect(getAuth(isolated)).toBe(first);
-
-    // After it, the next request builds a new one, which settles.
-    hanging = false;
-    vi.setSystemTime(Date.now() + 2_000);
-    const second = getAuth(isolated);
-    expect(second).not.toBe(first);
-    expect(await settlesWithin(second.$context, 5_000)).toBe(true);
-
-    // A settled instance is kept, however old.
-    vi.setSystemTime(Date.now() + 10 * AUTH_CONTEXT_STALL_MS);
-    expect(getAuth(isolated)).toBe(second);
-  });
-
-  it("a request arriving while another request's build is stuck builds its own and answers", async () => {
-    // The production QA run: a page and an avatar upload hung for minutes after the
-    // request that started the build had been aborted by a navigation.
-    let hanging = true;
-    const isolated: AppEnv = {
-      ...env,
-      DB: switchableD1(env.DB, () => hanging),
-    };
+    const isolated = { ...env, DB: switchableD1(env.DB, () => hanging) };
     const stuck = getAuth(isolated);
     expect(await settlesWithin(stuck.$context, 200)).toBe(false);
-
-    // D1 answers again, but the stuck build's query never will.
     hanging = false;
-    const ready = readyAuth(isolated, 200);
+    const next = getAuth(isolated);
+    expect(next).not.toBe(stuck);
+    expect(await settlesWithin(next.$context, 5_000)).toBe(true);
+    expect(getAuth(isolated)).toBe(next);
+  });
+
+  it("a second request finishes while the previous request is stuck", async () => {
+    let hanging = true;
+    const isolated = { ...env, DB: switchableD1(env.DB, () => hanging) };
+    const stuck = getAuth(isolated);
+    expect(await settlesWithin(stuck.$context, 200)).toBe(false);
+    hanging = false;
+    const ready = readyAuth(isolated);
     expect(await settlesWithin(ready, 5_000)).toBe(true);
     const auth = await ready;
     expect(auth).not.toBe(stuck);
     expect(await auth.api.getSession({ headers: new Headers() })).toBeNull();
-
-    // The rest of the request (tRPC, gateways) gets the built instance, not the stuck one.
     expect(getAuth(isolated)).toBe(auth);
-    expect(await readyAuth(isolated, 200)).toBe(auth);
+    expect(await readyAuth(isolated)).toBe(auth);
   });
 
-  it("readyAuth serves a built instance without building another", async () => {
-    const isolated: AppEnv = { ...env };
+  it("leaves a rejected context with its caller, then caches the first success", async () => {
+    // A real plugin may recover from a database error. Simulate the runtime
+    // rejecting the whole context rather than a single plugin query.
+    let failing = true;
+    const lookup = createAuthCache(() => ({
+      $context: failing
+        ? Promise.reject(new Error("request ended"))
+        : Promise.resolve({}),
+    }));
+    const first = lookup(env);
+    await expect(first.$context).rejects.toThrow("request ended");
+    failing = false;
+    const next = lookup(env);
+    expect(next).not.toBe(first);
+    await next.$context;
+    expect(lookup(env)).toBe(next);
+  });
+
+  it("does not replace a successful build when a slower request finishes", async () => {
+    let finish!: () => void;
+    const slow = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    let cold = true;
+    const lookup = createAuthCache(() => ({
+      $context: cold ? slow : Promise.resolve(),
+    }));
+    const earlier = lookup(env);
+    cold = false;
+    const later = lookup(env);
+    await later.$context;
+    finish();
+    await earlier.$context;
+    expect(lookup(env)).toBe(later);
+  });
+
+  it("reuses completed contexts only within the same environment", async () => {
+    const isolated = { ...env };
     const first = await readyAuth(isolated);
-    expect(await readyAuth(isolated, 1)).toBe(first);
+    expect(await readyAuth(isolated)).toBe(first);
     expect(getAuth(isolated)).toBe(first);
+    expect(await readyAuth({ ...isolated })).not.toBe(first);
   });
 });
