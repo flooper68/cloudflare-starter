@@ -21,8 +21,8 @@
     "docs:screenshots": "playwright test -c playwright.screens.config.ts; status=$?; biome format --write ../../docs/images/screens/manifest.json > /dev/null; exit $status"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "14.4.6",
-    "@astrojs/react": "7.1.1",
+    "@astrojs/cloudflare": "14.4.11",
+    "@astrojs/react": "7.1.10",
     "@better-auth/mcp": "1.7.14",
     "@better-auth/oauth-provider": "1.7.14",
     "@better-auth/passkey": "1.7.14",
@@ -46,7 +46,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@astrojs/markdown-satteri": "0.4.5",
+    "@astrojs/markdown-satteri": "0.4.10",
     "@astrojs/sitemap": "3.7.4",
     "@axe-core/playwright": "4.14.0",
     "@better-auth/utils": "0.5.1",
