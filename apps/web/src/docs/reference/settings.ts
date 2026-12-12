@@ -68,6 +68,14 @@ export const SETTINGS: readonly Setting[] = [
     doc: "docs/start/deploy.md",
   },
   {
+    name: "OUTGOING_WEBHOOK_URLS",
+    group: "Core",
+    kind: "var",
+    description:
+      "Optional list of up to five approved HTTPS receiver URLs separated by commas. Without it only the simulator is available.",
+    doc: "docs/features/webhooks.md",
+  },
+  {
     name: "APP_URL",
     group: "Core",
     kind: "var",

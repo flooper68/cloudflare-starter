@@ -62,6 +62,7 @@ const WORKSPACE_ROUTERS = [
   "workspace",
   "flags",
   "trash",
+  "webhooks",
   "notes",
   "containerRuns",
 ] as const;
@@ -84,11 +85,20 @@ const WORKSPACE_SCOPED_FEATURES = [
   "files",
   "notes",
   "trash",
+  "webhooks",
   "workspaces",
 ] as const;
 
 /** Files in those features that are not actor use cases, with the reason. */
 const NO_ACTOR_FILES: Readonly<Record<string, string>> = {
+  "webhooks/deliver-webhook.ts":
+    "Queue handler resolves the endpoint from the delivery and workspace IDs.",
+  "webhooks/maintain-webhooks.ts":
+    "Hourly retention and requeuing of unprocessed deliveries.",
+  "webhooks/dispatch-webhooks.ts":
+    "Queues durable delivery intents from authorized mutations or the recovery job.",
+  "webhooks/signing.ts":
+    "Pure signing helper used by both the owner and the queue worker.",
   "api-keys/authenticate-api-key.ts":
     "Resolves the actor from the credential before a workspace procedure runs.",
   "files/remember-upload-cleanup.ts":

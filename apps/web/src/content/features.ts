@@ -649,6 +649,13 @@ const RAW = [
     "features/jobs-and-email"
   ),
   f(
+    "outgoing-webhooks",
+    "app-platform",
+    "Outgoing webhooks",
+    "Signed note events with retries, delivery history and a local simulator.",
+    "features/webhooks"
+  ),
+  f(
     "scheduled-tasks",
     "app-platform",
     "Scheduled tasks",
@@ -733,15 +740,6 @@ const RAW = [
     "Feedback",
     "Send a message and optional screenshot. Admins can read messages in the portal and over MCP.",
     "features/feedback"
-  ),
-  // Next on the roadmap: planned, not built (ROADMAP below has the order)
-  f(
-    "outgoing-webhooks",
-    "app-platform",
-    "Outgoing webhooks",
-    "Signed events to your endpoints, delivered through the queue with retries.",
-    "roadmap",
-    "planned"
   ),
 ] as const;
 
@@ -904,18 +902,7 @@ export const FLOWS: readonly MapFlow[] = [
 ];
 
 /** What comes next, in order: the public roadmap (/docs/roadmap/, the home page). */
-export const ROADMAP: readonly RoadmapItem[] = [
-  {
-    feature: "outgoing-webhooks",
-    points: [
-      "Endpoints subscribed to events",
-      "Standard Webhooks signing",
-      "Secret rotation",
-      "Queue retries and a dead-letter queue",
-      "Delivery log, redeliver, test event",
-    ],
-  },
-];
+export const ROADMAP: readonly RoadmapItem[] = [];
 
 /** The site URL of a docs slug. */
 export function docsHref(slug: string): string {

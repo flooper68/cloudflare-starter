@@ -70,7 +70,7 @@
 
 <!-- generated:features -->
 
-62 built, 1 demo, 1 planned.
+63 built, 1 demo, 0 planned.
 
 **Agent-native**
 
@@ -85,15 +85,11 @@
 
 **Everything a full app needs**
 
-- [App platform](https://starter.flooper.me/docs/features/notes/): Notes, the example feature · Command palette · Notifications · Email · File storage · Background jobs · Scheduled tasks · Feature flags · Typed API and a REST example · Containers _(demo)_ · Feedback
+- [App platform](https://starter.flooper.me/docs/features/notes/): Notes, the example feature · Command palette · Notifications · Email · File storage · Background jobs · Outgoing webhooks · Scheduled tasks · Feature flags · Typed API and a REST example · Containers _(demo)_ · Feedback
 
 **Infra solved**
 
 - [Observability & ops](https://starter.flooper.me/docs/features/observability/): Product analytics · Cookieless web analytics · Logs and error reports · Metrics and traces · Health checks · 30-day database restore
-
-**[Planned](docs/roadmap.md)**
-
-Outgoing webhooks
 
 <!-- /generated:features -->
 

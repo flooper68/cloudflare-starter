@@ -316,7 +316,6 @@ export {
   SettingsSection,
   type SettingsSectionProps,
 } from "../components/patterns/settings-page";
-
 export {
   TaskBoard,
   type TaskBoardProps,
@@ -344,6 +343,10 @@ export {
   type EmailVerifiedState,
   type ResendResult,
 } from "../components/patterns/verify-email-card";
+export {
+  WebhookDeliveries,
+  type WebhookDeliveriesProps,
+} from "../components/patterns/webhook-deliveries";
 export {
   type WorkspaceOption,
   WorkspaceSwitcher,

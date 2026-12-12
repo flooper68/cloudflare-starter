@@ -111,3 +111,23 @@ test("Tasks: the sample board, the list view, and sample data that starts over o
   await page.reload();
   await expect(page.getByText("6 of 6 tasks")).toBeVisible();
 });
+
+test("Webhooks: queue a simulated event, check the result and remove the subscription", async () => {
+  await open(page, "/app/settings/webhooks");
+  await expect(page.getByRole("combobox", { name: "Receiver" })).toHaveText(
+    "Simulator"
+  );
+  await page.getByRole("button", { name: "Add webhook" }).click();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await page.getByRole("button", { name: "Send test" }).click();
+  const history = page.getByRole("list", { name: "Recent deliveries" });
+  await expect(history.getByText("simulated").first()).toBeVisible({
+    timeout: 60000,
+  });
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Remove", exact: true })
+    .click();
+  await expect(page.getByRole("button", { name: "Add webhook" })).toBeVisible();
+});

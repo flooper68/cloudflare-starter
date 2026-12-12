@@ -98,6 +98,11 @@ describe("mutationPolicy", () => {
     );
   });
 
+  it("counts manual webhook deliveries against the outbound budget", () => {
+    expect(mutationPolicy("webhooks.test")).toBe("invitation.send");
+    expect(mutationPolicy("webhooks.redeliver")).toBe("invitation.send");
+  });
+
   it("falls back to mutation.user", () => {
     expect(mutationPolicy("queue.enqueueHello")).toBe("mutation.user");
   });

@@ -790,7 +790,7 @@ index 7edac15..20b537c 100644
 @@ -16,3 +16,2 @@ import * as privacySchema from "./privacy/privacy.schema";
  import * as productAnalyticsSchema from "./product-analytics/product-analytics.schema";
 -import * as qaSchema from "./qa/qa.schema";
- import * as workspacesSchema from "./workspaces/workspaces.schema";
+ import * as outgoingWebhooksSchema from "./webhooks/webhooks.schema";
 @@ -31,3 +30,2 @@ export const schema = {
    ...productAnalyticsSchema,
 -  ...qaSchema,

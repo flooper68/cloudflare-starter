@@ -63,6 +63,7 @@ describe("cron handler", () => {
         type: "privacy.purge-exports",
         data: { asOf: "2026-10-28T03:17:00.000Z" },
       }),
+      expect.objectContaining({ type: "webhooks.maintain", data: {} }),
     ]);
   });
   it("storage.reconcile enqueues the explicit report or delete mode and off enqueues nothing", async () => {

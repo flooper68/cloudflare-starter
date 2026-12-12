@@ -37,6 +37,7 @@ What each part does for you, with a screenshot, how to switch it on and how to u
 | [features/privacy.md](features/privacy.md)                 | you handle exports, account deletion, the trash and the audit log                       |
 | [features/notes.md](features/notes.md)                     | you build your own feature on the example one                                           |
 | [features/command-palette.md](features/command-palette.md) | you add a page or make records searchable from ⌘K                                       |
+| [features/webhooks.md](features/webhooks.md)               | you subscribe a receiver to signed events, test or redeliver a webhook                  |
 | [features/jobs-and-email.md](features/jobs-and-email.md)   | you do work in the background, on a schedule, or send email                             |
 | [features/files.md](features/files.md)                     | you store uploads                                                                       |
 | [features/observability.md](features/observability.md)     | you watch logs, metrics, health checks and product analytics                            |

@@ -23,6 +23,7 @@ export const API_TEST_BINDINGS = {
   BETTER_AUTH_SECRET: "api-test-secret-0123456789abcdefghij",
   AUTH_EMAIL_PASSWORD: "true",
   AUTH_REQUIRE_EMAIL_VERIFICATION: "false",
+  OUTGOING_WEBHOOK_URLS: "",
   GOOGLE_CLIENT_ID: "",
   GOOGLE_CLIENT_SECRET: "",
   EMAIL_FROM: "noreply@example.test",

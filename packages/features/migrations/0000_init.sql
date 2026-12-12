@@ -564,6 +564,37 @@ CREATE TABLE `qa_outbox` (
 --> statement-breakpoint
 CREATE INDEX `qa_outbox_recipient_idx` ON `qa_outbox` (`recipient`,`created_at`);--> statement-breakpoint
 CREATE INDEX `qa_outbox_created_at_idx` ON `qa_outbox` (`created_at`);--> statement-breakpoint
+CREATE TABLE `webhook_deliveries` (
+	`id` text PRIMARY KEY NOT NULL,
+	`workspace_id` text NOT NULL,
+	`endpoint_id` text NOT NULL,
+	`event_id` text NOT NULL,
+	`event` text NOT NULL,
+	`note_id` text,
+	`occurred_at` integer NOT NULL,
+	`created_at` integer NOT NULL,
+	`status` text DEFAULT 'queued' NOT NULL,
+	`attempts` integer DEFAULT 0 NOT NULL,
+	`http_status` integer,
+	FOREIGN KEY (`workspace_id`) REFERENCES `workspaces`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`endpoint_id`) REFERENCES `webhook_endpoints`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE INDEX `webhook_history` ON `webhook_deliveries` (`workspace_id`,`created_at`);--> statement-breakpoint
+CREATE INDEX `webhook_endpoint` ON `webhook_deliveries` (`endpoint_id`);--> statement-breakpoint
+CREATE INDEX `webhook_retention` ON `webhook_deliveries` (`created_at`);--> statement-breakpoint
+CREATE INDEX `webhook_pending` ON `webhook_deliveries` (`status`,`created_at`);--> statement-breakpoint
+CREATE TABLE `webhook_endpoints` (
+	`id` text PRIMARY KEY NOT NULL,
+	`workspace_id` text NOT NULL,
+	`url` text NOT NULL,
+	`events` text NOT NULL,
+	`key_version` text NOT NULL,
+	`created_at` integer NOT NULL,
+	FOREIGN KEY (`workspace_id`) REFERENCES `workspaces`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `webhook_destination` ON `webhook_endpoints` (`workspace_id`,`url`);--> statement-breakpoint
 CREATE TABLE `workspace_invitations` (
 	`id` text PRIMARY KEY NOT NULL,
 	`workspace_id` text NOT NULL,
