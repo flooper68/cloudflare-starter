@@ -70,7 +70,7 @@
 
 <!-- generated:features -->
 
-61 built, 1 demo, 10 planned.
+61 built, 1 demo, 2 planned.
 
 **Agent-native**
 
@@ -93,7 +93,7 @@
 
 **[Planned](docs/roadmap.md)**
 
-Container tasks from jobs · Outgoing webhooks · Approval inbox for agent actions · Real-time updates · Onboarding · In-app agents · Better agent skills and processes · Feedback · Installable app with push · Announcements and maintenance mode
+Outgoing webhooks · Feedback
 
 <!-- /generated:features -->
 

@@ -23,6 +23,8 @@ CLOUDFLARE_ACCOUNT_ID in each environment with gh. Ask before each change.
 3. **Two secrets per environment:** `gh secret set CLOUDFLARE_API_TOKEN --env production` and `gh secret set CLOUDFLARE_ACCOUNT_ID --env production` (prompted, never `--body`).
    :::
 
+The workflow checks both secrets before building and accepts production deployments only from `main`.
+
 Then deploy: **Actions › Deploy › Run workflow**, or `gh workflow run deploy.yml -f environment=staging`. It verifies, migrates the remote database and deploys; the smoke suite runs after it.
 
 :::gotcha{title="The workflow sets no Worker secrets"}

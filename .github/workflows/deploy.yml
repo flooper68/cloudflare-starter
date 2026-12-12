@@ -36,6 +36,19 @@ jobs:
     env:
       DEPLOY_ENV: ${{ inputs.environment }}
     steps:
+      - name: Check deployment prerequisites
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ "$DEPLOY_ENV" = production ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Production deploys require main."
+            exit 1
+          fi
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Configure CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID for $DEPLOY_ENV. See docs/guides/how-to-setup-ci.md."
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
 
