@@ -338,7 +338,7 @@ Mail: **Your password was changed** or security notices only if those actions ar
 Guide: [how-to-setup-product-analytics.md](../../../../docs/guides/how-to-setup-product-analytics.md). As the QA admin; read-only.
 
 1. On `/admin/analytics`, check the funnel at 7 days, 30 days and 24 hours. Wait for the report timestamp to reflect each period. The public starter must return the funnel. Other deployments can show "Analytics are not connected" with the missing settings.
-2. Switch to 24 hours: the URL says `?days=1`; Back returns to 7 days.
+2. Switch from 30 days to 24 hours. The URL shows `?days=1`. Back returns to 30 days.
 3. Open `/` and `/docs/` in an automated browser: no request to `/api/site-events` (automated browsers are left out); in a normal browser one batch per page view, `204`.
 4. QA accounts (`@QA_EMAIL_DOMAIN`) appear in no funnel count: their actions write no product events.
 
