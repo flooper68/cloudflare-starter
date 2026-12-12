@@ -28,6 +28,8 @@ What changed in each release of the starter, for people evaluating it or buildin
 
 ### Changed
 
+- The dashboard gives checklist actions more room on phones. Navigation highlights the active page and offers larger touch targets. Sign-in fields wait for the page to become interactive, and the command palette saves theme changes even when preferences were unavailable at startup.
+
 - The v1 roadmap now focuses on workspace API keys, outgoing webhooks and in-app feedback, followed by a UX review and visual polish. Production deployments from GitHub Actions require `main` and check for both Cloudflare secrets before building. Smoke tests now enforce all six response headers and both health endpoints.
 
 - **The Web Analytics beacon works under the strict policy.** With `WEB_ANALYTICS=cloudflare` the page policy now allows exactly the beacon script and its report endpoint instead of both Cloudflare Insights origins, and the prerendered pages' `<meta>` policy allows the beacon too, so it runs on the landing page and the docs ([security-headers.md](docs/reference/security-headers.md#page-policy)).

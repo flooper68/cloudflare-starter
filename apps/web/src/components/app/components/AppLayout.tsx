@@ -153,7 +153,7 @@ export function AppLayout() {
           }
         />
         <div className="flex-1 overflow-y-auto">
-          <div className="mx-auto flex max-w-5xl flex-col gap-8 px-6 py-8">
+          <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-5 sm:px-6 sm:py-8">
             {pathname.startsWith("/app/settings") ||
             pathname === "/app/feedback" ? (
               <Outlet />

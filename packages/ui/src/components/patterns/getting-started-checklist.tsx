@@ -36,11 +36,11 @@ export function GettingStartedChecklist({
 }: GettingStartedChecklistProps) {
   const done = steps.filter((step) => step.done).length;
   return (
-    <Card className={cn("space-y-4", className)}>
+    <Card className={cn("space-y-1 sm:p-5", className)}>
       <CardHeader>
         <div className="flex items-baseline justify-between gap-3">
           <CardTitle>{title}</CardTitle>
-          <span className="text-xs text-fg-muted">
+          <span className="shrink-0 rounded-full bg-accent-subtle px-2.5 py-1 text-xs font-medium tabular-nums text-accent-text">
             {done} of {steps.length} done
           </span>
         </div>
@@ -58,7 +58,10 @@ export function GettingStartedChecklist({
       <CardContent>
         <ol className="divide-y divide-line" aria-label={title}>
           {steps.map((step) => (
-            <li key={step.id} className="flex items-start gap-3 py-3">
+            <li
+              key={step.id}
+              className="grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-2 py-3 last:pb-0 sm:grid-cols-[auto_1fr_auto] sm:py-4"
+            >
               <span
                 className={cn(
                   "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border [&_svg]:size-3",
@@ -70,11 +73,11 @@ export function GettingStartedChecklist({
               >
                 <Check />
               </span>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 [overflow-wrap:anywhere]">
                 <p
                   className={cn(
                     "text-sm font-medium",
-                    step.done ? "text-fg-muted line-through" : "text-fg"
+                    step.done ? "text-fg-muted" : "text-fg"
                   )}
                 >
                   {step.title}
@@ -82,10 +85,14 @@ export function GettingStartedChecklist({
                     {step.done ? " (done)" : " (to do)"}
                   </span>
                 </p>
-                <p className="text-xs text-fg-muted">{step.description}</p>
+                <p className="mt-0.5 text-sm leading-5 text-fg-muted">
+                  {step.description}
+                </p>
               </div>
               {!step.done && step.action ? (
-                <div className="shrink-0">{step.action}</div>
+                <div className="col-start-2 self-center sm:col-start-3 max-sm:[&_a]:min-h-10 max-sm:[&_button]:min-h-10">
+                  {step.action}
+                </div>
               ) : null}
             </li>
           ))}

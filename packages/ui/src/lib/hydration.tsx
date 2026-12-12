@@ -10,7 +10,7 @@ import {
  * A server-rendered island looks ready before it is: its buttons are in the HTML while
  * the JavaScript downloads and React hydrates, and a click in that window does nothing
  * (the browser has no handler yet, or React drops it mid-hydration). Inside a
- * `HydrationGate`, `Button` and `Checkbox` render `disabled` with `aria-busy` and
+ * `HydrationGate`, `Button`, `Input` and `Checkbox` render `disabled` with `aria-busy` and
  * `data-hydrating` until React has committed the island, so they neither look nor act
  * ready early, and a disabled submit button also blocks the browser's own form
  * submission (Enter in a field), which would send the fields in the URL. A click then
