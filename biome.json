@@ -28,6 +28,7 @@
       "!**/playwright-report",
       "!**/test-results",
       "!**/tmp",
+      "!.playwright-mcp",
       "!.claude/worktrees"
     ]
   },

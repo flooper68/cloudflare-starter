@@ -129,6 +129,11 @@ describe("feature data", () => {
   });
 
   it("puts only planned features on the roadmap, each once, with a few points", () => {
+    expect(ROADMAP.map((item) => item.feature).sort()).toEqual(
+      FEATURES.filter((item) => item.status === "planned")
+        .map((item) => item.id)
+        .sort()
+    );
     expect(unique(ROADMAP.map((item) => item.feature))).toBe(true);
     for (const item of roadmap()) {
       // Never claim built: a feature that ships leaves the roadmap.

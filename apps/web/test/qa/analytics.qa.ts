@@ -35,9 +35,21 @@ test("the Analytics page shows the funnel or the settings to set, never an error
   await expect(admin.getByRole("button", { name: /try again/i })).toHaveCount(
     0
   );
+  if (
+    process.env.QA_BASE_URL &&
+    new URL(process.env.QA_BASE_URL).hostname === "starter.flooper.me"
+  ) {
+    await expect(funnel).toBeVisible();
+  }
   if (await funnel.isVisible()) {
+    await expect(admin.getByText(/^Last 7 days, as of/)).toBeVisible();
+    await admin.getByRole("radio", { name: "30 days" }).click();
+    await expect(admin).toHaveURL(/\/admin\/analytics\?days=30$/);
+    await expect(admin.getByText(/^Last 30 days, as of/)).toBeVisible();
+    await expect(funnel.getByText("Visits", { exact: true })).toBeVisible();
     await admin.getByRole("radio", { name: "24 hours" }).click();
     await expect(admin).toHaveURL(/\/admin\/analytics\?days=1$/);
+    await expect(admin.getByText(/^Last 24 hours, as of/)).toBeVisible();
     await expect(funnel).toBeVisible();
   }
 });
