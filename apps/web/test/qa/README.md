@@ -277,6 +277,7 @@ Guides: [how-to-use-settings.md](../../../../docs/guides/how-to-use-settings.md)
 3. Settings → Security: sessions lists this browser context and a second one A signed in from; revoke the other one (that context is signed out on its next request).
 4. Connected accounts: lists the email/password method (and Google if it is enabled for the environment).
 5. Settings → Appearance: dark, light and system theme; the change persists after a reload.
+6. Settings → API keys on a new owner account shows no keys. Enter a name and confirm creation is enabled without issuing a production credential.
 
 Expected: the header avatar and name update at once; an oversize or non-image avatar is refused.
 Mail: **Confirm email change** (to the current address), then **Verify your email** (to the new address).

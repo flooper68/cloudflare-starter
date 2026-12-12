@@ -175,6 +175,8 @@ async function routeAppRequest(
         pathname.startsWith(AUTH_BASE_PATH) ||
         pathname.startsWith(MEDIA_PATH) ||
         pathname.startsWith("/.well-known/") ||
+        (pathname.startsWith("/api/trpc/") &&
+          context.request.headers.has("authorization")) ||
         pathname === MCP_PATH ||
         pathname === CSP_REPORT_PATH ||
         pathname === SITE_EVENTS_PATH

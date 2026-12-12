@@ -269,6 +269,21 @@ CREATE TABLE `user_settings` (
 );
 --> statement-breakpoint
 CREATE INDEX `user_settings_avatar_key_idx` ON `user_settings` (`avatar_key`);--> statement-breakpoint
+CREATE TABLE `workspace_api_keys` (
+	`id` text PRIMARY KEY NOT NULL,
+	`workspace_id` text NOT NULL,
+	`user_id` text NOT NULL,
+	`name` text NOT NULL,
+	`scope` text NOT NULL,
+	`token_hash` text NOT NULL,
+	`factor_verified` integer NOT NULL,
+	`created_at` integer NOT NULL,
+	`expires_at` integer NOT NULL,
+	FOREIGN KEY (`workspace_id`,`user_id`) REFERENCES `workspace_members`(`workspace_id`,`user_id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `workspace_api_keys_token_hash_unique` ON `workspace_api_keys` (`token_hash`);--> statement-breakpoint
+CREATE INDEX `workspace_api_keys_expiry_idx` ON `workspace_api_keys` (`workspace_id`,`expires_at`);--> statement-breakpoint
 CREATE TABLE `audit_events` (
 	`id` text PRIMARY KEY NOT NULL,
 	`occurred_at` integer NOT NULL,

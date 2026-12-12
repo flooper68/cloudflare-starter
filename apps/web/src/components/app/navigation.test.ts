@@ -121,6 +121,7 @@ describe("the app's navigation source", () => {
       "settings-connected-agents",
       "settings-privacy",
       "settings-workspace",
+      "settings-api-keys",
       "demos",
       "upload-demo",
       "queue-demo",

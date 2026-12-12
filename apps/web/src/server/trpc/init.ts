@@ -4,6 +4,8 @@ import {
   type AdminActor,
   type AdminAuthGateway,
   type AnalyticsReadSettings,
+  type ApiKeyGrant,
+  apiKeyAllows,
   type BillingGate,
   type BillingProvider,
   type Clock,
@@ -33,6 +35,7 @@ import {
   ReauthRequiredError,
   type RequestContext,
   recordFeatureTried,
+  requirePermission,
   resolveActor,
   SecondFactorRequiredError,
   type Tracer,
@@ -97,6 +100,7 @@ export interface Context {
   } | null;
   /** The cookie session of a web request; null for MCP calls and anonymous requests. */
   readonly session: SessionInfo | null;
+  readonly apiKey?: ApiKeyGrant;
   readonly authSessionId?: string | null;
   /** The OAuth client (`azp`) of an MCP call's access token; absent for web requests. */
   readonly agentClientId?: string | null;
@@ -264,6 +268,15 @@ export const publicProcedure = t.procedure
   .use(instrument)
   .use(reportInternalErrors)
   .use(mapDomainErrors)
+  .use(({ ctx, path, next }) => {
+    // Default-deny on the shared base, including public, admin and future procedures.
+    if (ctx.apiKey && !apiKeyAllows(ctx.apiKey.scope, path))
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "This API key does not allow this action.",
+      });
+    return next();
+  })
   .use(limitMutations)
   .use(recordFeatureTrials);
 
@@ -281,7 +294,8 @@ export const signedInProcedure = publicProcedure.use(({ ctx, next }) => {
 /** Every protected procedure validates current, user-bound assurance, not cached enrollment. */
 export const protectedProcedure = signedInProcedure.use(
   async ({ ctx, next }) => {
-    if (ctx.config.security.mode === "off") return next();
+    // An API key is an independent credential checked against current policy at authentication.
+    if (ctx.apiKey || ctx.config.security.mode === "off") return next();
     const state = await getSecurityState(ctx, {
       userId: ctx.user.id,
       sessionId: ctx.authSessionId ?? ctx.session?.id,
@@ -325,11 +339,21 @@ export const workspaceProcedure = protectedProcedure
   .meta({ scope: "workspace" })
   .input(workspaceInput)
   .use(async ({ ctx, input, next }) => {
+    if (
+      ctx.apiKey &&
+      input.workspaceId !== undefined &&
+      input.workspaceId !== ctx.apiKey.workspaceId
+    )
+      throw new TRPCError({
+        code: "NOT_FOUND",
+        message: "Workspace not found",
+      });
     const actor: Actor = await resolveActor(ctx, {
       userId: ctx.user.id,
       mode: ctx.config.workspaces.mode,
-      workspaceId: input.workspaceId,
+      workspaceId: ctx.apiKey?.workspaceId ?? input.workspaceId,
     });
+    if (ctx.apiKey) requirePermission(actor, "apiKeys.manage");
     // Logs and error reports of this procedure name the workspace it acted in.
     const requestContext = {
       ...ctx.requestContext,

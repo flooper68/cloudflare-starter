@@ -728,15 +728,14 @@ const RAW = [
     "Roll the database back to any minute in 30 days.",
     "features/observability"
   ),
-  // Next on the roadmap: planned, not built (ROADMAP below has the order)
   f(
     "api-keys",
     "agents-mcp",
     "API keys",
-    "Per-workspace keys for scripts, CI and server-to-server calls, on the API and MCP.",
-    "roadmap",
-    "planned"
+    "Give a script or MCP client expiring read or write access to one workspace’s notes.",
+    "guides/how-to-use-api-keys"
   ),
+  // Next on the roadmap: planned, not built (ROADMAP below has the order)
   f(
     "outgoing-webhooks",
     "app-platform",
@@ -971,16 +970,6 @@ export const FLOWS: readonly MapFlow[] = [
 
 /** What comes next, in order: the public roadmap (/docs/roadmap/, the home page). */
 export const ROADMAP: readonly RoadmapItem[] = [
-  {
-    feature: "api-keys",
-    points: [
-      "Scopes and expiry",
-      "Hashed, shown once",
-      "Revocable and audited",
-      "Rate limited",
-      "API and MCP",
-    ],
-  },
   {
     feature: "outgoing-webhooks",
     points: [
