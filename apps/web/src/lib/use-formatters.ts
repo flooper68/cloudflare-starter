@@ -1,11 +1,11 @@
 import { useMemo } from "react";
-import { useAuth } from "@/components/shared/spa/auth-context";
+import { useAppearance } from "@/components/shared/spa/AppearanceProvider";
 
 /** Formatting uses the person's saved locale and time zone on every settings screen. */
 export function useFormatters() {
-  const { settings } = useAuth();
-  const locale = settings?.locale ?? "en";
-  const timeZone = settings?.timezone ?? "UTC";
+  const { settings } = useAppearance();
+  const locale = settings.locale;
+  const timeZone = settings.timezone;
   return useMemo(
     () => ({
       dateTime: (value: Date) =>
