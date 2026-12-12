@@ -42,10 +42,15 @@ test("the owner's billing page shows the trial plan and usage meters, and no che
   await expect(
     page.getByRole("progressbar", { name: "Storage used" })
   ).toBeVisible();
-  // Manual mode sells nothing: no checkout and no billing portal.
-  await expect(page.getByRole("button", { name: /^Switch to / })).toHaveCount(
-    0
-  );
+  // The header's theme button also starts with "Switch to". Only the billing
+  // section offers plan switches. Assert the scope exists before checking absence.
+  const billing = page.locator("section").filter({
+    has: page.getByRole("heading", { name: "Billing", exact: true }),
+  });
+  await expect(billing).toBeVisible();
+  await expect(
+    billing.getByRole("button", { name: /^Switch to / })
+  ).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: /billing portal|manage billing/i })
   ).toHaveCount(0);
