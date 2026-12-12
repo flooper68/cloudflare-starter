@@ -204,7 +204,8 @@ export const RATE_LIMIT_POLICIES = {
     scope: "user",
     enforcer: "edge",
     binding: "RL_INVITE",
-    description: "Invitations a user sends (mail to other people)",
+    description:
+      "Outbound sends per user across invitations, test mail, webhook tests and manual redeliveries",
   },
   "container.run": {
     // Bursts only: the hourly limit (CONTAINER_RUN_USER_HOURLY_LIMIT) and the daily cap
@@ -281,6 +282,9 @@ export const PROCEDURE_POLICIES: Readonly<Record<string, RateLimitPolicyId>> = {
   "workspace.invitations.create": "invitation.send",
   // Mails a typed-in address, like an invitation.
   "admin.email.sendTest": "invitation.send",
+  // Share the outbound send budget to bound receiver traffic and retries.
+  "webhooks.test": "invitation.send",
+  "webhooks.redeliver": "invitation.send",
   // Client telemetry: frequent, cheap, its own budget.
   "analytics.track": "analytics.client",
   // Starts a billed container (the container workflow demo).

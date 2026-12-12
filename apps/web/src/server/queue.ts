@@ -53,6 +53,7 @@ export function queueDeps(env: AppEnv): QueueDeps {
   return {
     app: {
       name: APP_NAME,
+      webhookUrls: config.OUTGOING_WEBHOOK_URLS,
       url: config.APP_URL.replace(/\/+$/, ""),
       secret: config.BETTER_AUTH_SECRET,
     },

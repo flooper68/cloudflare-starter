@@ -1,5 +1,5 @@
 # Roadmap
 
-The path to v1 starts with workspace API keys, outgoing webhooks and in-app feedback. After those ship, we’ll review the app on desktop and mobile, polish the visuals and verify the full experience before releasing v1. The feature map marks upcoming features **Planned**. When one ships, it leaves this page and appears in the [changelog](../CHANGELOG.md).
+The features planned for v1 are available. [API keys](guides/how-to-use-api-keys.md) let scripts work with notes in one workspace. [Outgoing webhooks](features/webhooks.md) deliver signed events when notes change. [Feedback](features/feedback.md) lets people share a message and an optional screenshot with the team.
 
-The list is data, `ROADMAP` in [apps/web/src/content/features.ts](../apps/web/src/content/features.ts); the docs site renders it below this paragraph ([feature data](reference/docs-site.md#feature-data)).
+The next step is a desktop and mobile UX review, visual polish and a final check of the full experience before v1. See the [changelog](../CHANGELOG.md) for what shipped.

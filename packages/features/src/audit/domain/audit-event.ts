@@ -26,6 +26,7 @@ export const AUDIT_TARGET_TYPES = [
   "file",
   "feedback",
   "note",
+  "webhook",
   "storage",
   "data_request",
   "container_run",
@@ -564,6 +565,22 @@ export const auditEventSchema = z.discriminatedUnion("action", [
     action: z.literal("api_key.authenticated"),
     target: target("api_key"),
     metadata: noMetadata,
+  }),
+  z.object({
+    ...inWorkspace,
+    action: z.literal("webhook.configured"),
+    target: target("webhook"),
+    metadata: z
+      .object({ operation: z.enum(["create", "rotate", "remove"]) })
+      .strict(),
+  }),
+  z.object({
+    ...inWorkspace,
+    action: z.literal("webhook.requested"),
+    target: target("webhook"),
+    metadata: z
+      .object({ operation: z.enum(["test", "redeliver"]), deliveryId: id })
+      .strict(),
   }),
   // Notes, the placeholder app (recorded by its use cases; never the note's text).
   z.object({

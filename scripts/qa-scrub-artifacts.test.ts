@@ -35,7 +35,8 @@ const JWT =
 const BEARER = "oat_0123456789abcdefghijklmnop";
 const RESET = "DXeOXFbGVDLDCUVfIAVhNLol";
 /** Every secret the trace fixture holds; none may survive the scrub. */
-const SECRETS = [SESSION, SESSION_DATA, JWT, BEARER, RESET, TOKEN];
+const WEBHOOK_KEY = `whsec_${"T".repeat(41)}+/=`;
+const SECRETS = [SESSION, SESSION_DATA, JWT, BEARER, RESET, TOKEN, WEBHOOK_KEY];
 
 /**
  * A trace zip shaped like Playwright's: the network log (HAR entries with header pairs,
@@ -45,7 +46,7 @@ const SECRETS = [SESSION, SESSION_DATA, JWT, BEARER, RESET, TOKEN];
 const MAKE_TRACE = `
 import io, json, sys, zipfile
 root = sys.argv[1]
-session, data, jwt, bearer, reset, token = ${JSON.stringify([SESSION, SESSION_DATA, JWT, BEARER, RESET, TOKEN])}
+session, data, jwt, bearer, reset, token, webhook_key = ${JSON.stringify(SECRETS)}
 cookie = "__Secure-better-auth.session_token=%s; __Secure-better-auth.session_data=%s" % (session, data)
 network = json.dumps({"type": "resource-snapshot", "snapshot": {
   "request": {"url": "https://starter.flooper.me/api/trpc/flags.client?batch=1",
@@ -66,6 +67,7 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("0-trace.network", network + "\\n")
     z.writestr("0-trace.trace", action + "\\n")
     z.writestr("resources/page@1.json", snapshot)
+    z.writestr("resources/create.json", json.dumps({"secret":webhook_key}))
 open(root + "/trace.zip", "wb").write(out.getvalue())
 `;
 

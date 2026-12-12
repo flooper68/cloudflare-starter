@@ -32,7 +32,7 @@ From `abuse/domain/policies.ts`. Every mutation has a policy (the default is `mu
 | `token.lookup`              | 30 / 60 s  | ip   | edge        | Pages that look up a token from the URL (invitation links), per IP, against guessing                                                                                                                                                                                                       |
 | `notifications.unsubscribe` | 20 / 60 s  | ip   | edge        | One-click unsubscribe POSTs from mail links (RFC 8058), per IP: anonymous, authorized by a signed token                                                                                                                                                                                    |
 | `billing.webhook`           | 300 / 60 s | ip   | edge        | The billing provider's webhook (POST /api/billing/webhook), per IP, before the signature is checked                                                                                                                                                                                        |
-| `invitation.send`           | 10 / 60 s  | user | edge        | Invitations a user sends (mail to other people)                                                                                                                                                                                                                                            |
+| `invitation.send`           | 10 / 60 s  | user | edge        | Outbound sends per user across invitations, test mail, webhook tests and manual redeliveries                                                                                                                                                                                               |
 | `container.run`             | 3 / 60 s   | user | edge        | Container workflow demo runs a user starts (containerRuns.start): each starts a billed container                                                                                                                                                                                           |
 | `analytics.client`          | 120 / 60 s | user | edge        | Client analytics batches (analytics.track), per user; kept apart from mutation.user so telemetry never uses up a user's mutations                                                                                                                                                          |
 | `health.ip`                 | 120 / 60 s | ip   | edge        | The public health endpoints (/health, /health/live, /health/ready), per IP: anonymous, and readiness queries D1 and R2 on each call                                                                                                                                                        |
@@ -68,6 +68,7 @@ From `audit/domain/audit-event.ts`. Every state-changing use case records one: [
 | `storage`       | `storage.reconciliation_page`, `storage.reconciliation_requested`                                                                                                                                                                                                                                                                                                                                  |
 | `trash`         | `trash.item_purged`, `trash.item_restored`, `trash.item_trashed`                                                                                                                                                                                                                                                                                                                                   |
 | `user`          | `user.banned`, `user.deleted`, `user.password_reset_sent`, `user.role_changed`, `user.second_factor_reset`, `user.sessions_revoked`, `user.unbanned`                                                                                                                                                                                                                                               |
+| `webhook`       | `webhook.configured`, `webhook.requested`                                                                                                                                                                                                                                                                                                                                                          |
 | `workspace`     | `workspace.created`, `workspace.deleted`, `workspace.invitation_accepted`, `workspace.invitation_created`, `workspace.invitation_revoked`, `workspace.logo_removed`, `workspace.logo_updated`, `workspace.member_joined`, `workspace.member_left`, `workspace.member_removed`, `workspace.member_role_changed`, `workspace.owner_assigned`, `workspace.ownership_transferred`, `workspace.updated` |
 
 <!-- /generated:audit-actions -->
@@ -165,6 +166,8 @@ From `job-catalog.ts` and `cron-catalog.ts`: [background jobs](../guides/how-to-
 | `qa-outbox.purge`             |
 | `storage.reconcile`           |
 | `trash.purge-expired`         |
+| `webhooks.deliver`            |
+| `webhooks.maintain`           |
 
 **Schedules** (UTC)
 
@@ -172,6 +175,7 @@ From `job-catalog.ts` and `cron-catalog.ts`: [background jobs](../guides/how-to-
 | ----------------------------- | ------------ |
 | `files.retry-cleanup`         | `17 * * * *` |
 | `privacy.purge-exports`       | `17 * * * *` |
+| `webhooks.maintain`           | `17 * * * *` |
 | `audit.purge-events`          | `17 3 * * *` |
 | `jobs.purge-idempotency-keys` | `17 3 * * *` |
 | `billing.expire-trials`       | `17 3 * * *` |

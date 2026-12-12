@@ -382,16 +382,6 @@
           "replace": "{{repoUrl}}"
         },
         {
-          "file": "apps/web/src/content/features.ts",
-          "find": "  // Next on the roadmap: planned, not built (ROADMAP below has the order)\n  f(\n    \"outgoing-webhooks\",\n    \"app-platform\",\n    \"Outgoing webhooks\",\n    \"Signed events to your endpoints, delivered through the queue with retries.\",\n    \"roadmap\",\n    \"planned\"\n  ),\n",
-          "replace": ""
-        },
-        {
-          "file": "apps/web/src/content/features.ts",
-          "find": "export const ROADMAP: readonly RoadmapItem[] = [\n  {\n    feature: \"outgoing-webhooks\",\n    points: [\n      \"Endpoints subscribed to events\",\n      \"Standard Webhooks signing\",\n      \"Secret rotation\",\n      \"Queue retries and a dead-letter queue\",\n      \"Delivery log, redeliver, test event\",\n    ],\n  },\n];\n",
-          "replace": "export const ROADMAP: readonly RoadmapItem[] = [];\n"
-        },
-        {
           "file": "apps/web/src/landing/content.ts",
           "find": "      { label: \"Roadmap\", href: LINKS.roadmap },\n",
           "replace": ""

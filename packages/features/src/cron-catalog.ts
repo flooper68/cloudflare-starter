@@ -1,3 +1,4 @@
+import { maintainWebhooksJob } from "./webhooks";
 // Composition root for scheduled work: every Cron Trigger entry. Each schedule must also be
 // in `triggers.crons` of every environment in apps/web/wrangler.jsonc (once, however many
 // entries share it), and each entry name must appear in a test
@@ -59,6 +60,12 @@ export const cronCatalog = createCronCatalog<CronDeps>([
         { asOf: new Date(scheduledTime).toISOString() },
         { context }
       ),
+  },
+  {
+    name: "webhooks.maintain",
+    schedule: "17 * * * *",
+    run: (deps, { context }) =>
+      enqueueJob(deps, maintainWebhooksJob, {}, { context }),
   },
   {
     name: "audit.purge-events",

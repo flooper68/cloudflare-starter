@@ -38,6 +38,7 @@ export const ACTIONS = {
   "trash.restore": ["owner", "member"],
   "trash.purge": ["owner"],
   "members.read": ["owner", "member"],
+  "webhooks.manage": ["owner"],
   "workspace.manage": ["owner"],
   "workspace.delete": ["owner"],
   "workspace.export": ["owner"],

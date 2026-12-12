@@ -55,6 +55,7 @@ export interface AppEnv {
   readonly WEB_ANALYTICS?: string;
   readonly APP_URL?: string;
   readonly BETTER_AUTH_SECRET?: string;
+  readonly OUTGOING_WEBHOOK_URLS?: string;
   readonly GOOGLE_CLIENT_ID?: string;
   readonly GOOGLE_CLIENT_SECRET?: string;
   /** Setup-written var, validated by `parseAppConfig`: off | manual | provider. */

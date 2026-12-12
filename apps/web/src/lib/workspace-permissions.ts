@@ -9,6 +9,7 @@ export const CLIENT_ACTIONS = {
   "apiKeys.manage": ["owner"],
   "notes.read": ["owner", "member"],
   "notes.write": ["owner", "member"],
+  "webhooks.manage": ["owner"],
   "workspace.manage": ["owner"],
   "invitations.manage": ["owner"],
 } as const satisfies Record<string, readonly string[]>;

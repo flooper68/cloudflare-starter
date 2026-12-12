@@ -323,6 +323,18 @@ const VALID: Record<AuditAction, AuditEventInput> = {
     workspaceId: workspace,
     target: { type: "api_key", id: "key-1" },
   },
+  "webhook.configured": {
+    action: "webhook.configured",
+    workspaceId: workspace,
+    target: { type: "webhook", id: "hook-id" },
+    metadata: { operation: "create" },
+  },
+  "webhook.requested": {
+    action: "webhook.requested",
+    workspaceId: workspace,
+    target: { type: "webhook", id: "hook-id" },
+    metadata: { operation: "test", deliveryId: "delivery-id" },
+  },
   "note.created": {
     action: "note.created",
     workspaceId: workspace,

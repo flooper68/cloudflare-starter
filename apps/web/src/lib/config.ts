@@ -12,6 +12,7 @@ import {
   type StorageReconcileMode,
   securitySettingsSchema,
   type WorkspaceSettings,
+  webhookReceivers,
   workspaceSettingsSchema,
 } from "@cloudflare-starter/features";
 import { z } from "zod";
@@ -26,6 +27,7 @@ import {
 const envSchema = z.object({
   APP_URL: z.url(),
   BETTER_AUTH_SECRET: z.string().min(32),
+  OUTGOING_WEBHOOK_URLS: webhookReceivers.optional(),
   GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
   R2_ACCOUNT_ID: z.string().min(1).optional(),
@@ -110,6 +112,8 @@ export function parseAppConfig(env: PartialEnv): AppConfig {
     ),
     security: securitySettingsSchema.parse(env),
     demo: parseDemoConfig(env),
+    // A public demo never posts events externally, even with live URLs configured.
+    ...(env.DEMO_MODE === "on" ? { OUTGOING_WEBHOOK_URLS: undefined } : {}),
   };
 }
 

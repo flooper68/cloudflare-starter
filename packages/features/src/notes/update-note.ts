@@ -1,9 +1,10 @@
 import { and, eq } from "drizzle-orm";
-
 import { recordAuditEvent } from "../audit";
 import type { Database } from "../database";
 import type { Clock, Ids, RequestContext } from "../kernel";
+import type { ErrorReporter, JobQueue } from "../platform";
 import { liveIn } from "../trash";
+import { dispatchWebhooks, prepareWebhooks } from "../webhooks";
 import { type Actor, requirePermission } from "../workspaces";
 import {
   NoteNotFoundError,
@@ -19,6 +20,8 @@ import { notes } from "./notes.schema";
 export async function updateNote(
   deps: {
     readonly db: Database;
+    readonly jobQueue?: JobQueue;
+    readonly errors?: ErrorReporter;
     readonly clock: Clock;
     readonly ids: Ids;
     readonly requestContext: RequestContext;
@@ -29,16 +32,19 @@ export async function updateNote(
   requirePermission(actor, "notes.write");
   const parsed = updateNoteInputSchema.parse(input);
   const now = deps.clock.now();
-  const changed = await deps.db
-    .update(notes)
-    .set({
-      ...(parsed.title !== undefined ? { title: parsed.title } : {}),
-      ...(parsed.body !== undefined ? { body: parsed.body } : {}),
-      updatedBy: actor.userId,
-      updatedAt: now,
-    })
-    .where(and(eq(notes.id, parsed.noteId), liveIn(notes, actor)))
-    .returning({ id: notes.id });
+  const [changed, deliveries] = await deps.db.batch([
+    deps.db
+      .update(notes)
+      .set({
+        ...(parsed.title !== undefined ? { title: parsed.title } : {}),
+        ...(parsed.body !== undefined ? { body: parsed.body } : {}),
+        updatedBy: actor.userId,
+        updatedAt: now,
+      })
+      .where(and(eq(notes.id, parsed.noteId), liveIn(notes, actor)))
+      .returning({ id: notes.id }),
+    prepareWebhooks(deps, actor, "note.updated", parsed.noteId, now),
+  ]);
   if (changed.length === 0) throw new NoteNotFoundError();
 
   await recordAuditEvent(deps, deps.requestContext, {
@@ -53,5 +59,6 @@ export async function updateNote(
       ],
     },
   });
+  await dispatchWebhooks(deps, deliveries);
   return { id: parsed.noteId, updatedAt: now.toISOString() };
 }

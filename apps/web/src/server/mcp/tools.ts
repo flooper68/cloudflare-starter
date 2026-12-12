@@ -504,6 +504,37 @@ export const MCP_TOOLS: readonly ToolDefinition[] = [
     "Move file to trash",
     "Moves a file of the workspace (by id, see list_files) to the trash: it leaves the file list and downloads at once and is deleted for good after 30 days. Restorable with restore_from_trash until then. Members and owners."
   ),
+  direct(
+    "list_webhooks",
+    "read",
+    "webhooks.list",
+    "List outgoing webhooks",
+    "Workspace owners only. List webhook subscriptions, approved receivers and the 50 latest deliveries. Create and rotate signing keys in Settings > Webhooks."
+  ),
+  direct(
+    "test_webhook",
+    "write",
+    "webhooks.test",
+    "Send a test event",
+    "Workspace owners only. Send webhook.test to a subscribed endpoint. Ask the user first.",
+    { outward: true }
+  ),
+  direct(
+    "redeliver_webhook",
+    "write",
+    "webhooks.redeliver",
+    "Redeliver a webhook",
+    "Workspace owners only. Queue the original event again by deliveryId after a completed attempt. Ask the user first.",
+    { outward: true }
+  ),
+  direct(
+    "remove_webhook",
+    "write",
+    "webhooks.remove",
+    "Remove a webhook",
+    "Workspace owners only. Delete a subscription and its delivery history. Ask the user first.",
+    { destructive: true }
+  ),
   // The placeholder Notes app: the worked example of a feature added end to end.
   direct(
     "list_api_keys",
@@ -797,6 +828,10 @@ export const MCP_TOOLS: readonly ToolDefinition[] = [
 
 /** Procedures deliberately not exposed to MCP, with the reason. Keep it empty if you can. */
 export const MCP_EXEMPT_PROCEDURES: Readonly<Record<string, string>> = {
+  "webhooks.create":
+    "Creates a signing key shown once to the owner in Settings. Signing material stays out of agent conversations.",
+  "webhooks.rotate":
+    "Replaces the endpoint signing key. Only the owner's browser receives signing material.",
   "apiKeys.create":
     "A new credential must be shown only in a recently authenticated browser session.",
   "admin.feedback.screenshot":
