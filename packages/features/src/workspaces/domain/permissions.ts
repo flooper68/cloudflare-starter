@@ -23,6 +23,7 @@ export const DEFAULT_MEMBER_ROLE: Role = "member";
  * added here with a domain test (docs/processes/code-review.md checklist 2).
  */
 export const ACTIONS = {
+  "apiKeys.manage": ["owner"],
   "files.read": ["owner", "member"],
   "files.write": ["owner", "member"],
   "files.delete": ["owner", "member"],

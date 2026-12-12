@@ -491,6 +491,21 @@ export const MCP_TOOLS: readonly ToolDefinition[] = [
   ),
   // The placeholder Notes app: the worked example of a feature added end to end.
   direct(
+    "list_api_keys",
+    "read",
+    "apiKeys.list",
+    "List API keys",
+    "Lists unexpired keys in the workspace, including scopes and expiry. Workspace owners only. Credentials are never returned."
+  ),
+  direct(
+    "revoke_api_key",
+    "write",
+    "apiKeys.revoke",
+    "Revoke an API key",
+    "Permanently revoke the selected workspace API key by id. Ask the owner for confirmation first.",
+    { destructive: true }
+  ),
+  direct(
     "list_notes",
     "read",
     "notes.list",
@@ -767,6 +782,8 @@ export const MCP_TOOLS: readonly ToolDefinition[] = [
 
 /** Procedures deliberately not exposed to MCP, with the reason. Keep it empty if you can. */
 export const MCP_EXEMPT_PROCEDURES: Readonly<Record<string, string>> = {
+  "apiKeys.create":
+    "A new credential must be shown only in a recently authenticated browser session.",
   "admin.users.resetSecondFactor":
     "Recovery resets authentication and is deliberately browser-only with fresh administrator assurance.",
   "admin.users.remove":

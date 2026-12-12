@@ -81,4 +81,14 @@ export const settingsSections: readonly SettingsSection[] = [
     visible: (context) =>
       context.hasWorkspace && clientCan(context.role, "workspace.manage"),
   },
+  {
+    id: "api-keys",
+    label: "API keys",
+    title: "API keys",
+    to: "/app/settings/api-keys",
+    group: "workspace",
+    keywords: ["automation", "scripts", "tokens", "integrations"],
+    visible: (context) =>
+      context.hasWorkspace && clientCan(context.role, "apiKeys.manage"),
+  },
 ];

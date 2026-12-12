@@ -6,6 +6,7 @@
  * Hiding an entry is only a convenience: the server checks every action again.
  */
 export const CLIENT_ACTIONS = {
+  "apiKeys.manage": ["owner"],
   "notes.read": ["owner", "member"],
   "notes.write": ["owner", "member"],
   "workspace.manage": ["owner"],

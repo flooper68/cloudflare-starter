@@ -4,6 +4,7 @@
 
 import * as accountsSchema from "./accounts/accounts.schema";
 import * as userSettingsSchema from "./accounts/user-settings.schema";
+import * as apiKeysSchema from "./api-keys/api-keys.schema";
 import * as auditSchema from "./audit/audit.schema";
 import * as billingSchema from "./billing/billing.schema";
 import * as containerRunsSchema from "./container-runs/container-runs.schema";
@@ -21,6 +22,7 @@ export const schema = {
   ...privacySchema,
   ...accountsSchema,
   ...userSettingsSchema,
+  ...apiKeysSchema,
   ...auditSchema,
   ...billingSchema,
   ...containerRunsSchema,

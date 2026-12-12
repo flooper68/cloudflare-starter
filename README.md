@@ -70,11 +70,11 @@
 
 <!-- generated:features -->
 
-60 built, 1 demo, 3 planned.
+61 built, 1 demo, 2 planned.
 
 **Agent-native**
 
-- [Agents & MCP](https://starter.flooper.me/docs/features/agents/): Agent endpoint · Agent sign-in and consent · Tokens tied to the browser · Connected agents · A tool for every API · Admin tools for agents · Untrusted-data wrapping
+- [Agents & MCP](https://starter.flooper.me/docs/features/agents/): Agent endpoint · Agent sign-in and consent · Tokens tied to the browser · Connected agents · A tool for every API · Admin tools for agents · Untrusted-data wrapping · API keys
 - [Built for coding agents](https://starter.flooper.me/docs/start/): AGENTS.md and the docs index · Agent skills · Setup scripts and doctor · Tests at every layer · Architecture tests · Accessible component library · Docs site with search · Smoke suite and QA checklist · CI, with optional self-hosted runners · Pinned dependencies and a bundle budget
 
 **Full scaffold, ready**
@@ -93,7 +93,7 @@
 
 **[Planned](docs/roadmap.md)**
 
-API keys · Outgoing webhooks · Feedback
+Outgoing webhooks · Feedback
 
 <!-- /generated:features -->
 
