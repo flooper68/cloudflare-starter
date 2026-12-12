@@ -36,6 +36,27 @@ const h2 = (name: string | RegExp) => (page: Page) =>
 
 export const SHOTS: readonly Shot[] = [
   {
+    id: "api-keys",
+    path: "/app/settings/api-keys",
+    alt: "Workspace API keys in the sample workspace",
+    phone: true,
+    ready: (page) => page.getByText("No keys yet"),
+  },
+  {
+    id: "webhooks",
+    path: "/app/settings/webhooks",
+    alt: "Outgoing webhooks in the sample workspace",
+    phone: true,
+    ready: (page) => page.getByRole("combobox", { name: "Receiver" }),
+  },
+  {
+    id: "feedback",
+    path: "/app/feedback",
+    alt: "Send feedback in the sample workspace",
+    phone: true,
+    ready: (page) => page.getByLabel("Your message"),
+  },
+  {
     id: "dashboard",
     path: "/app/dashboard",
     alt: "The dashboard of the sample workspace, with the getting-started checklist",

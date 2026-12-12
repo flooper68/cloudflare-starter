@@ -54,6 +54,33 @@ export const VIDEOS: readonly Video[] = [
     rerecordAfter: ["demo-mode"],
   },
   {
+    id: "api-keys",
+    title: "Workspace API keys",
+    kind: "walkthrough",
+    status: "scripted",
+    summary:
+      "Give a reporting script seven days of read access to Notes, then revoke the key.",
+    rerecordAfter: [],
+  },
+  {
+    id: "webhooks",
+    title: "Outgoing webhooks",
+    kind: "walkthrough",
+    status: "scripted",
+    summary:
+      "Subscribe to note events, send a test to the simulator and redeliver it from the history.",
+    rerecordAfter: [],
+  },
+  {
+    id: "feedback",
+    title: "Send feedback",
+    kind: "walkthrough",
+    status: "scripted",
+    summary:
+      "Attach a screenshot to an idea and see how a platform admin reviews it.",
+    rerecordAfter: [],
+  },
+  {
     id: "accounts",
     title: "Accounts & security",
     kind: "walkthrough",
