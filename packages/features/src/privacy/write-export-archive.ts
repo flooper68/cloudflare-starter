@@ -133,6 +133,23 @@ export async function writeExportArchive(
       if (rows.length < EXPORT_PAGE_SIZE) break;
     }
     if (subject.scope === "user") {
+      let after = 0;
+      for (;;) {
+        const screenshots = await deps.db.all<{
+          n: number;
+          id: string;
+          image_key: string;
+        }>(
+          sql`SELECT rowid AS n,id,image_key FROM feedback WHERE user_id=${subject.userId} AND image_key IS NOT NULL AND rowid>${after} ORDER BY rowid LIMIT ${EXPORT_PAGE_SIZE}`
+        );
+        for (const row of screenshots) {
+          const image = await deps.bucket.get(row.image_key);
+          if (image)
+            await add(`feedback/${encodeURIComponent(row.id)}`, image.body);
+          after = row.n;
+        }
+        if (screenshots.length < EXPORT_PAGE_SIZE) break;
+      }
       const [avatar] = await deps.db.all<{ avatar_key: string | null }>(
         sql`SELECT avatar_key FROM user_settings WHERE user_id=${subject.userId}`
       );

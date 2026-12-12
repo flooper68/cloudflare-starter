@@ -43,6 +43,15 @@ test.afterAll(async ({ browser }) => {
   await page?.context().close();
 });
 
+test("workspace owners can review their API keys", async () => {
+  await open(page, "/app/settings/api-keys");
+  await expect(page.getByText("No keys yet")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Create key" })).toBeDisabled();
+  await page.getByLabel("Key name").fill("QA example");
+  await expect(page.getByRole("button", { name: "Create key" })).toBeEnabled();
+  // The local journey covers issuance and revocation. No production key enters QA artifacts.
+});
+
 test("the name changes and the shell shows it at once", async () => {
   await openSettings(page, "account");
   await page.getByLabel("Name", { exact: true }).fill(newName);

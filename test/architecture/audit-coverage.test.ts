@@ -12,8 +12,10 @@ import { filesUnder, read } from "./repo";
 
 /** Features whose state changes are audited. Add a feature here when it is created. */
 const AUDITED_FEATURES = [
+  "api-keys",
   "accounts",
   "admin",
+  "feedback",
   "billing",
   "workspaces",
   "feature-flags",

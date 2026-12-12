@@ -70,11 +70,11 @@
 
 <!-- generated:features -->
 
-60 built, 1 demo, 3 planned.
+62 built, 1 demo, 1 planned.
 
 **Agent-native**
 
-- [Agents & MCP](https://starter.flooper.me/docs/features/agents/): Agent endpoint · Agent sign-in and consent · Tokens tied to the browser · Connected agents · A tool for every API · Admin tools for agents · Untrusted-data wrapping
+- [Agents & MCP](https://starter.flooper.me/docs/features/agents/): Agent endpoint · Agent sign-in and consent · Tokens tied to the browser · Connected agents · A tool for every API · Admin tools for agents · Untrusted-data wrapping · API keys
 - [Built for coding agents](https://starter.flooper.me/docs/start/): AGENTS.md and the docs index · Agent skills · Setup scripts and doctor · Tests at every layer · Architecture tests · Accessible component library · Docs site with search · Smoke suite and QA checklist · CI, with optional self-hosted runners · Pinned dependencies and a bundle budget
 
 **Full scaffold, ready**
@@ -85,7 +85,7 @@
 
 **Everything a full app needs**
 
-- [App platform](https://starter.flooper.me/docs/features/notes/): Notes, the example feature · Command palette · Notifications · Email · File storage · Background jobs · Scheduled tasks · Feature flags · Typed API and a REST example · Containers _(demo)_
+- [App platform](https://starter.flooper.me/docs/features/notes/): Notes, the example feature · Command palette · Notifications · Email · File storage · Background jobs · Scheduled tasks · Feature flags · Typed API and a REST example · Containers _(demo)_ · Feedback
 
 **Infra solved**
 
@@ -93,7 +93,7 @@
 
 **[Planned](docs/roadmap.md)**
 
-API keys · Outgoing webhooks · Feedback
+Outgoing webhooks
 
 <!-- /generated:features -->
 

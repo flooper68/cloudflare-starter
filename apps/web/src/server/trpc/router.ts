@@ -5,9 +5,11 @@ import {
   createPresignedUpload,
   evaluateClientFlags,
   FEATURE_TRIAL_CLIENT_EVENTS,
+  feedbackInputSchema,
   listWorkspaceFiles,
   recordFeatureTried,
   resolveEntitlements,
+  sendFeedback,
   sendHello,
   testEmail,
   trackClientEvents,
@@ -19,6 +21,7 @@ import { z } from "zod";
 import { displayName } from "@/lib/user";
 import { accountRouter } from "./account-router";
 import { adminRouter } from "./admin-router";
+import { apiKeysRouter } from "./api-keys-router";
 import { containerRunsRouter } from "./container-runs-router";
 import {
   protectedProcedure,
@@ -49,8 +52,14 @@ export const appRouter = router({
   }),
 
   workspace: workspaceRouter,
+  apiKeys: apiKeysRouter,
   account: accountRouter,
 
+  feedback: router({
+    send: protectedProcedure
+      .input(feedbackInputSchema)
+      .mutation(({ ctx, input }) => sendFeedback(ctx, ctx.user.id, input)),
+  }),
   notifications: notificationsRouter,
   privacy: privacyRouter,
   admin: adminRouter,

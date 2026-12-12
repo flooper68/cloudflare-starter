@@ -28,6 +28,7 @@ export type SidebarGroup = "main" | "product" | "admin" | "demos";
 
 /** The icon an entry shows (mapped to a lucide icon in nav-icons.tsx). */
 export type NavIcon =
+  | "feedback"
   | "dashboard"
   | "members"
   | "billing"
@@ -167,6 +168,17 @@ export const appDestinations: readonly AppDestination[] = [
     sidebar: "main",
     palette: true,
     keywords: ["deleted", "restore"],
+    visible: always,
+  },
+  {
+    id: "feedback",
+    label: "Send feedback",
+    title: "Send feedback",
+    to: "/app/feedback",
+    icon: "feedback",
+    sidebar: "main",
+    palette: true,
+    keywords: ["support", "bug", "suggestion"],
     visible: always,
   },
   {
