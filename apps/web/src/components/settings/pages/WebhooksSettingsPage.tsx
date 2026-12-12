@@ -17,6 +17,7 @@ import {
 } from "@cloudflare-starter/ui";
 import { Copy, Plus, Send } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useAuth } from "@/components/shared/spa/auth-context";
 import { NoAccess } from "@/components/shared/spa/NoAccess";
 import { useWorkspace } from "@/components/shared/spa/workspace-context";
 import { trpc } from "@/lib/trpc/client";
@@ -29,6 +30,9 @@ type EventName = (typeof events)[number];
 
 export function WebhooksSettingsPage() {
   const { active, list } = useWorkspace();
+  const { impersonatedBy } = useAuth();
+  if (impersonatedBy)
+    return <NoAccess reason="End impersonation to manage webhooks." />;
   if (list.status === "pending" || list.status === "loading")
     return <SkeletonCard />;
   if (list.status === "error")

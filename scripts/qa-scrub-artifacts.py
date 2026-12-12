@@ -48,6 +48,8 @@ TOKEN_KEYS = rb"(?:token|t|code|access_token|refresh_token|id_token|sessionToken
 
 # Each pattern has two groups: a prefix that is kept and the secret value that is replaced.
 PATTERNS = [
+    # One-time signing key in the simulator subscription response.
+    re.compile(rb"()(whsec_[A-Za-z0-9+/]{43}=)"),
     # Playwright and HAR header pairs: {"name": "cookie", "value": "…"}.
     re.compile(
         rb"(" + Q + rb"name" + Q + SEP + Q + SENSITIVE_HEADER + Q + PAIR_SEP

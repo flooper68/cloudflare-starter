@@ -112,6 +112,8 @@ export function parseAppConfig(env: PartialEnv): AppConfig {
     ),
     security: securitySettingsSchema.parse(env),
     demo: parseDemoConfig(env),
+    // A public demo never posts events externally, even with live URLs configured.
+    ...(env.DEMO_MODE === "on" ? { OUTGOING_WEBHOOK_URLS: undefined } : {}),
   };
 }
 

@@ -258,9 +258,11 @@ index ddc2006..9dbb2d8 100644
 -  /** DEMO_MODE and, with on, DEMO_RETENTION_DAYS, DEMO_SAMPLE_DATA, DEMO_PROTECTED_EMAILS. */
 -  readonly demo: DemoSettings;
  };
-@@ -111,61 +103,2 @@ export function parseAppConfig(env: PartialEnv): AppConfig {
+@@ -111,63 +103,2 @@ export function parseAppConfig(env: PartialEnv): AppConfig {
      security: securitySettingsSchema.parse(env),
 -    demo: parseDemoConfig(env),
+-    // A public demo never posts events externally, even with live URLs configured.
+-    ...(env.DEMO_MODE === "on" ? { OUTGOING_WEBHOOK_URLS: undefined } : {}),
 -  };
 -}
 -

@@ -13,7 +13,7 @@ A workspace owner can subscribe a service to `note.created` and `note.updated`. 
 
 ## Approve a live receiver
 
-The public demo has only the simulator. In your deployment, set `OUTGOING_WEBHOOK_URLS` to up to five comma-separated canonical HTTPS URLs in the environment's vars, for example `https://hooks.example.org/notes`. Owners in **every workspace** can select a configured receiver. Approve only public hosts whose DNS you trust and control, and use paths safe to display. Never put secrets in the URL. The app rejects credentials, queries, fragments, IP addresses, custom ports and local hostnames. It only posts to exact allowlisted addresses and never follows redirects. Removing an address from the list stops live delivery on the next deployment.
+Demo mode always uses the simulator, even when live receivers are configured. In your deployment, set `OUTGOING_WEBHOOK_URLS` to up to five comma-separated canonical HTTPS URLs in the environment's vars, for example `https://hooks.example.org/notes`. Owners in **every workspace** can select a configured receiver. Approve only public hosts whose DNS you trust and control, and use paths safe to display. Never put secrets in the URL. The app rejects credentials, queries, fragments, IP addresses, custom ports and local hostnames. It only posts to exact allowlisted addresses and never follows redirects. Removing an address from the list stops live delivery on the next deployment.
 
 ## Verify the signature
 

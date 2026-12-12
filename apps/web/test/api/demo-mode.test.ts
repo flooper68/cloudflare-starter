@@ -234,3 +234,13 @@ describe("demo mode in the Worker", () => {
     expect((await spaBootstrap(env, locals)).demo).toBeNull();
   });
 });
+
+it("never delivers externally in demo mode even when an operator configured a receiver", () => {
+  const url = "https://hooks.example.org/notes";
+  expect(
+    queueDeps({ ...env, OUTGOING_WEBHOOK_URLS: url }).app.webhookUrls
+  ).toEqual([url]);
+  expect(
+    queueDeps({ ...demoEnv, OUTGOING_WEBHOOK_URLS: url }).app.webhookUrls
+  ).toBeUndefined();
+});

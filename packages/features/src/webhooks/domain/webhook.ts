@@ -21,8 +21,12 @@ export const webhookReceivers = z
           .url({ protocol: /^https$/ })
           .max(512)
           .refine((raw) => {
-            if (!URL.canParse(raw)) return false;
-            const url = new URL(raw);
+            let url: URL;
+            try {
+              url = new URL(raw);
+            } catch {
+              return false;
+            }
             return (
               url.href === raw &&
               !url.port &&
@@ -39,6 +43,7 @@ export const webhookReceivers = z
           })
       )
       .max(5)
+      .transform((urls) => [...new Set(urls)])
   );
 
 export const deliverWebhookJob = defineJob({
