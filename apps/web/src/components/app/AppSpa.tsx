@@ -1,6 +1,7 @@
 import { RouterProvider } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
+import { AppearanceProvider } from "@/components/shared/spa/AppearanceProvider";
 import { AuthProvider, useAuth } from "@/components/shared/spa/auth-context";
 import { WorkspaceProvider } from "@/components/shared/spa/workspace-context";
 import { trackClientEvent } from "@/lib/analytics";
@@ -39,11 +40,13 @@ function AppSpaRouter() {
   }
 
   return (
-    <WorkspaceProvider>
-      <FeatureFlagsProvider>
-        <RouterProvider router={router} />
-      </FeatureFlagsProvider>
-    </WorkspaceProvider>
+    <AppearanceProvider>
+      <WorkspaceProvider>
+        <FeatureFlagsProvider>
+          <RouterProvider router={router} />
+        </FeatureFlagsProvider>
+      </WorkspaceProvider>
+    </AppearanceProvider>
   );
 }
 

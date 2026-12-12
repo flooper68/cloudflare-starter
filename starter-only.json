@@ -607,12 +607,7 @@
         },
         {
           "file": "apps/web/src/components/app/pages/DashboardPage.tsx",
-          "find": "        <Destination\n          icon={<FlaskConical />}\n          title=\"Developer demos\"\n          description=\"Upload to R2, a queued job and a test email: the platform's bindings at work.\"\n        >\n          <Button asChild size=\"sm\">\n            <Link to=\"/app/demos\">Open demos</Link>\n          </Button>\n        </Destination>\n",
-          "replace": ""
-        },
-        {
-          "file": "apps/web/src/components/app/pages/DashboardPage.tsx",
-          "find": "  FlaskConical,\n",
+          "find": "        <Button asChild variant=\"ghost\">\n          <Link to=\"/app/demos\">{navIcons.demos}Open demos</Link>\n        </Button>\n",
           "replace": ""
         },
         {

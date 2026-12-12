@@ -80,7 +80,7 @@ export function AdminOverview({ data }: AdminOverviewProps) {
   const today = data.activeUsers.at(-1)?.count ?? 0;
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <Stat
           icon={<Users />}
           label="Users"
@@ -135,7 +135,7 @@ export function AdminOverview({ data }: AdminOverviewProps) {
                 return (
                   <li
                     key={bucket.label}
-                    className="grid grid-cols-[8rem_1fr_3rem] items-center gap-3 text-sm"
+                    className="grid grid-cols-[minmax(5rem,8rem)_1fr_auto] items-center gap-3 text-sm"
                   >
                     <span className="text-fg-muted">{bucket.label}</span>
                     <span className="h-2 rounded-sm bg-hover">
@@ -258,7 +258,7 @@ export function AdminOverviewSkeleton() {
       aria-label="Loading overview"
       className="flex flex-col gap-6"
     >
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         {[0, 1, 2, 3].map((index) => (
           <Skeleton key={index} className="h-24 rounded-lg" />
         ))}

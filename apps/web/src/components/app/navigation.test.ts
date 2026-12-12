@@ -87,16 +87,27 @@ describe("the app's navigation source", () => {
   it("builds the sidebar sections in their order", () => {
     expect(ids(sidebarDestinations(owner, "main"))).toEqual([
       "dashboard",
+      "notifications",
+    ]);
+    expect(ids(sidebarDestinations(owner, "workspace"))).toEqual([
+      "notes",
+      "tasks",
       "members",
       "billing",
       "trash",
+    ]);
+    expect(ids(sidebarDestinations(owner, "account"))).toEqual([
       "feedback",
       "settings",
     ]);
-    expect(ids(sidebarDestinations(owner, "product"))).toEqual([
-      "notes",
-      "tasks",
-    ]);
+    expect(
+      ids(
+        sidebarDestinations(
+          { ...member, billingMode: "off", mode: "personal" },
+          "workspace"
+        )
+      )
+    ).toEqual(["notes", "tasks", "trash"]);
     expect(ids(sidebarDestinations(owner, "demos"))).toEqual([
       "upload-demo",
       "queue-demo",

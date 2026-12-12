@@ -24,7 +24,7 @@ export interface NavContext {
 }
 
 /** Where an entry sits in the sidebar; `null` keeps it out of the sidebar. */
-export type SidebarGroup = "main" | "product" | "admin" | "demos";
+export type SidebarGroup = "main" | "workspace" | "account" | "admin" | "demos";
 
 /** The icon an entry shows (mapped to a lucide icon in nav-icons.tsx). */
 export type NavIcon =
@@ -87,7 +87,7 @@ export const appDestinations: readonly AppDestination[] = [
     icon: "dashboard",
     sidebar: "main",
     palette: true,
-    keywords: ["home", "getting started"],
+    keywords: ["home", "overview", "getting started"],
     visible: always,
   },
   {
@@ -96,7 +96,7 @@ export const appDestinations: readonly AppDestination[] = [
     title: "Notes",
     to: "/app/notes",
     icon: "notes",
-    sidebar: "product",
+    sidebar: "workspace",
     palette: true,
     activePrefix: "/app/notes",
     // Hidden only from a role that may not read notes (not while workspaces load).
@@ -110,7 +110,7 @@ export const appDestinations: readonly AppDestination[] = [
     title: "Tasks",
     to: "/app/tasks",
     icon: "tasks",
-    sidebar: "product",
+    sidebar: "workspace",
     palette: true,
     keywords: ["issues", "board", "kanban"],
     visible: always,
@@ -121,8 +121,9 @@ export const appDestinations: readonly AppDestination[] = [
     title: "Notifications",
     to: "/app/notifications",
     icon: "notifications",
-    sidebar: null,
+    sidebar: "main",
     palette: true,
+    activePrefix: "/app/notifications",
     keywords: ["inbox"],
     visible: always,
   },
@@ -143,7 +144,7 @@ export const appDestinations: readonly AppDestination[] = [
     title: "Members",
     to: "/app/members",
     icon: "members",
-    sidebar: "main",
+    sidebar: "workspace",
     palette: true,
     keywords: ["people", "team", "invitations"],
     visible: sharedWorkspace,
@@ -154,7 +155,7 @@ export const appDestinations: readonly AppDestination[] = [
     title: "Billing",
     to: "/app/billing",
     icon: "billing",
-    sidebar: "main",
+    sidebar: "workspace",
     palette: true,
     keywords: ["plan", "subscription", "upgrade", "usage"],
     visible: (context) => context.billingMode !== "off",
@@ -165,7 +166,7 @@ export const appDestinations: readonly AppDestination[] = [
     title: "Trash",
     to: "/app/trash",
     icon: "trash",
-    sidebar: "main",
+    sidebar: "workspace",
     palette: true,
     keywords: ["deleted", "restore"],
     visible: always,
@@ -176,7 +177,7 @@ export const appDestinations: readonly AppDestination[] = [
     title: "Send feedback",
     to: "/app/feedback",
     icon: "feedback",
-    sidebar: "main",
+    sidebar: "account",
     palette: true,
     keywords: ["support", "bug", "suggestion"],
     visible: always,
@@ -187,7 +188,7 @@ export const appDestinations: readonly AppDestination[] = [
     label: "Settings",
     to: "/app/settings/account",
     icon: "settings",
-    sidebar: "main",
+    sidebar: "account",
     palette: false,
     activePrefix: "/app/settings",
     visible: always,

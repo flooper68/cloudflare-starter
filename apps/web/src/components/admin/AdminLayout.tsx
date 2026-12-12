@@ -1,91 +1,118 @@
 import {
-  AppShell,
-  AppTopBar,
+  brand,
+  ProfileMenu,
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
   SidebarItem,
+  SidebarMenuItem,
+  SidebarMenuSeparator,
   SidebarSection,
   Toaster,
+  useAppShell,
 } from "@cloudflare-starter/ui";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
-
+import { ArrowLeft, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { useEffect } from "react";
+import { signOut } from "@/components/app/use-nav-context";
 import { useAuth } from "@/components/shared/spa/auth-context";
+import {
+  PageBody,
+  WorkspaceHeader,
+  WorkspaceShell,
+} from "@/components/shared/spa/WorkspaceShell";
+import {
+  type AdminNavItem,
+  adminGroups,
+  adminNav,
+  adminSections,
+} from "./admin-nav";
 
-import { adminNav } from "./admin-nav";
+function current(item: AdminNavItem, path: string) {
+  return path === item.to || path.startsWith(`${item.to}/`);
+}
 
 function AdminSidebar() {
   const { pathname } = useLocation();
   const { user, workspace } = useAuth();
+  const { collapsed } = useAppShell();
+  const items = adminSections(workspace.mode);
+  const links = (group: AdminNavItem["group"]) =>
+    items
+      .filter((item) => item.group === group)
+      .map((item) => (
+        <SidebarItem
+          key={item.to}
+          asChild
+          icon={item.icon}
+          active={current(item, pathname)}
+        >
+          <Link to={item.to}>{item.label}</Link>
+        </SidebarItem>
+      ));
   return (
-    <Sidebar>
+    <Sidebar aria-label="Admin">
       <SidebarHeader>
-        <span className="flex items-center gap-2 px-1.5 py-1 text-sm font-semibold text-fg">
-          <ShieldCheck aria-hidden className="size-4 text-accent" />
-          Admin
+        <span className="flex min-h-10 items-center gap-2.5 px-1.5 text-sm font-semibold text-fg">
+          <span className="grid size-6 shrink-0 place-items-center rounded-md bg-accent text-accent-fg">
+            <ShieldCheck aria-hidden className="size-4" />
+          </span>
+          <span className={collapsed ? "sr-only" : undefined}>
+            Admin portal
+          </span>
         </span>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarSection>
-          {adminNav
-            .filter((item) => !item.workspaces || workspace.mode !== "personal")
-            .map((item) => (
-              <SidebarItem
-                key={item.to}
-                asChild
-                icon={item.icon}
-                active={
-                  pathname === item.to || pathname.startsWith(`${item.to}/`)
-                }
-              >
-                <Link to={item.to}>{item.label}</Link>
-              </SidebarItem>
-            ))}
-        </SidebarSection>
-        <SidebarSection>
-          <SidebarItem asChild icon={<ArrowLeft />}>
-            <a href="/app/dashboard">Back to the app</a>
-          </SidebarItem>
-        </SidebarSection>
+        <SidebarSection>{links(null)}</SidebarSection>
+        {adminGroups.map((group) => (
+          <SidebarSection key={group} label={group}>
+            {links(group)}
+          </SidebarSection>
+        ))}
+        <div className="mt-auto border-t border-line pt-3">
+          <SidebarSection>
+            <SidebarItem asChild icon={<ArrowLeft />}>
+              <a href="/app/dashboard">Back to the app</a>
+            </SidebarItem>
+          </SidebarSection>
+        </div>
       </SidebarContent>
-      {user ? (
+      {user && (
         <SidebarFooter>
-          <span className="truncate px-1.5 py-1 text-sm text-fg-muted">
-            {user.email}
-          </span>
+          <ProfileMenu
+            name={user.name}
+            email={user.email}
+            image={user.image ?? undefined}
+          >
+            <SidebarMenuItem asChild icon={<UserRound />}>
+              <a href="/app/settings/account">Account settings</a>
+            </SidebarMenuItem>
+            <SidebarMenuSeparator />
+            <SidebarMenuItem icon={<LogOut />} onSelect={() => void signOut()}>
+              Sign out
+            </SidebarMenuItem>
+          </ProfileMenu>
         </SidebarFooter>
-      ) : null}
+      )}
     </Sidebar>
   );
 }
 
-function titleOf(pathname: string): string {
-  const item = adminNav.find(
-    (entry) => pathname === entry.to || pathname.startsWith(`${entry.to}/`)
-  );
-  return item ? `Admin · ${item.label}` : "Admin";
-}
-
-/** The admin portal's shell: its own sidebar, a top bar, the page, toasts. */
 export function AdminLayout() {
   const { pathname } = useLocation();
+  const title =
+    adminNav.find((item) => current(item, pathname))?.label ?? "Admin";
+  useEffect(() => {
+    document.title = [title, "Admin", brand.name].join(brand.titleSeparator);
+  }, [title]);
   return (
-    <AppShell sidebar={<AdminSidebar />}>
-      <AppTopBar
-        title={
-          <span className="truncate text-sm font-medium text-fg">
-            {titleOf(pathname)}
-          </span>
-        }
-      />
-      <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-8">
-          <Outlet />
-        </div>
-      </div>
+    <WorkspaceShell sidebar={<AdminSidebar />}>
+      <WorkspaceHeader section="Admin" title={title} />
+      <PageBody wide>
+        <Outlet />
+      </PageBody>
       <Toaster />
-    </AppShell>
+    </WorkspaceShell>
   );
 }
