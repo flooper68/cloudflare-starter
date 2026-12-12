@@ -4,6 +4,8 @@
 
 A workspace owner can subscribe a service to `note.created` and `note.updated`. A delivery contains the workspace ID, event ID, event name, timestamp and note ID. Note titles, bodies and user details stay in the app.
 
+::video{id="webhooks" poster="webhooks" title="Send a test event and redeliver it"}
+
 ## Try it in Settings
 
 1. Open **Settings → Webhooks**. Choose **Simulator**, select events and click **Add webhook**. The simulator makes no network requests.

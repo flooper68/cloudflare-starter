@@ -207,14 +207,19 @@ test.describe("start prompt", () => {
 });
 
 test.describe("what's next", () => {
-  // A project's strip empties the roadmap, and the page then leaves the section out.
-  test.skip(roadmap().length === 0, "no planned features on the roadmap");
-
   test("lists the roadmap in order, each planned, linking to its entry", async ({
     page,
   }) => {
     await page.goto("/");
     const section = page.getByRole("region", { name: "What's next" });
+    if (roadmap().length === 0) {
+      await expect(section).toHaveCount(0);
+      await page.goto("/docs/roadmap/");
+      await expect(
+        page.getByText("No additional features are scheduled.")
+      ).toBeVisible();
+      return;
+    }
     const items = section.getByRole("listitem");
     await expect(items).toHaveCount(roadmap().length);
     for (const [index, item] of roadmap().entries()) {

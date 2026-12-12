@@ -21,6 +21,10 @@ Create a new agent-native app called <name> from the template https://github.com
 
 :::
 
+## Connect a script and send feedback
+
+Create a note and use a [workspace API key](guides/how-to-use-api-keys.md) to read it from a script. Subscribe to changes with [outgoing webhooks](features/webhooks.md), then edit the note and check the delivery log. The public demo uses a simulator and clears demo data after seven days. [Send feedback](features/feedback.md) to report a problem to the platform admins.
+
 ## Features
 
 What each part does for you, with a screenshot, how to switch it on and how to use it from the app, the API and an agent.

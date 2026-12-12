@@ -4,6 +4,8 @@
 
 Claude, or any agent that speaks MCP, signs in as one of your users and does what that person can do, after a consent page in plain words. People see every agent they allowed and cut one off in a click.
 
+For a script that only needs Notes, a workspace owner can issue an [expiring API key](../guides/how-to-use-api-keys.md). The key limits the script to one workspace. Use the consent flow below for interactive access to other tools.
+
 ::video{id="agents" poster="connected-agents" title="Agents & MCP in 75 seconds"}
 
 ## Where to find it

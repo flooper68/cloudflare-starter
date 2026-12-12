@@ -4,6 +4,8 @@
 
 A workspace owner can give a server-side integration access to Notes through tRPC or MCP. Each key works in one workspace as its creator, even if they switch to another workspace or sign out.
 
+::video{id="api-keys" poster="api-keys" title="Issue and revoke a workspace key"}
+
 ## Create and use a key
 
 1. Sign in, open the workspace, then choose **Settings → API keys**. Creation requires a sign-in within the last 15 minutes. If you have two-factor authentication, verify a fresh factor at sign-in. Impersonation cannot manage keys.

@@ -79,6 +79,137 @@
       ],
       "encoder": "ffmpeg"
     },
+    "api-keys": {
+      "id": "api-keys",
+      "title": "Workspace API keys",
+      "kind": "walkthrough",
+      "hash": "93269122d9fa",
+      "duration": 42,
+      "width": 1440,
+      "height": 900,
+      "audio": false,
+      "poster": {
+        "src": "/media/93269122d9fa/api-keys.jpg",
+        "bytes": 76253
+      },
+      "captions": {
+        "src": "/media/93269122d9fa/api-keys.vtt",
+        "bytes": 580
+      },
+      "chapters": [
+        {
+          "start": 0,
+          "title": "Workspace API keys",
+          "caption": "Give a script access to one workspace’s notes."
+        },
+        {
+          "start": 5,
+          "title": "Name the integration",
+          "caption": "Use a name you will recognize when you rotate the key."
+        },
+        {
+          "start": 11,
+          "title": "Read access",
+          "caption": "A report only needs to read notes."
+        },
+        {
+          "start": 17,
+          "title": "Short expiry",
+          "caption": "Limit access to the next seven days."
+        },
+        {
+          "start": 23,
+          "title": "Create a key",
+          "caption": "Copy the value once and save it in your secret manager."
+        },
+        {
+          "start": 30,
+          "title": "Check the ID",
+          "caption": "Use the public ID to tell two keys with the same name apart."
+        },
+        {
+          "start": 36,
+          "title": "Revoke access",
+          "caption": "Revoke the key to stop new requests immediately."
+        }
+      ],
+      "sources": [
+        {
+          "src": "/media/93269122d9fa/api-keys.mp4",
+          "type": "video/mp4",
+          "bytes": 484934
+        },
+        {
+          "src": "/media/93269122d9fa/api-keys.webm",
+          "type": "video/webm",
+          "bytes": 554777
+        }
+      ],
+      "encoder": "ffmpeg"
+    },
+    "feedback": {
+      "id": "feedback",
+      "title": "Send feedback",
+      "kind": "walkthrough",
+      "hash": "8c30e4d2c22d",
+      "duration": 35.8,
+      "width": 1440,
+      "height": 900,
+      "audio": false,
+      "poster": {
+        "src": "/media/8c30e4d2c22d/feedback.jpg",
+        "bytes": 75866
+      },
+      "captions": {
+        "src": "/media/8c30e4d2c22d/feedback.vtt",
+        "bytes": 518
+      },
+      "chapters": [
+        {
+          "start": 0,
+          "title": "From Notes to feedback",
+          "caption": "Have an idea? Choose Send feedback in the sidebar."
+        },
+        {
+          "start": 5,
+          "title": "Write a message",
+          "caption": "Describe what would help you."
+        },
+        {
+          "start": 11,
+          "title": "Add a screenshot",
+          "caption": "Choose a file and check the preview for private details."
+        },
+        {
+          "start": 17,
+          "title": "Send to the admins",
+          "caption": "Your message and screenshot go to the app admins."
+        },
+        {
+          "start": 23,
+          "title": "Read feedback",
+          "caption": "In the admin portal, open Feedback to see the newest messages first."
+        },
+        {
+          "start": 30,
+          "title": "View an attachment",
+          "caption": "Admins can open an attachment right beside the message."
+        }
+      ],
+      "sources": [
+        {
+          "src": "/media/8c30e4d2c22d/feedback.mp4",
+          "type": "video/mp4",
+          "bytes": 335195
+        },
+        {
+          "src": "/media/8c30e4d2c22d/feedback.webm",
+          "type": "video/webm",
+          "bytes": 403373
+        }
+      ],
+      "encoder": "ffmpeg"
+    },
     "loop-agent-note": {
       "id": "loop-agent-note",
       "title": "An agent adds a note",
@@ -303,6 +434,69 @@
           "src": "/media/e58bfec086f8/tour.webm",
           "type": "video/webm",
           "bytes": 1549502
+        }
+      ],
+      "encoder": "ffmpeg"
+    },
+    "webhooks": {
+      "id": "webhooks",
+      "title": "Outgoing webhooks",
+      "kind": "walkthrough",
+      "hash": "2722e9f7d6d3",
+      "duration": 48,
+      "width": 1440,
+      "height": 900,
+      "audio": false,
+      "poster": {
+        "src": "/media/2722e9f7d6d3/webhooks.jpg",
+        "bytes": 70814
+      },
+      "captions": {
+        "src": "/media/2722e9f7d6d3/webhooks.vtt",
+        "bytes": 549
+      },
+      "chapters": [
+        {
+          "start": 0,
+          "title": "Choose a receiver",
+          "caption": "Try a webhook in the simulator. No data leaves this app."
+        },
+        {
+          "start": 6,
+          "title": "Subscribe to changes",
+          "caption": "Subscribe to note creation and updates. Only IDs and timing are sent."
+        },
+        {
+          "start": 13,
+          "title": "Keep the signing key private",
+          "caption": "Save the key once. A live receiver uses it to verify each event."
+        },
+        {
+          "start": 20,
+          "title": "Send a test",
+          "caption": "Queue a test event and watch its status change."
+        },
+        {
+          "start": 31,
+          "title": "Read the delivery log",
+          "caption": "The log shows the result, attempt count and event ID."
+        },
+        {
+          "start": 38,
+          "title": "Redeliver",
+          "caption": "Send the same event again. Its ID stays the same."
+        }
+      ],
+      "sources": [
+        {
+          "src": "/media/2722e9f7d6d3/webhooks.mp4",
+          "type": "video/mp4",
+          "bytes": 451581
+        },
+        {
+          "src": "/media/2722e9f7d6d3/webhooks.webm",
+          "type": "video/webm",
+          "bytes": 577131
         }
       ],
       "encoder": "ffmpeg"

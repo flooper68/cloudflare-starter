@@ -35,7 +35,7 @@ const link =
   <div
     class={cn(
       "mx-auto flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3 sm:px-6",
-      docs ? "max-w-[1360px]" : "max-w-6xl"
+      docs ? "max-w-[1360px] max-sm:gap-x-2.5" : "max-w-6xl"
     )}
   >
     <a
@@ -44,7 +44,7 @@ const link =
     >
       <LogoMark className="size-6" />
       <span class={cn(docs && "max-sm:sr-only")}>{DOCS.siteName}</span>
-      {docs && <Badge>Docs</Badge>}
+      {docs && <Badge className="max-[420px]:hidden">Docs</Badge>}
     </a>
     <nav aria-label="Site" class="flex items-center gap-5 text-sm max-md:hidden">
       {
