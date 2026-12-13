@@ -33,7 +33,7 @@ bunx wrangler d1 execute DB --local --command "select id, email from user"
 2. Generate the migration: `bun run db:generate`. Commit the `.sql` file and the `meta/` snapshot together.
 3. Apply locally: `bun run db:migrate:local`.
 
-After a database has applied a migration, keep its filename and contents stable. Generate a new numbered migration for each change. Only a new project with no deployed data should regenerate its baseline during `starter:strip`. For an existing installation, take a recovery point and test upgrades on a copy first. After applying migrations run `bun scripts/check-d1-schema.ts local` from the repository root, or replace `local` with the target environment for a remote read. The deploy workflow checks for the tables, columns and indexes named in the latest Drizzle snapshot before publishing. This check covers names only.
+After a database has applied a migration, keep its filename and contents stable. Generate a new numbered migration for each change. Only a new project with no deployed data should regenerate its baseline during `starter:strip`. For an existing installation, take a recovery point and test upgrades on a copy first. After applying migrations run `bun scripts/check-d1-schema.ts local` from the repository root, or replace `local` with the target environment for a remote read. The deploy workflow checks for the tables, columns and indexes named in the latest Drizzle snapshot before publishing. The check reads the SQLite catalog and runs a direct `PRAGMA table_info` for each expected table in one Wrangler command. It checks names only and stops deployment if D1 returns incomplete results.
 
 ### Upgrading from the November demo
 

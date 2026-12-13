@@ -8,6 +8,7 @@ What changed in each release of the starter, for people evaluating it or buildin
 
 ### Fixed
 
+- **Production schema checks.** The deployment check now reads column names using queries supported by remote D1. It still stops deployment when a table, column or index is missing.
 - **Docs previews.** Search and social descriptions now use the opening paragraph of a reviewed page.
 - **Setup and upgrades.** The guides show how to preview account changes, set the production site URL, configure email and signed uploads, and apply all pending D1 migrations before deploying.
 - **Webhook history.** Settings and the guide explain the 50-delivery display limit. Background recovery continues for older pending deliveries, and completed history expires after seven days.
