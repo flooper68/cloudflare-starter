@@ -36,4 +36,4 @@ Bearer requests share the [MCP rate limits](how-to-configure-abuse-protection.md
 
 ## Deploy
 
-Fresh projects get `workspace_api_keys` in the initial migration. On a database that has already applied the old initial migration, apply just the new table and both of its indexes before deploying the Worker, as described in [D1 setup](how-to-setup-d1.md). No new bindings are needed.
+Fresh projects get `workspace_api_keys` in the initial migration. For an existing installation, [apply all pending D1 migrations and check the schema](how-to-setup-d1.md#upgrading-from-the-november-demo) before deploying the Worker. Creating only the key table and indexes leaves the upgrade incomplete. No new bindings are needed.

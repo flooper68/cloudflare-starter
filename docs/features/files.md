@@ -32,8 +32,10 @@ Uploads through the app work out of the box. Signed links need storage credentia
 
 :::prompt{title="Paste this into your coding agent"}
 ```text
-Set up signed upload links for develop: run `bun run setup:storage --env develop`,
-walk me through creating the access key it asks for, and set CORS on the bucket.
+Set up signed uploads for develop. Walk me through creating an R2 access key
+scoped to the files bucket. I'll enter the four R2_* values with
+`bun run setup:secrets --env develop`. Help me configure CORS for the app's origin.
+Ask before each change to my account.
 ```
 :::
 

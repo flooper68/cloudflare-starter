@@ -333,7 +333,7 @@
         "Set the production hostname: routes in env.production of apps/web/wrangler.jsonc (now app.example.com) and SITE_URL in the deploy:production script of apps/web/package.json.",
         "Give the project its own resources and rate-limit namespace block: bun run setup:cloudflare --env all --dry-run, then without --dry-run (it writes the D1 ids and the namespace_ids; bun run doctor fails until then).",
         "Choose the product settings per environment: bun run setup:auth --env <env> (a deploy refuses to start until you have), bun run setup:analytics --env <env>, bun run setup:storage.",
-        "Pick the sender per environment: bun run setup:email --env <env>; create the Turnstile widgets and put their site keys in the vars (bun run setup:cloudflare prints how)."
+        "Pick the sender per environment: bun run setup:email --domain <domain> --from <address> --env <env>; create the Turnstile widgets and put their site keys in the vars (bun run setup:cloudflare prints how)."
       ],
       "text": [
         {

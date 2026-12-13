@@ -2,7 +2,9 @@
 
 ::reviewed{date="2026-11-09"}
 
-Deploy an environment (`develop`, `staging` or `production`) to your Cloudflare account: create its database, storage and queues, choose its settings, set its secrets, migrate and ship. Every setup script takes `--dry-run` and asks before it changes anything. Starting a new product from the template? Use [the start prompt](../guides/how-to-start-a-project.md) instead: it does all of this.
+Deploy the app to `develop`, `staging` or `production` on your Cloudflare account. Starting a new product from the template? Use [the start prompt](../guides/how-to-start-a-project.md) to work through these steps with a coding agent.
+
+Preview each setup command with `--dry-run` first. Some scripts ask for settings. Others, including `setup:cloudflare` and `setup:email`, can change your account without a confirmation prompt. Review the plan before running the command without `--dry-run`.
 
 ::flow[Resources -> Domain and email -> Product settings -> Migrate and deploy -> Secrets -> Verify]{title="Deploying: create the resources, set the domain and email, choose the product settings, migrate and deploy, set the secrets, verify"}
 
@@ -17,7 +19,7 @@ the secrets myself. Then verify /health/ready and the sign-up page.
 :::byhand
 1. From the repository root, run `(cd apps/web && bunx wrangler login)`. The parentheses keep your shell at the root for the setup commands.
 2. **Resources:** `bun run setup:cloudflare --env production` creates the database, the bucket and the queues and writes their ids into `apps/web/wrangler.jsonc` (`--jurisdiction eu` keeps data in the EU).
-3. **Domain:** put the hostname in `routes` of the environment with `"custom_domain": true` and `"workers_dev": false`.
+3. **Domain.** Put the hostname in the environment's `routes` with `"custom_domain": true` and `"workers_dev": false`. For production, also set `SITE_URL` in the `deploy:production` script in `apps/web/package.json` to the same origin as `APP_URL`, for example `https://app.example.org`. The build uses it for canonical links, social previews and the sitemap.
 4. **Email:** `bun run setup:email --domain example.com --from noreply@example.com --env production`.
 5. **Product settings:** `bun run setup:auth --env production` (sign-in, two-factor, workspaces, sign-up, billing, admin portal) and `bun run setup:analytics --env production`.
 6. **Turnstile:** a Managed widget for the hostname; its site key in `TURNSTILE_SITE_KEY`.
@@ -36,7 +38,7 @@ Every command with its options and why: [the deploy steps](../reference/deployme
 :::steps
 1. **Health:** `curl -i https://<your-domain>/health/ready` answers 200 with `"status":"pass"`; point an uptime monitor at it.
 2. **Sign-up:** the bot check appears and passes; sign out and in again.
-3. **Docs:** `/docs/` opens and a guide opens from its navigation.
+3. **Docs.** Open a guide from `/docs/`. In production, check that its canonical link and the URLs in `/sitemap-index.xml` use your domain.
    :::
 
 Then run the [production smoke suite](../guides/how-to-qa-a-deployment.md), and set up [deploys from GitHub](../guides/how-to-setup-ci.md).

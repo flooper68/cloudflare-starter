@@ -63,8 +63,8 @@ export function WebhookDeliveries({
       ) : (
         <>
           <p className="text-xs text-fg-muted">
-            Up to 50 deliveries from the last seven days. Redelivery keeps the
-            original event ID.
+            Only the 50 most recent deliveries appear here. Completed deliveries
+            expire after seven days. Redelivery keeps the original event ID.
           </p>
           <ol aria-label="Recent deliveries" className="divide-y divide-line">
             {items.map((item) => (

@@ -66,8 +66,8 @@ Run each with `--dry-run` first and turn its plan into the list you show.
 
 1. Resources: the `setup-d1` skill, `bun run setup:cloudflare --env <env>` (D1, R2, queues, the D1 ids and the project's own rate-limit namespace block). Turnstile widgets are created by the owner in the dashboard (the script prints the steps); you put the site keys in the vars.
 2. Auth and product settings: the `setup-auth` skill, `bun run setup:auth --env <env>` (writes the answers from step 2 into `wrangler.jsonc`; local, but a deploy refuses to start until it ran), then `bun run setup:analytics --env <env>` and `bun run setup:storage`.
-3. Email: the `setup-email` skill, `bun run setup:email --env <env>` (onboards the sender domain: DNS records in their zone).
-4. Database: `bun run db:migrate:local`; per environment `cd apps/web && bunx wrangler d1 migrations apply DB --remote --env <env>`.
+3. Email: the `setup-email` skill, `bun run setup:email --domain <domain> --from <address> --env <env>` (onboards the sender domain: DNS records in their zone).
+4. Database: `bun run db:migrate:local`; for each environment, follow the migration and schema check in [Deploy Order](../../../docs/guides/how-to-setup-d1.md#deploy-order). Stop on failure.
 5. Secrets: the owner runs `bun run setup:secrets --env <env>` and types them.
 6. Domain: the hostname from step 2 into `routes` of `env.production` (the strip left `app.example.com`) and `SITE_URL` of `deploy:production` (`apps/web/package.json`).
 7. `bun run doctor` until clean.

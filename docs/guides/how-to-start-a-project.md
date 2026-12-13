@@ -79,13 +79,13 @@ Give the project its own name, tagline, mark, accent, fonts and radius in `packa
 
 ### 4. Set up Cloudflare, auth, email, the database and secrets
 
-Each script has `--dry-run`; run it first. Each creates or changes resources in your Cloudflare account, so read the plan before the real run.
+Preview each `setup:*` command with `--dry-run` and review the plan. Some scripts only edit local configuration. Others can change your Cloudflare account immediately when you remove `--dry-run`.
 
 1. From the repository root, sign in with `(cd apps/web && bunx wrangler login)`. Run the following setup commands from the root.
 2. Resources per environment, and the project's own rate-limit namespace block: `bun run setup:cloudflare --env all --dry-run`, then without `--dry-run` ([Deploy](../start/deploy.md), [how-to-setup-d1.md](how-to-setup-d1.md), [how-to-configure-abuse-protection.md](../reference/abuse-protection.md#namespace-ids)). Create a Turnstile widget per deployed environment and put its site key in the vars (the script prints how).
 3. Product settings per environment: `bun run setup:auth --env <env>` (sign-in methods, two-factor and passkeys, workspace mode, sign-up, billing, admin portal; a deploy refuses to start until it ran: [how-to-setup-auth.md](how-to-setup-auth.md), [how-to-configure-workspaces.md](how-to-configure-workspaces.md)), `bun run setup:analytics --env <env>`, `bun run setup:storage`.
-4. Email: `bun run setup:email --env <env>` onboards the sender domain and writes `EMAIL_FROM` ([how-to-setup-email.md](how-to-setup-email.md)).
-5. Run `bun run db:migrate:local` for local development. For production, run `(cd apps/web && bunx wrangler d1 migrations apply DB --remote --env production)`. See [D1 setup](how-to-setup-d1.md) for other environments.
+4. Email: `bun run setup:email --domain <domain> --from <address> --env <env>` onboards the sender domain and writes `EMAIL_FROM` ([how-to-setup-email.md](how-to-setup-email.md)).
+5. Run `bun run db:migrate:local` for local development. For production, run `(cd apps/web && bunx wrangler d1 migrations apply DB --remote --env production && bun ../../scripts/check-d1-schema.ts production)`. See [D1 setup](how-to-setup-d1.md) for other environments.
 6. Use `bun run setup:secrets` for the local `.dev.vars` file. Set Worker secrets after the first deployment in step 5 below.
 7. Domain: put the production hostname in `routes` of `env.production` (the strip left `app.example.com`) and in `SITE_URL` of `deploy:production` in `apps/web/package.json`.
 8. `bun run doctor` until it is clean.
