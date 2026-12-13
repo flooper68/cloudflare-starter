@@ -31,7 +31,7 @@ The receiver gets a JSON POST using [Standard Webhooks](https://github.com/stand
 }
 ```
 
-D1 records delivery intents in the same batch as the note change. An hourly job recovers queued intents older than 15 minutes. It continues in pages of 50. Only completed deliveries expire after seven days. Recovery covers both queued and interrupted retries. Failed recovery sends count towards the six-attempt limit. Owners can redeliver failed events. A network error or any non-2xx response retries up to five times with backoff before the [dead-letter queue](../guides/how-to-add-background-jobs.md). The log keeps attempt counts and HTTP status codes. Response bodies are discarded.
+D1 records delivery intents in the same batch as the note change. An hourly job recovers queued intents older than 15 minutes. It continues in pages of 50. Only completed deliveries expire, seven days after delivery, simulation or final failure. Recovery covers both queued and interrupted retries. Failed recovery sends count towards the six-attempt limit. Owners can redeliver failed events. A network error or any non-2xx response retries up to five times with backoff before the [dead-letter queue](../guides/how-to-add-background-jobs.md). The log keeps attempt counts and HTTP status codes. Response bodies are discarded.
 
 Tests and manual redeliveries share a limit of 10 sends per minute per user with invitations and test email.
 

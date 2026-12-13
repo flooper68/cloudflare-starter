@@ -22,7 +22,7 @@ export function prepareWebhooks(
   return deps.db
     .insert(webhookDeliveries)
     .select(sql`
- SELECT ${eventId} || '.' || id, workspace_id, id, ${eventId}, ${event}, ${noteId}, ${ms}, ${ms}, 'queued', 0, NULL
+ SELECT ${eventId} || '.' || id, workspace_id, id, ${eventId}, ${event}, ${noteId}, ${ms}, ${ms}, 'queued', 0, NULL, NULL
  FROM webhook_endpoints
  WHERE workspace_id=${actor.workspaceId} AND changes()>0 AND EXISTS (SELECT 1 FROM json_each(events) WHERE value=${event})
  `)

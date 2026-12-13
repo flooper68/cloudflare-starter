@@ -1,0 +1,1 @@
+ALTER TABLE `webhook_deliveries` ADD `completed_at` integer;

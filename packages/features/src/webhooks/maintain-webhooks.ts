@@ -14,14 +14,14 @@ export async function maintainWebhooks(
 ) {
   const now = deps.clock.now().getTime();
   if (!after)
-    await deps.db
-      .delete(deliveries)
-      .where(
-        and(
-          inArray(deliveries.status, ["delivered", "simulated", "failed"]),
-          lt(deliveries.createdAt, new Date(now - 7 * 86_400_000))
-        )
-      );
+    await deps.db.delete(deliveries).where(
+      and(
+        inArray(deliveries.status, ["delivered", "simulated", "failed"]),
+        // Legacy, already completed rows have only their original timestamp.
+        lt(deliveries.createdAt, new Date(now - 7 * 86_400_000)),
+        sql`coalesce(${deliveries.completedAt}, ${deliveries.createdAt}) < ${now - 7 * 86_400_000}`
+      )
+    );
   const t = deliveries;
   const unsent = await deps.db
     .select({ id: t.id, workspaceId: t.workspaceId, createdAt: t.createdAt })
@@ -51,6 +51,7 @@ export async function maintainWebhooks(
       .update(t)
       .set({
         attempts: sql`${t.attempts}+1`,
+        completedAt: sql`case when ${t.attempts}>=${JOB_MAX_RETRIES} then ${now} else null end`,
         status: sql`case when ${t.attempts}>=${JOB_MAX_RETRIES} then 'failed' else ${t.status} end`,
       })
       .where(

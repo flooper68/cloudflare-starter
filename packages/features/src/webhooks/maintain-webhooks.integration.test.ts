@@ -93,7 +93,7 @@ it("repairs interrupted retries and stops after persistent queue failures", asyn
   )
     .bind(id)
     .run();
-  const later = { ...deps, clock: fixedClock("2026-10-28T13:00:00.000Z") };
+  const later = { ...deps, clock: fixedClock("2026-11-06T13:00:00.000Z") };
   await maintainWebhooks(later, deps.requestContext);
   expect(deps.jobQueue.sent.at(-1)?.envelope.data).toMatchObject({
     deliveryId: id,
@@ -109,4 +109,15 @@ it("repairs interrupted retries and stops after persistent queue failures", asyn
     attempts: 6,
     status: "failed",
   });
+  // An old intent that failed today remains visible for a week after failure.
+  await maintainWebhooks(
+    { ...deps, clock: fixedClock("2026-11-06T14:00:00.000Z") },
+    deps.requestContext
+  );
+  expect((await listWebhooks(deps, owner)).deliveries[0]?.id).toBe(id);
+  await maintainWebhooks(
+    { ...deps, clock: fixedClock("2026-11-13T14:00:00.000Z") },
+    deps.requestContext
+  );
+  expect((await listWebhooks(deps, owner)).deliveries).toHaveLength(0);
 });

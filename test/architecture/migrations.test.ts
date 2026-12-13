@@ -34,6 +34,9 @@ if (inStarter) {
       const baseline = read("packages/features/migrations/0000_init.sql");
       const attempts = "packages/features/migrations/0002_export_attempts.sql";
       expect(migrations).toContain(attempts);
+      const completion =
+        "packages/features/migrations/0003_webhook_completion.sql";
+      expect(migrations).toContain(completion);
       db.exec(
         "CREATE TABLE d1_migrations(id INTEGER PRIMARY KEY,name TEXT UNIQUE, applied_at TEXT); INSERT INTO d1_migrations(name) VALUES ('0000_init.sql')"
       );
@@ -60,13 +63,13 @@ if (inStarter) {
       const pending = migrations
         .filter(
           (path) =>
-            path <= attempts &&
+            path <= completion &&
             !db
               .prepare("SELECT id FROM d1_migrations WHERE name=?")
               .get(path.split("/").at(-1) ?? "")
         )
         .sort();
-      expect(pending).toEqual([repair, attempts]);
+      expect(pending).toEqual([repair, attempts, completion]);
       for (const path of pending) {
         db.exec(read(path));
         db.prepare("INSERT INTO d1_migrations(name) VALUES (?)").run(

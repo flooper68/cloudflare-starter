@@ -48,6 +48,8 @@ export const webhookDeliveries = sqliteTable(
       .default("queued"),
     attempts: integer("attempts").notNull().default(0),
     httpStatus: integer("http_status"),
+    /** Seven-day history starts at completion, even after an extended backlog. */
+    completedAt: integer("completed_at", { mode: "timestamp_ms" }),
   },
   (table) => [
     index("webhook_history").on(table.workspaceId, table.createdAt),

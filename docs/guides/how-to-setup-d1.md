@@ -37,7 +37,7 @@ After a database has applied a migration, keep its filename and contents stable.
 
 ### Upgrading from the November demo
 
-The November demo already recorded `0000_init` before the additions for workspace keys, feedback and webhooks. Apply `0001_restore_starter_tables.sql` through the normal migration command. It adds missing tables and indexes for `workspace_api_keys`, `feedback`, `webhook_endpoints` and `webhook_deliveries`. It also runs on fresh databases and those with the manual upgrade. The following migration, `0002_export_attempts.sql`, adds a durable attempt count to export requests. Apply both before updating the Worker. If the check reports an older or partially applied schema, compare the installed definitions with the snapshot and apply a reviewed forward migration. Preserve the existing data.
+The November demo already recorded `0000_init` before the additions for workspace keys, feedback and webhooks. Apply `0001_restore_starter_tables.sql` through the normal migration command. It adds missing tables and indexes for `workspace_api_keys`, `feedback`, `webhook_endpoints` and `webhook_deliveries`. It also runs on fresh databases and those with the manual upgrade. The following migration, `0002_export_attempts.sql`, adds a durable attempt count to export requests. Migration `0003_webhook_completion.sql` dates delivery history from completion. Apply all three before updating the Worker. If the check reports an older or partially applied schema, compare the installed definitions with the snapshot and apply a reviewed forward migration. Preserve the existing data.
 
 Rules that keep deploys safe (SQLite has limited `ALTER TABLE` and D1 has no migration lock):
 

@@ -16,7 +16,7 @@ What changed in each release of the starter, for people evaluating it or buildin
 
 ### Fixed
 
-- **Database upgrades.** Apply both numbered D1 migrations before updating an existing installation. They add missing workspace key, feedback and webhook tables from the November demo upgrade and an export attempt counter. Deployments check table, column and index names before publishing.
+- **Database upgrades.** Apply all three numbered D1 migrations before updating an existing installation. They add missing workspace key, feedback and webhook tables from the November demo upgrade, an export attempt counter and a webhook completion time. Deployments check table, column and index names before publishing.
 - **Reliable writes and deletion.** Notes, workspace creation and trash purges commit their audit records in the same transaction. Interrupted file cleanup retries from saved object keys. Large workspace memberships and connected agent lists stay within D1 parameter limits.
 - **Data exports.** Larger reads and a separate query budget per job let small records export in bulk. Hourly maintenance recovers missed jobs and expired leases.
 - **Webhooks.** Recovery continues past the first 50 queued deliveries and keeps pending work when clearing old history.
