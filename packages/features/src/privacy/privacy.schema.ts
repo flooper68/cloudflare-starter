@@ -22,6 +22,7 @@ export const dataRequests = sqliteTable(
     objectKey: text("object_key"),
     uploadId: text("upload_id"),
     attemptId: text("attempt_id"),
+    buildAttempts: integer("build_attempts").notNull().default(0),
     leaseUntil: integer("lease_until", { mode: "timestamp_ms" }),
     sizeBytes: integer("size_bytes"),
     failure: text("failure"),

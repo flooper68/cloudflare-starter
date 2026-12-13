@@ -38,7 +38,7 @@ export async function createNote(
 
   const id = deps.ids.uuid();
   const now = deps.clock.now();
-  const [, deliveries] = await deps.db.batch([
+  const [, , deliveries] = await deps.db.batch([
     deps.db.insert(notes).values({
       id,
       workspaceId: actor.workspaceId,
@@ -49,15 +49,15 @@ export async function createNote(
       updatedBy: actor.userId,
       updatedAt: now,
     }),
+    recordAuditEvent.statement(deps, deps.requestContext, {
+      action: "note.created",
+      actor: { kind: "user", userId: actor.userId },
+      workspaceId: actor.workspaceId,
+      target: { type: "note", id },
+    }),
     prepareWebhooks(deps, actor, "note.created", id, now),
   ]);
 
-  await recordAuditEvent(deps, deps.requestContext, {
-    action: "note.created",
-    actor: { kind: "user", userId: actor.userId },
-    workspaceId: actor.workspaceId,
-    target: { type: "note", id },
-  });
   trackEvent(
     deps,
     {

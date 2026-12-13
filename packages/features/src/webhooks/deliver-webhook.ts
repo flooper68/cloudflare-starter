@@ -12,7 +12,7 @@ import {
 export async function deliverWebhook(
   deps: Pick<JobDeps, "db" | "clock" | "app">,
   input: { workspaceId: string; deliveryId: string },
-  attempts: number,
+  deliveryAttempt: number,
   send: (url: string, options: RequestInit) => Promise<Response> = fetch
 ) {
   const where = and(
@@ -33,13 +33,19 @@ export async function deliverWebhook(
   if (!delivery || !["queued", "retrying"].includes(delivery.row.status))
     return;
   const { row, endpoint } = delivery;
+  const attempts = Math.max(deliveryAttempt, row.attempts + 1);
   if (
     endpoint.url !== SIMULATOR &&
     !deps.app.webhookUrls?.includes(endpoint.url)
   ) {
     await deps.db
       .update(deliveries)
-      .set({ attempts, status: "failed", httpStatus: null })
+      .set({
+        attempts,
+        status: "failed",
+        httpStatus: null,
+        completedAt: deps.clock.now(),
+      })
       .where(where);
     return;
   }
@@ -55,7 +61,7 @@ export async function deliverWebhook(
   if (endpoint.url === SIMULATOR) {
     await deps.db
       .update(deliveries)
-      .set({ attempts, status: "simulated" })
+      .set({ attempts, status: "simulated", completedAt: deps.clock.now() })
       .where(where);
     return;
   }
@@ -80,6 +86,8 @@ export async function deliverWebhook(
     .set({
       attempts,
       httpStatus,
+      completedAt:
+        delivered || attempts > JOB_MAX_RETRIES ? deps.clock.now() : null,
       status: delivered
         ? "delivered"
         : attempts > JOB_MAX_RETRIES

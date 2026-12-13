@@ -37,20 +37,23 @@ export async function addNoteComment(
 
   const id = deps.ids.uuid();
   const now = deps.clock.now();
-  await deps.db.insert(noteComments).values({
-    id,
-    workspaceId: actor.workspaceId,
-    noteId: note.id,
-    body: parsed.body,
-    createdBy: actor.userId,
-    createdAt: now,
-  });
-  await recordAuditEvent(deps, deps.requestContext, {
-    action: "note.commented",
-    actor: { kind: "user", userId: actor.userId },
-    workspaceId: actor.workspaceId,
-    target: { type: "note", id: note.id },
-    metadata: { commentId: id },
-  });
+  await deps.db.batch([
+    deps.db.insert(noteComments).values({
+      id,
+      workspaceId: actor.workspaceId,
+      noteId: note.id,
+      body: parsed.body,
+      createdBy: actor.userId,
+      createdAt: now,
+    }),
+    recordAuditEvent.statement(deps, deps.requestContext, {
+      action: "note.commented",
+      actor: { kind: "user", userId: actor.userId },
+      workspaceId: actor.workspaceId,
+      target: { type: "note", id: note.id },
+      metadata: { commentId: id },
+    }),
+  ]);
+
   return { id, createdAt: now.toISOString() };
 }

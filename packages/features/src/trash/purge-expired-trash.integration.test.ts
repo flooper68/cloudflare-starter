@@ -1,6 +1,5 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-
 import {
   auditTrail,
   rows,
@@ -10,6 +9,7 @@ import {
   trashTestFile,
   useCaseDeps,
 } from "../../test/fixtures";
+import { cleanupStorage } from "../files";
 import { createMemoryJobQueue } from "../platform";
 import { TRASH_CATALOG } from "../trash-catalog";
 import type { TrashableEntity } from "./define-trashable-entity";
@@ -152,4 +152,71 @@ describe("purgeExpiredTrash", () => {
     });
     expect(second.jobQueue.sent).toEqual([]);
   });
+});
+
+it("shares 500 places across files and notes, with one audit row per item", async () => {
+  const actor = await seedWorkspace((await seedUser("Mixed backlog")).id, {
+    id: "mixed",
+  });
+  for (const statement of [
+    "INSERT INTO files(id,workspace_id,bucket,r2_key,filename,content_type,size_bytes,deleted_at) SELECT 'f'||i,?,'files','mixed/'||i,'file','text/plain',1,1 FROM seq",
+    "INSERT INTO notes(id,workspace_id,title,created_at,updated_at,deleted_at) SELECT 'n'||i,?,'title',1,1,1 FROM seq",
+  ])
+    await env.DB.prepare(
+      "WITH RECURSIVE seq(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM seq WHERE i<500) " +
+        statement
+    )
+      .bind(actor.workspaceId)
+      .run();
+  for (const count of [500, 500, 0]) {
+    const run = deps();
+    expect(await purgeExpiredTrash(run, { asOf: AS_OF })).toEqual({
+      purged: count,
+      continued: count === 500,
+    });
+  }
+  expect(
+    await rows(
+      "SELECT count(*) AS n FROM audit_events WHERE workspace_id='mixed' AND action='trash.item_purged'"
+    )
+  ).toEqual([{ n: 1000 }]);
+});
+it("rolls back a failed audit and keeps a cleanup target after a failed object deletion", async () => {
+  const actor = await seedWorkspace((await seedUser("Interrupted purge")).id, {
+    id: "purge-stop",
+  });
+  const file = await storeTestFile(actor, "retry.txt");
+  await trashTestFile(actor, file.fileId, CUTOFF);
+  await env.DB.prepare(
+    "CREATE TRIGGER reject_purge BEFORE INSERT ON audit_events WHEN NEW.action='trash.item_purged' BEGIN SELECT RAISE(ABORT,'audit unavailable'); END"
+  ).run();
+  try {
+    await expect(purgeExpiredTrash(deps(), { asOf: AS_OF })).rejects.toThrow();
+    expect(
+      await rows("SELECT id FROM files WHERE id=?", file.fileId)
+    ).toHaveLength(1);
+  } finally {
+    await env.DB.prepare("DROP TRIGGER reject_purge").run();
+  }
+  const bucket = new Proxy(env.FILES, {
+    get() {
+      return async () => {
+        throw new Error("storage unavailable");
+      };
+    },
+  });
+  await expect(
+    purgeExpiredTrash({ ...deps(), bucket }, { asOf: AS_OF })
+  ).rejects.toThrow("storage unavailable");
+  expect(
+    await rows(
+      "SELECT target FROM pending_file_cleanup WHERE target=?",
+      file.r2Key
+    )
+  ).toHaveLength(1);
+  expect((await auditTrail(actor.workspaceId)).at(-1)?.action).toBe(
+    "trash.item_purged"
+  );
+  await cleanupStorage(deps(), { target: file.r2Key });
+  expect(await env.FILES.head(file.r2Key)).toBeNull();
 });

@@ -2,7 +2,9 @@ import { z } from "zod";
 import { DomainError, defineJob, defineNotification, html } from "../../kernel";
 export const EXPORT_TTL_MS = 24 * 60 * 60 * 1000;
 export const EXPORT_LEASE_MS = 20 * 60 * 1000;
-export const EXPORT_PAGE_SIZE = 10;
+// Page count also bounds query work, independently of the ZIP byte/entry caps.
+export const EXPORT_PAGE_SIZE = 60;
+export const EXPORT_MAX_PAGES = 850;
 export const EXPORT_MAX_BYTES = 1024 * 1024 * 1024;
 export const EXPORT_MAX_ENTRIES = 10000;
 export const dataExportJob = defineJob({
@@ -12,7 +14,9 @@ export const dataExportJob = defineJob({
 });
 export const purgeDataExportsJob = defineJob({
   type: "privacy.purge-exports",
-  payload: z.object({ asOf: z.iso.datetime() }).strict(),
+  payload: z
+    .object({ asOf: z.iso.datetime(), after: z.string().optional() })
+    .strict(),
   backoff: { initialDelaySeconds: 60, maxDelaySeconds: 3600, jitter: "equal" },
 });
 export const exportReadyNotification = defineNotification({
@@ -64,14 +68,16 @@ export class ExportLimitError extends DomainError {
 }
 export class ExportLockedError extends DomainError {
   constructor() {
-    super("unavailable", "The export is already being built", "EXPORT_LOCKED");
+    super("unavailable", "The export is already being built", "EXPORT_LOCKED", {
+      retryAfterSeconds: EXPORT_LEASE_MS / 1000 + 1,
+    });
   }
 }
 export class ExportSizeError extends DomainError {
   constructor() {
     super(
       "invalid_input",
-      "The export exceeds the supported archive size or entry count",
+      "The export exceeds the supported archive size, entry count or query budget",
       "EXPORT_TOO_LARGE"
     );
   }

@@ -10,7 +10,7 @@ A workspace owner can subscribe a service to `note.created` and `note.updated`. 
 
 1. Open **Settings → Webhooks** or choose **Webhooks** under **Connections** on the dashboard. Select **Simulator**, pick events and choose **Add webhook**. The simulator records deliveries without contacting a receiver.
 2. For the simulator, select **Done**. For a live receiver, copy the signing key into its secret storage first. Once you close the prompt you can only rotate the key. Rotation immediately changes the signature on subsequent attempts, including retries. Changing the deployment's `BETTER_AUTH_SECRET` also changes all derived keys.
-3. Choose **Send test** for a `webhook.test` event with empty data, or trigger an event you selected by creating or editing a note. **Recent deliveries** lists the newest 50 deliveries in the last seven days. The simulator shows **simulated**. A live receiver should return a 2xx response within eight seconds.
+3. Choose **Send test** for a `webhook.test` event with empty data, or trigger an event you selected by creating or editing a note. **Recent deliveries** lists the newest 50 deliveries, including older work still in progress. The simulator shows **simulated**. A live receiver should return a 2xx response within eight seconds.
 4. Use **Redeliver** to send a completed event again. Its event ID stays the same. To change the subscription, remove the receiver and add it again. Removing it also clears history and stops pending work. A request already in flight can finish.
 
 ## Approve a live receiver
@@ -31,7 +31,7 @@ The receiver gets a JSON POST using [Standard Webhooks](https://github.com/stand
 }
 ```
 
-D1 records delivery intents in the same batch as the note change. An hourly job recovers queued intents older than 15 minutes. A network error or any non-2xx response retries up to five times with backoff before the [dead-letter queue](../guides/how-to-add-background-jobs.md). The log keeps attempt counts and HTTP status codes. Response bodies are discarded.
+D1 records delivery intents in the same batch as the note change. An hourly job recovers queued intents older than 15 minutes. It continues in pages of 50. Only completed deliveries expire, seven days after delivery, simulation or final failure. Recovery covers both queued and interrupted retries. Failed recovery sends count towards the six-attempt limit. Owners can redeliver failed events. A network error or any non-2xx response retries up to five times with backoff before the [dead-letter queue](../guides/how-to-add-background-jobs.md). The log keeps attempt counts and HTTP status codes. Response bodies are discarded.
 
 Tests and manual redeliveries share a limit of 10 sends per minute per user with invitations and test email.
 

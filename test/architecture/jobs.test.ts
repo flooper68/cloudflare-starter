@@ -66,6 +66,7 @@ describe("job queues", () => {
     "%s: max_retries equals JOB_MAX_RETRIES",
     (_, block) => {
       for (const consumer of block.queues?.consumers ?? []) {
+        expect(consumer.max_batch_size, "one D1 query budget per job").toBe(1);
         expect(consumer.max_retries, consumer.queue).toBe(JOB_MAX_RETRIES);
       }
     }

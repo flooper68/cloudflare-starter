@@ -10,7 +10,7 @@ sequenceDiagram
   participant X as Dead-letter queue
   U->>J: enqueueJob(job, payload, context)
   J->>Q: CloudEvents envelope, traceparent, idempotencykey
-  Q->>C: batch of up to 10 messages
+  Q->>C: one message per invocation
   Note over C: parse envelope, continue the trace
   C->>D: claim the idempotency key
   alt key already done

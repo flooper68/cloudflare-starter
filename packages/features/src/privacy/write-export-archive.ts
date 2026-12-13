@@ -5,6 +5,7 @@ import {
   type DataEntity,
   EXPORT_MAX_BYTES,
   EXPORT_MAX_ENTRIES,
+  EXPORT_MAX_PAGES,
   EXPORT_PAGE_SIZE,
   ExportSizeError,
   type ExportSubject,
@@ -21,6 +22,12 @@ export async function writeExportArchive(
   subject: ExportSubject,
   input: { readonly multipart: R2MultipartUpload; readonly createdAt: string }
 ) {
+  // Reserve headroom for catalog existence checks, authorization, publication
+  // and cleanup. The queue dispatches a single job per Worker invocation.
+  let pages = 0;
+  function countPage() {
+    if (++pages > EXPORT_MAX_PAGES) throw new ExportSizeError();
+  }
   const parts: R2UploadedPart[] = [];
   let buffer = new Uint8Array(5 * 1024 * 1024);
   let used = 0;
@@ -85,16 +92,22 @@ export async function writeExportArchive(
       let cursor = 0;
       let page = 0;
       for (;;) {
+        countPage();
         const rows = await readExportPage(deps, entity, subject, cursor);
         if (!rows.length) break;
         cursor = Number(rows.at(-1)?._rowid);
-        const text =
-          rows.map(({ _rowid, ...row }) => JSON.stringify(row)).join("\n") +
-          "\n";
-        await add(
-          `data/${entity.table}/${String(++page).padStart(6, "0")}.ndjson`,
-          textStream(text)
-        );
+        // Preserve the ten-row NDJSON entry size within each larger D1 read.
+        for (let offset = 0; offset < rows.length; offset += 10) {
+          const text =
+            rows
+              .slice(offset, offset + 10)
+              .map(({ _rowid, ...row }) => JSON.stringify(row))
+              .join("\n") + "\n";
+          await add(
+            `data/${entity.table}/${String(++page).padStart(6, "0")}.ndjson`,
+            textStream(text)
+          );
+        }
         if (rows.length < EXPORT_PAGE_SIZE) break;
       }
     }
@@ -105,6 +118,7 @@ export async function writeExportArchive(
         : sql`workspace_id IN (SELECT w.id FROM workspaces w JOIN workspace_members m ON m.workspace_id=w.id WHERE w.kind='personal' AND m.user_id=${subject.userId})`;
     let cursor = 0;
     for (;;) {
+      countPage();
       const rows = await deps.db.all<{
         _rowid: number;
         id: string;
@@ -135,6 +149,7 @@ export async function writeExportArchive(
     if (subject.scope === "user") {
       let after = 0;
       for (;;) {
+        countPage();
         const screenshots = await deps.db.all<{
           n: number;
           id: string;

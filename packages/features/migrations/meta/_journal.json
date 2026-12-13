@@ -8,6 +8,27 @@
       "when": 1797079558871,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797145470195,
+      "tag": "0001_restore_starter_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797145869450,
+      "tag": "0002_export_attempts",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797146382307,
+      "tag": "0003_webhook_completion",
+      "breakpoints": true
     }
   ]
 }

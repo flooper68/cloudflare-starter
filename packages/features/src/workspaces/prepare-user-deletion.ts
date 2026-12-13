@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 
 import { type AuditActor, recordAuditEvent } from "../audit";
 import type { Database } from "../database";
@@ -43,9 +43,12 @@ export async function prepareUserDeletion(
     .innerJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
     .where(eq(workspaceMembers.userId, input.userId));
 
+  // One bound JSON value per set, including the final mutation batch.
+  const ids = (values: string[]) =>
+    sql`(select value from json_each(${JSON.stringify(values)}))`;
   const sharedIds = memberships
-    .filter((membership) => membership.kind === "shared")
-    .map((membership) => membership.workspaceId);
+    .filter((m) => m.kind === "shared")
+    .map((m) => m.workspaceId);
   const coMembers = sharedIds.length
     ? await deps.db
         .select({
@@ -54,7 +57,7 @@ export async function prepareUserDeletion(
           role: workspaceMembers.role,
         })
         .from(workspaceMembers)
-        .where(inArray(workspaceMembers.workspaceId, sharedIds))
+        .where(inArray(workspaceMembers.workspaceId, ids(sharedIds)))
     : [];
 
   const deleted: string[] = [];
@@ -77,10 +80,12 @@ export async function prepareUserDeletion(
     left.push(membership.workspaceId);
   }
 
-  if (deleted.length) await deps.purgeWorkspaceFiles(deleted);
+  // Downstream erasers use IN lists. Start chunks only after every ownership check.
+  for (let offset = 0; offset < deleted.length; offset += 50)
+    await deps.purgeWorkspaceFiles(deleted.slice(offset, offset + 50));
   const statements = [
     ...(deleted.length
-      ? [deps.db.delete(workspaces).where(inArray(workspaces.id, deleted))]
+      ? [deps.db.delete(workspaces).where(inArray(workspaces.id, ids(deleted)))]
       : []),
     ...(left.length
       ? [
@@ -89,31 +94,36 @@ export async function prepareUserDeletion(
             .where(
               and(
                 eq(workspaceMembers.userId, input.userId),
-                inArray(workspaceMembers.workspaceId, left)
+                inArray(workspaceMembers.workspaceId, ids(left))
               )
             ),
         ]
       : []),
   ];
-  const [first, ...rest] = statements;
-  if (first) await deps.db.batch([first, ...rest]);
 
   const actor = input.actor ?? { kind: "user" as const, userId: input.userId };
+  const audits = [];
   for (const workspaceId of deleted) {
-    await recordAuditEvent(deps, deps.requestContext, {
-      action: "workspace.deleted",
-      actor,
-      workspaceId,
-      target: { type: "workspace", id: workspaceId },
-    });
+    audits.push(
+      recordAuditEvent.statement(deps, deps.requestContext, {
+        action: "workspace.deleted",
+        actor,
+        workspaceId,
+        target: { type: "workspace", id: workspaceId },
+      })
+    );
   }
   for (const workspaceId of left) {
-    await recordAuditEvent(deps, deps.requestContext, {
-      action: "workspace.member_left",
-      actor,
-      workspaceId,
-      target: { type: "user", id: input.userId },
-    });
+    audits.push(
+      recordAuditEvent.statement(deps, deps.requestContext, {
+        action: "workspace.member_left",
+        actor,
+        workspaceId,
+        target: { type: "user", id: input.userId },
+      })
+    );
   }
+  const [first, ...rest] = statements;
+  if (first) await deps.db.batch([first, ...rest, ...audits]);
   return { deletedWorkspaceIds: deleted, leftWorkspaceIds: left };
 }

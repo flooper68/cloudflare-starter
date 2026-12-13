@@ -1,8 +1,9 @@
+import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-
 import {
   addMember,
   auditTrail,
+  limitedTestDb,
   rows,
   seedUser,
   seedWorkspace,
@@ -88,4 +89,43 @@ describe("prepareUserDeletion", () => {
       await rows("SELECT id FROM workspaces WHERE id LIKE '%2' ORDER BY id")
     ).toEqual([{ id: "ws-p2" }, { id: "ws-team2" }]);
   });
+});
+
+it("checks all memberships before erasing in bounded chunks", async () => {
+  const owner = await seedUser("Many memberships");
+  const second = await seedUser("Last workspace");
+  const setup = Array.from(
+    { length: 102 },
+    (_, i) => "many-" + String(i).padStart(3, "0")
+  );
+  await env.DB.batch(
+    setup.flatMap((id) => [
+      env.DB.prepare(
+        "INSERT INTO workspaces(id,name,kind) VALUES (?,?,'shared')"
+      ).bind(id, id),
+      env.DB.prepare(
+        "INSERT INTO workspace_members(workspace_id,user_id,role) VALUES (?,?,'owner')"
+      ).bind(id, owner.id),
+    ])
+  );
+  await addMember("many-101", second.id);
+  const calls = recorder();
+  const deps = {
+    ...useCaseDeps(),
+    db: limitedTestDb(),
+    purgeWorkspaceFiles: calls.purge,
+  };
+  await expect(
+    prepareUserDeletion(deps, { userId: owner.id })
+  ).rejects.toThrow();
+  expect(calls.purged).toHaveLength(0);
+  await env.DB.prepare(
+    "UPDATE workspace_members SET role='owner' WHERE user_id=?"
+  )
+    .bind(second.id)
+    .run();
+  const result = await prepareUserDeletion(deps, { userId: owner.id });
+  expect(result.leftWorkspaceIds).toEqual(["many-101"]);
+  expect(calls.purged.flat()).toHaveLength(101);
+  expect(calls.purged.every((group) => group.length <= 50)).toBe(true);
 });

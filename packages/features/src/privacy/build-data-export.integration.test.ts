@@ -164,3 +164,26 @@ describe("buildDataExport", () => {
     expect(abort).toHaveBeenCalledTimes(4);
   });
 });
+
+it("reports a permanent page-budget refusal and releases the active slot", async () => {
+  const { deps, person } = await privacyFixture();
+  const r = await requestDataExport(deps, person.id);
+  // Only page data is synthetic. Admission, lease, abort and status run on the real bindings.
+  const reads = vi.spyOn(deps.db, "all").mockResolvedValue([]);
+  const entity = deps.catalog.find((item) => item.table === "user");
+  if (!entity) throw new Error("Missing user projection");
+  await expect(
+    buildDataExport(
+      { ...deps, catalog: Array(851).fill(entity) },
+      { requestId: r.id, attempts: 1 }
+    )
+  ).rejects.toMatchObject({ code: "EXPORT_TOO_LARGE" });
+  expect(reads).toHaveBeenCalledTimes(850);
+  reads.mockRestore();
+  expect(
+    (
+      await deps.db.select().from(dataRequests).where(eq(dataRequests.id, r.id))
+    )[0]
+  ).toMatchObject({ status: "failed", failure: "EXPORT_TOO_LARGE" });
+  await requestDataExport(deps, person.id);
+});

@@ -45,14 +45,15 @@ export async function createWorkspace(
       role: CREATOR_ROLE,
       lastActiveAt: deps.clock.now(),
     }),
+    recordAuditEvent.statement(deps, deps.requestContext, {
+      action: "workspace.created",
+      actor: { kind: "user", userId: input.userId },
+      workspaceId: id,
+      target: { type: "workspace", id },
+      metadata: { kind: "shared" },
+    }),
   ]);
-  await recordAuditEvent(deps, deps.requestContext, {
-    action: "workspace.created",
-    actor: { kind: "user", userId: input.userId },
-    workspaceId: id,
-    target: { type: "workspace", id },
-    metadata: { kind: "shared" },
-  });
+
   const actor = { userId: input.userId, workspaceId: id, role: CREATOR_ROLE };
   trackEvent(
     deps,

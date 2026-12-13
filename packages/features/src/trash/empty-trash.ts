@@ -45,19 +45,19 @@ export async function emptyTrash(
         rows.map((row) => String(row.id)),
         {
           trashedOnly: true,
-          onRowsDeleted: async (deletedIds) => {
-            await Promise.all(
-              deletedIds.map((id) =>
-                recordAuditEvent(deps, deps.requestContext, {
-                  action: "trash.item_purged",
-                  actor: { kind: "user", userId: actor.userId },
-                  workspaceId: actor.workspaceId,
-                  target: { type: entity.type, id },
-                  metadata: { entityType: entity.type, reason: "empty_trash" },
-                })
-              )
-            );
-          },
+          audit: (id, guard) =>
+            recordAuditEvent.statement(
+              deps,
+              deps.requestContext,
+              {
+                action: "trash.item_purged",
+                actor: { kind: "user", userId: actor.userId },
+                workspaceId: actor.workspaceId,
+                target: { type: entity.type, id },
+                metadata: { entityType: entity.type, reason: "empty_trash" },
+              },
+              guard
+            ),
         }
       );
 

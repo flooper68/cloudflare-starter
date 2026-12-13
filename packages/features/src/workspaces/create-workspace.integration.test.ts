@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -95,4 +96,31 @@ describe("createWorkspace", () => {
       )
     ).toEqual([{ plan_id: "pro", status: "trialing" }]);
   });
+});
+
+it("rolls back both workspace and membership on audit failure", async () => {
+  const owner = await seedUser("Atomic owner");
+  await env.DB.prepare(
+    "CREATE TRIGGER reject_workspace BEFORE INSERT ON audit_events WHEN NEW.action='workspace.created' BEGIN SELECT RAISE(ABORT,'audit unavailable'); END"
+  ).run();
+  try {
+    await expect(
+      createWorkspace(useCaseDeps(), {
+        userId: owner.id,
+        mode: "multi",
+        name: "Rollback",
+      })
+    ).rejects.toThrow();
+    expect(
+      await rows("SELECT id FROM workspaces WHERE created_by=?", owner.id)
+    ).toEqual([]);
+    expect(
+      await rows(
+        "SELECT user_id FROM workspace_members WHERE user_id=?",
+        owner.id
+      )
+    ).toEqual([]);
+  } finally {
+    await env.DB.prepare("DROP TRIGGER reject_workspace").run();
+  }
 });

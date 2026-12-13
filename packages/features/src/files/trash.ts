@@ -1,8 +1,8 @@
-import { and, inArray, isNotNull, lte } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, lte, sql } from "drizzle-orm";
 
 import { chunked, defineTrashableEntity } from "../trash";
 import { FILE_TRASH_RETENTION_DAYS } from "./domain";
-import { files } from "./files.schema";
+import { files, pendingFileCleanup } from "./files.schema";
 
 /** R2 deletes at most 1000 keys per call; D1 binds at most 100 parameters. */
 const IDS_PER_STATEMENT = 50;
@@ -23,26 +23,53 @@ export const fileTrash = defineTrashableEntity<typeof files.$inferSelect>({
   async purge(deps, ids, options) {
     const purgedIds: string[] = [];
     for (const chunk of chunked(ids, IDS_PER_STATEMENT)) {
-      // Rows first, guarded and returning their keys, then the objects: a file restored
-      // meanwhile is not deleted (and keeps its object); a failed R2 delete leaves an
-      // orphaned object (a storage cost), never a row without its bytes.
-      const deleted = await deps.db
-        .delete(files)
-        .where(
-          options.trashedOnly
-            ? and(
-                inArray(files.id, chunk),
-                isNotNull(files.deletedAt),
-                options.trashedAtOrBefore
-                  ? lte(files.deletedAt, options.trashedAtOrBefore)
-                  : undefined
-              )
-            : inArray(files.id, chunk)
-        )
-        .returning({ id: files.id, r2Key: files.r2Key });
+      // Capture the exact rows, audit and cleanup intent inside the same transaction.
+      const eligible = options.trashedOnly
+        ? and(
+            isNotNull(files.deletedAt),
+            options.trashedAtOrBefore
+              ? lte(files.deletedAt, options.trashedAtOrBefore)
+              : undefined
+          )
+        : undefined;
+      const where = and(inArray(files.id, chunk), eligible);
+      const audit = options.audit;
+      const statements = audit
+        ? [...new Set(chunk)].map((id) =>
+            audit(
+              id,
+              sql`exists(select 1 from ${files} where ${and(eq(files.id, id), eligible)})`
+            )
+          )
+        : [];
+      const [deleted] = await deps.db.batch([
+        deps.db
+          .select({ id: files.id, r2Key: files.r2Key })
+          .from(files)
+          .where(where),
+        ...statements,
+        deps.db
+          .insert(pendingFileCleanup)
+          .select(sql`
+          SELECT ${files.r2Key}, 'upload', ${files.workspaceId}, NULL, 0,
+            CAST(unixepoch('subsec')*1000 AS INTEGER), NULL, 0
+          FROM ${files} WHERE ${where}
+        `)
+          .onConflictDoNothing(),
+        deps.db.delete(files).where(where),
+      ]);
       if (deleted.length > 0) {
         await options.onRowsDeleted?.(deleted.map((row) => row.id));
-        await deps.bucket.delete(deleted.map((row) => row.r2Key));
+        const keys = deleted.map((row) => row.r2Key);
+        await deps.bucket.delete(keys);
+        await deps.db
+          .delete(pendingFileCleanup)
+          .where(
+            and(
+              eq(pendingFileCleanup.kind, "upload"),
+              inArray(pendingFileCleanup.target, keys)
+            )
+          );
       }
       purgedIds.push(...deleted.map((row) => row.id));
     }

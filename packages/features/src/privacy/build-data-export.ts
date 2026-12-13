@@ -16,6 +16,7 @@ import {
   EXPORT_LEASE_MS,
   EXPORT_TTL_MS,
   ExportLockedError,
+  ExportSizeError,
   ExportUnavailableError,
   exportReadyNotification,
 } from "./domain";
@@ -50,6 +51,8 @@ export async function buildDataExport(
     .update(t)
     .set({
       status: "building",
+      buildAttempts: sql`${t.buildAttempts}+1`,
+      failure: null,
       attemptId: attempt,
       leaseUntil: new Date(now.getTime() + EXPORT_LEASE_MS),
     })
@@ -61,6 +64,22 @@ export async function buildDataExport(
     )
     .returning();
   if (!request) throw new ExportLockedError();
+  if (
+    request.buildAttempts > JOB_MAX_RETRIES + 1 ||
+    request.createdAt.getTime() <= now.getTime() - 86400000
+  ) {
+    // Includes attempts interrupted before the exception handler could run.
+    await deps.db
+      .update(t)
+      .set({
+        status: "failed",
+        attemptId: null,
+        leaseUntil: null,
+        failure: "Export could not be completed. Try again later.",
+      })
+      .where(and(eq(t.id, request.id), eq(t.attemptId, attempt)));
+    return;
+  }
   let objectKey: string | undefined = prior.objectKey ?? undefined;
   let multipart: R2MultipartUpload | undefined =
     prior.uploadId && objectKey
@@ -92,42 +111,56 @@ export async function buildDataExport(
       createdAt: request.createdAt.toISOString(),
     });
     await authorizeExport(deps, subject);
-    await recordAuditEvent(deps, deps.requestContext, {
-      action: "privacy.export_ready",
-      target: { type: "data_request", id: request.id },
-      metadata: { bytes: result.bytes },
-    });
-    const published = await deps.db
-      .update(t)
-      .set({
-        status: "ready",
-        expiresAt: new Date(deps.clock.now().getTime() + EXPORT_TTL_MS),
-        sizeBytes: result.bytes,
-        uploadId: null,
-        leaseUntil: null,
-      })
-      .where(
-        and(
-          eq(t.id, request.id),
-          eq(t.attemptId, attempt),
-          eq(t.status, "building")
+    const [published] = await deps.db.batch([
+      deps.db
+        .update(t)
+        .set({
+          status: "ready",
+          expiresAt: new Date(deps.clock.now().getTime() + EXPORT_TTL_MS),
+          sizeBytes: result.bytes,
+          uploadId: null,
+          leaseUntil: null,
+        })
+        .where(
+          and(
+            eq(t.id, request.id),
+            eq(t.attemptId, attempt),
+            eq(t.status, "building")
+          )
         )
-      )
-      .returning({ id: t.id });
+        .returning({ id: t.id }),
+      recordAuditEvent.statement(
+        deps,
+        deps.requestContext,
+        {
+          action: "privacy.export_ready",
+          target: { type: "data_request", id: request.id },
+          metadata: { bytes: result.bytes },
+        },
+        sql`changes()>0`
+      ),
+    ]);
     if (!published.length) {
       await deps.bucket.delete(objectKey);
       throw new ExportUnavailableError();
     }
-    const link = await createExportLink(
-      { ...deps, secret: deps.app.secret },
-      request.userId,
-      { requestId: request.id }
-    );
-    await deps.notify(exportReadyNotification, {
-      recipients: [request.userId],
-      data: { requestId: request.id, href: link.href },
-      context: { workspaceId: null, requestContext: deps.requestContext },
-    });
+    // Once published, failures in the follow-up notice cannot unpublish the archive.
+    try {
+      const link = await createExportLink(
+        { ...deps, secret: deps.app.secret },
+        request.userId,
+        { requestId: request.id }
+      );
+      await deps.notify(exportReadyNotification, {
+        recipients: [request.userId],
+        data: { requestId: request.id, href: link.href },
+        context: { workspaceId: null, requestContext: deps.requestContext },
+      });
+    } catch (error) {
+      deps.errors.capture(error, deps.requestContext, {
+        "app.privacy.operation": "notify_export",
+      });
+    }
   } catch (error) {
     let cleaned = true;
     if (multipart) {
@@ -154,12 +187,16 @@ export async function buildDataExport(
       .update(t)
       .set({
         status:
+          request.buildAttempts > JOB_MAX_RETRIES ||
           input.attempts > JOB_MAX_RETRIES ||
           (error instanceof DomainError &&
             ["not_found", "forbidden", "invalid_input"].includes(error.kind))
             ? "failed"
             : "queued",
-        failure: "Export could not be completed. Try again later.",
+        failure:
+          error instanceof ExportSizeError
+            ? "EXPORT_TOO_LARGE"
+            : "Export could not be completed. Try again later.",
         uploadId: cleaned ? null : (multipart?.uploadId ?? prior.uploadId),
         objectKey: cleaned ? null : (objectKey ?? prior.objectKey),
         leaseUntil: null,
@@ -169,7 +206,7 @@ export async function buildDataExport(
         and(
           eq(t.id, input.requestId),
           eq(t.attemptId, attempt),
-          sql`${t.status} IN ('building','ready')`
+          eq(t.status, "building")
         )
       );
     throw error;

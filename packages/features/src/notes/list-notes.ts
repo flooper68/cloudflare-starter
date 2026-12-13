@@ -1,4 +1,4 @@
-import { aliasedTable, and, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { aliasedTable, and, count, desc, eq, lt, or, sql } from "drizzle-orm";
 
 import { user } from "../accounts";
 import type { Database } from "../database";
@@ -26,11 +26,18 @@ export async function listNotes(
   deps: { readonly db: Database },
   actor: Actor,
   input: ListNotesInput
-): Promise<{ readonly items: readonly NoteSummary[] }> {
+): Promise<{
+  readonly items: readonly NoteSummary[];
+  readonly nextCursor: string | null;
+}> {
   requirePermission(actor, "notes.read");
   const parsed = listNotesInputSchema.parse(input);
   const creator = aliasedTable(user, "creator");
   const editor = aliasedTable(user, "editor");
+  const cursor = parsed.cursor;
+  const before = cursor
+    ? new Date(Number(cursor.slice(0, cursor.indexOf(":"))))
+    : null;
   const rows = await deps.db
     .select({
       id: notes.id,
@@ -50,14 +57,25 @@ export async function listNotes(
     .where(
       and(
         liveIn(notes, actor),
+        cursor && before
+          ? or(
+              lt(notes.updatedAt, before),
+              and(
+                eq(notes.updatedAt, before),
+                lt(notes.id, cursor.slice(cursor.indexOf(":") + 1))
+              )
+            )
+          : undefined,
         parsed.query
           ? sql`${notes.title} LIKE ${likePattern(parsed.query)} ESCAPE '\\'`
           : undefined
       )
     )
     .orderBy(desc(notes.updatedAt), desc(notes.id))
-    .limit(parsed.limit);
-  if (rows.length === 0) return { items: [] };
+    .limit(parsed.limit + 1);
+  const page = rows.slice(0, parsed.limit);
+  const last = page.at(-1);
+  if (rows.length === 0) return { items: [], nextCursor: null };
 
   const counts = await deps.db
     .select({ noteId: noteComments.noteId, comments: count() })
@@ -65,15 +83,17 @@ export async function listNotes(
     .where(
       and(
         eq(noteComments.workspaceId, actor.workspaceId),
-        inArray(
-          noteComments.noteId,
-          rows.map((row) => row.id)
-        )
+        // A 100-note page plus the workspace must stay under D1's parameter ceiling.
+        sql`${noteComments.noteId} in (select value from json_each(${JSON.stringify(page.map((row) => row.id))}))`
       )
     )
     .groupBy(noteComments.noteId);
   const byNote = new Map(counts.map((row) => [row.noteId, row.comments]));
   return {
-    items: rows.map((row) => toNoteSummary(row, byNote.get(row.id) ?? 0)),
+    nextCursor:
+      rows.length > parsed.limit && last
+        ? `${last.updatedAt.getTime()}:${last.id}`
+        : null,
+    items: page.map((row) => toNoteSummary(row, byNote.get(row.id) ?? 0)),
   };
 }

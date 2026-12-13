@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { env } from "cloudflare:workers";
+import { describe, expect, it, vi } from "vitest";
 import { seedUser, seedWorkspace, storeTestFile } from "../../test/fixtures";
 import { privacyFixture } from "../../test/privacy-fixtures";
 import { sendFeedback } from "../feedback";
@@ -139,4 +140,32 @@ describe("writeExportArchive", () => {
     expect(sizes.length).toBeGreaterThan(1);
     expect(sizes.at(-1)).toBeLessThan(5 * 1024 * 1024);
   });
+});
+
+it("exports 10,000 notes within a single delivery's D1 budget", async () => {
+  const { deps, actor, person } = await privacyFixture();
+  await env.DB.prepare(
+    "WITH RECURSIVE seq(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM seq WHERE i<10000) INSERT INTO notes(id,workspace_id,title,created_at,updated_at) SELECT 'n'||i,?,'Small note',1,1 FROM seq"
+  )
+    .bind(actor.workspaceId)
+    .run();
+  const calls = vi.spyOn(deps.db, "all");
+  const multipart = await deps.bucket.createMultipartUpload("many-notes.zip");
+  await writeExportArchive(
+    deps,
+    { userId: person.id, workspaceId: actor.workspaceId, scope: "workspace" },
+    { multipart, createdAt: deps.clock.now().toISOString() }
+  );
+  expect(calls.mock.calls.length).toBeLessThan(850);
+  const ids = [...deps.zip.entries]
+    .filter(([name]) => name.startsWith("data/notes/"))
+    .flatMap(([, data]) =>
+      new TextDecoder()
+        .decode(data)
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line).id)
+    );
+  expect(new Set(ids).size).toBe(10000);
+  expect(ids).toHaveLength(10000);
 });

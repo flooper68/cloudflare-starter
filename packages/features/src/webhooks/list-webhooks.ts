@@ -33,7 +33,7 @@ export async function listWebhooks(
     simulator: SIMULATOR,
     receivers: [SIMULATOR, ...(deps.config.OUTGOING_WEBHOOK_URLS ?? [])],
     subscriptions,
-    deliveries: history.map((row) => ({
+    deliveries: history.map(({ completedAt: _completedAt, ...row }) => ({
       ...row,
       createdAt: row.createdAt.toISOString(),
       occurredAt: row.occurredAt.toISOString(),

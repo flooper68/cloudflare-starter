@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -98,4 +99,37 @@ describe("createNote", () => {
       )
     ).toEqual([]);
   });
+});
+
+it("rolls back the note and outbox when the audit insert fails", async () => {
+  const actor = await seedWorkspace((await seedUser("Atomic note")).id, {
+    id: "atomic-note",
+  });
+  const deps = useCaseDeps();
+  await env.DB.prepare(
+    "INSERT INTO webhook_endpoints VALUES ('hook', ?, 'simulator', ?, 'v1',1)"
+  )
+    .bind(actor.workspaceId, JSON.stringify(["note.created"]))
+    .run();
+  await env.DB.prepare(
+    "CREATE TRIGGER reject_note BEFORE INSERT ON audit_events WHEN NEW.action='note.created' BEGIN SELECT RAISE(ABORT,'audit unavailable'); END"
+  ).run();
+  try {
+    await expect(createNote(deps, actor, { title: "One" })).rejects.toThrow();
+    expect(
+      await rows("SELECT id FROM notes WHERE workspace_id=?", actor.workspaceId)
+    ).toEqual([]);
+    expect(
+      await rows(
+        "SELECT id FROM webhook_deliveries WHERE workspace_id=?",
+        actor.workspaceId
+      )
+    ).toEqual([]);
+    expect(deps.jobQueue.sent).toHaveLength(0);
+  } finally {
+    await env.DB.prepare("DROP TRIGGER reject_note").run();
+  }
+  await createNote(deps, actor, { title: "One" });
+  expect(await auditTrail(actor.workspaceId)).toHaveLength(1);
+  expect(deps.jobQueue.sent).toHaveLength(1);
 });

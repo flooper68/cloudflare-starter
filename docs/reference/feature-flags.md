@@ -132,7 +132,7 @@ The required var that picks the provider in `apps/web/src/server/platform.ts`, v
 
 A missing or unknown value fails every request with a 500 naming the setting. To override locally, add `FEATURE_FLAGS=none` to `apps/web/.dev.vars`; never leave the line blank.
 
-The D1 provider loads every flag with its rules in one query and serves them from memory for 30 seconds per isolate ([performance.md](../architecture/performance.md#feature-flags)). It needs the tables from `packages/features/migrations/0000_init.sql`: a local D1 migrated before they existed answers every flag with its default (`GENERAL`) until you recreate it (`rm -rf apps/web/.wrangler/state/v3/d1 && bun run db:migrate:local`).
+The D1 provider loads every flag with its rules in one query and serves them from memory for 30 seconds per isolate ([performance.md](../architecture/performance.md#feature-flags)). It needs the tables from `packages/features/migrations/0000_init.sql`: a local D1 migrated before they existed answers every flag with its default (`GENERAL`) until the missing tables are [migrated](../guides/how-to-setup-d1.md#changing-the-schema).
 
 ## Adding a flag
 

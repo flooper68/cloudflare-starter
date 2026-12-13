@@ -21,7 +21,7 @@ the secrets myself. Then verify /health/ready and the sign-up page.
 4. **Email:** `bun run setup:email --domain example.com --from noreply@example.com --env production`.
 5. **Product settings:** `bun run setup:auth --env production` (sign-in, two-factor, workspaces, sign-up, billing, admin portal) and `bun run setup:analytics --env production`.
 6. **Turnstile:** a Managed widget for the hostname; its site key in `TURNSTILE_SITE_KEY`.
-7. **Migrate and deploy** with `(cd apps/web && bunx wrangler d1 migrations apply DB --remote --env production && bun run deploy:production)`. If you already applied an earlier version of `0000_init`, review the [upgrade instructions](../guides/how-to-setup-d1.md#changing-the-schema) first.
+7. **Migrate and deploy** with `(cd apps/web && bunx wrangler d1 migrations apply DB --remote --env production && bun ../../scripts/check-d1-schema.ts production && bun run deploy:production)`. If you already applied an earlier version of `0000_init`, review the [upgrade instructions](../guides/how-to-setup-d1.md#changing-the-schema) first.
 8. **Set secrets** from the repository root with `bun run setup:secrets --env production`. A new Worker can return HTTP 500 until the required secrets are set.
 
 Every command with its options and why: [the deploy steps](../reference/deployment.md#deploy).

@@ -49,3 +49,14 @@ export const Download: Story = {
     await expect(args.onDownload).toHaveBeenCalledWith("export-1");
   },
 };
+
+export const TooLarge: Story = {
+  args: {
+    items: [{ ...ready, status: "failed", failure: "EXPORT_TOO_LARGE" }],
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByText(/exceeds the supported size/)
+    ).toBeVisible();
+  },
+};

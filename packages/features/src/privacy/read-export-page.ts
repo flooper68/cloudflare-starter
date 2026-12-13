@@ -18,7 +18,7 @@ export async function readExportPage(
       throw new Error("Invalid catalog identifier");
     return sql.raw(`"${value}"`);
   };
-  if (entity.optional) {
+  if (entity.optional && cursor === 0) {
     const tables = await deps.db.all(
       sql`SELECT name FROM sqlite_master WHERE type='table' AND name=${entity.table}`
     );

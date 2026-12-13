@@ -39,7 +39,10 @@ export async function listConnectedAgents(
     .where(eq(oauthConsent.userId, input.userId));
   if (grants.length === 0) return [];
 
-  const clientIds = [...new Set(grants.map((grant) => grant.clientId))];
+  const clientIds = deps.db
+    .select({ clientId: oauthConsent.clientId })
+    .from(oauthConsent)
+    .where(eq(oauthConsent.userId, input.userId));
   const [refreshTokens, sessions] = await deps.db.batch([
     deps.db
       .select({

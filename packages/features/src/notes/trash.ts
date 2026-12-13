@@ -1,4 +1,4 @@
-import { and, inArray, isNotNull, lte } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, lte, sql } from "drizzle-orm";
 
 import { chunked, defineTrashableEntity } from "../trash";
 import { NOTE_TRASH_RETENTION_DAYS } from "./domain";
@@ -25,21 +25,31 @@ export const noteTrash = defineTrashableEntity<typeof notes.$inferSelect>({
   async purge(deps, ids, options) {
     const purgedIds: string[] = [];
     for (const chunk of chunked(ids, IDS_PER_STATEMENT)) {
-      // Guarded: a note restored meanwhile is not deleted.
-      const deleted = await deps.db
-        .delete(notes)
-        .where(
-          options.trashedOnly
-            ? and(
-                inArray(notes.id, chunk),
-                isNotNull(notes.deletedAt),
-                options.trashedAtOrBefore
-                  ? lte(notes.deletedAt, options.trashedAtOrBefore)
-                  : undefined
-              )
-            : inArray(notes.id, chunk)
-        )
-        .returning({ id: notes.id });
+      // Capture the exact rows, audit and cleanup intent inside the same transaction.
+      const eligible = options.trashedOnly
+        ? and(
+            isNotNull(notes.deletedAt),
+            options.trashedAtOrBefore
+              ? lte(notes.deletedAt, options.trashedAtOrBefore)
+              : undefined
+          )
+        : undefined;
+      const where = and(inArray(notes.id, chunk), eligible);
+      const audit = options.audit;
+      const statements = audit
+        ? [...new Set(chunk)].map((id) =>
+            audit(
+              id,
+              sql`exists(select 1 from ${notes} where ${and(eq(notes.id, id), eligible)})`
+            )
+          )
+        : [];
+      const [deleted] = await deps.db.batch([
+        deps.db.select({ id: notes.id }).from(notes).where(where),
+        ...statements,
+
+        deps.db.delete(notes).where(where),
+      ]);
       if (deleted.length > 0)
         await options.onRowsDeleted?.(deleted.map((row) => row.id));
       purgedIds.push(...deleted.map((row) => row.id));

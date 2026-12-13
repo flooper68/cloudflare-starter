@@ -1,6 +1,7 @@
 import {
   classifyJobFailure,
   createRequestContext,
+  DomainError,
   findJob,
   InvalidJobEnvelopeError,
   JOB_MAX_RETRIES,
@@ -228,10 +229,16 @@ async function handleMessage(
       };
       // Only errors thrown by a found job are not permanent, so `job` is set here.
       if (failure === "retry" && job) {
-        const delaySeconds = retryDelaySeconds(
-          job.backoff,
-          message.attempts,
-          deps.random
+        // A live lease can outlast the normal retry sequence.
+        const retryAfter =
+          error instanceof DomainError
+            ? error.details?.retryAfterSeconds
+            : undefined;
+        const delaySeconds = Math.max(
+          typeof retryAfter === "number" && Number.isFinite(retryAfter)
+            ? Math.min(86400, Math.ceil(retryAfter))
+            : 0,
+          retryDelaySeconds(job.backoff, message.attempts, deps.random)
         );
         logger.warn("job.retry", {
           ...attributes,
