@@ -64,7 +64,7 @@ Every response has `traceparent` and `x-request-id` headers; the trace id in the
 
 ## Deploy
 
-Per environment (`develop`, `staging`, `production`); every script takes `--dry-run`.
+Per environment (`develop`, `staging`, `production`); preview each setup script with `--dry-run`. Without it, resource creation and email setup can proceed without a confirmation prompt.
 
 1. From the repository root, run `(cd apps/web && bunx wrangler login)`. The setup scripts run from the root.
 2. Create D1, R2 and the queues (with dead-letter queues, kept 14 days), and write the D1 id into `wrangler.jsonc`:
@@ -85,7 +85,7 @@ Per environment (`develop`, `staging`, `production`); every script takes `--dry-
 
    > **Starter-only, removed by `starter:strip`** (`production-instance`): `starter.flooper.me`, its D1 id, Turnstile key, sender and product settings are the starter's production; the strip resets them to placeholders ([how-to-start-a-project.md](../guides/how-to-start-a-project.md)).
 
-   A project replaces that hostname with its own (or removes both lines to stay on `workers.dev`). `wrangler deploy --dry-run` lists bindings, not routes: after `CLOUDFLARE_ENV=production bun run deploy:dry-run` in `apps/web`, the route is in `routes` of the built `dist/server/wrangler.json`.
+   Replace that hostname with your own (or remove both lines to stay on `workers.dev`). In `apps/web/package.json`, set `SITE_URL` in `deploy:production` to the full production origin, matching `APP_URL`. `wrangler deploy --dry-run` lists bindings, not routes: after `CLOUDFLARE_ENV=production bun run deploy:dry-run` in `apps/web`, the route is in `routes` of the built `dist/server/wrangler.json`.
 
    Email, if the environment sends mail ([how-to-setup-email.md](email.md#choosing-the-sender)). The sender's domain must be onboarded to Email Service; it can differ from the app's hostname (the starter's production sends as `starter@flooper.me`):
 

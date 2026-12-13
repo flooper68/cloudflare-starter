@@ -4,6 +4,14 @@ What changed in each release of the starter, for people evaluating it or buildin
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-13
+
+### Fixed
+
+- **Docs previews.** Search and social descriptions now use the opening paragraph of a reviewed page.
+- **Setup and upgrades.** The guides show how to preview account changes, set the production site URL, configure email and signed uploads, and apply all pending D1 migrations before deploying.
+- **Webhook history.** Settings and the guide explain the 50-delivery display limit. Background recovery continues for older pending deliveries, and completed history expires after seven days.
+
 ## [1.0.1] - 2026-12-13
 
 ### Changed
@@ -140,7 +148,8 @@ The first release: a Cloudflare-first SaaS starter with auth, workspaces, billin
 - Pages whose URL carries a token (invitations, password reset, unsubscribe) never load the Web Analytics beacon.
 - Dependency advisories resolved by updates and exact overrides; every remaining accepted advisory has a documented reason.
 
-[Unreleased]: https://github.com/flooper68/cloudflare-starter/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/flooper68/cloudflare-starter/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/flooper68/cloudflare-starter/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/flooper68/cloudflare-starter/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/flooper68/cloudflare-starter/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/flooper68/cloudflare-starter/releases/tag/v0.1.0

@@ -10,7 +10,7 @@ A workspace owner can subscribe a service to `note.created` and `note.updated`. 
 
 1. Open **Settings → Webhooks** or choose **Webhooks** under **Connections** on the dashboard. Select **Simulator**, pick events and choose **Add webhook**. The simulator records deliveries without contacting a receiver.
 2. For the simulator, select **Done**. For a live receiver, copy the signing key into its secret storage first. Once you close the prompt you can only rotate the key. Rotation immediately changes the signature on subsequent attempts, including retries. Changing the deployment's `BETTER_AUTH_SECRET` also changes all derived keys.
-3. Choose **Send test** for a `webhook.test` event with empty data, or trigger an event you selected by creating or editing a note. **Recent deliveries** lists the newest 50 deliveries, including older work still in progress. The simulator shows **simulated**. A live receiver should return a 2xx response within eight seconds.
+3. Choose **Send test** for a `webhook.test` event with empty data, or trigger an event you selected by creating or editing a note. **Recent deliveries** shows up to 50 deliveries, newest first by creation time. Older deliveries drop out of view even if they are still queued or retrying. Recovery continues in the background. The simulator shows **simulated**. A live receiver should return a 2xx response within eight seconds.
 4. Use **Redeliver** to send a completed event again. Its event ID stays the same. To change the subscription, remove the receiver and add it again. Removing it also clears history and stops pending work. A request already in flight can finish.
 
 ## Approve a live receiver
@@ -39,4 +39,4 @@ Tests and manual redeliveries share a limit of 10 sends per minute per user with
 
 Owners use `webhooks.list`, `webhooks.test`, `webhooks.redeliver` and `webhooks.remove` through the API or the agent tools `list_webhooks`, `test_webhook`, `redeliver_webhook` and `remove_webhook`. Signing keys stay in the owner's browser. The browser uses `webhooks.create` and `webhooks.rotate` for operations that reveal a new key.
 
-Existing installations that applied the old `0000_init` need the new `webhook_endpoints` and `webhook_deliveries` tables and their indexes before deploying the Worker. See [D1 setup](../guides/how-to-setup-d1.md).
+Before deploying to an existing installation, [apply all pending D1 migrations and check the schema](../guides/how-to-setup-d1.md#upgrading-from-the-november-demo). The webhook tables need the completion timestamp used for history retention.

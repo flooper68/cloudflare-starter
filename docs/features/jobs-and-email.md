@@ -42,7 +42,7 @@ onboard the sender domain, set EMAIL_FROM, and send a test mail to me.
 :::
 
 :::byhand
-1. `bun run setup:email --env production` checks the sender domain and writes `EMAIL_FROM`.
+1. Replace the example domain and address with your own. Preview the changes with `bun run setup:email --domain example.com --from noreply@example.com --env production --dry-run`. Review the plan, then repeat without `--dry-run` to enable sending and set `EMAIL_FROM`.
 2. Deploy, then send a test from `/app/email-demo`.
 
 Locally there is nothing to do: mail is logged by the dev server and saved under `apps/web/.wrangler/tmp/email/`.

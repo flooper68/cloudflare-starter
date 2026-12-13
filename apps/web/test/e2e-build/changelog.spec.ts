@@ -27,12 +27,23 @@ test("renders every release from CHANGELOG.md under the page policy", async ({
     PRERENDERED_PAGE_CSP
   );
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Changelog");
-  for (const release of changelog.releases)
-    await expect(
-      page.getByRole("heading", { level: 2, name: release.version })
-    ).toBeVisible();
+  for (const release of changelog.releases) {
+    const heading = page.getByRole("heading", {
+      level: 2,
+      name: release.version,
+      exact: true,
+    });
+    await expect(heading).toBeVisible();
+    // Multiple releases can share a date. Check each date against its own version.
+    if (release.date)
+      await expect(
+        page
+          .getByRole("listitem")
+          .filter({ has: heading })
+          .locator(`time[datetime="${release.date}"]`)
+      ).toBeVisible();
+  }
   if (latest) {
-    await expect(page.locator(`time[datetime="${latest.date}"]`)).toBeVisible();
     await expect(
       page.getByRole("heading", { level: 3, name: latest.groups[0].type })
     ).toHaveCount(

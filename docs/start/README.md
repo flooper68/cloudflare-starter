@@ -138,7 +138,7 @@ Secrets for the web app come from `apps/web/.dev.vars` locally and Worker secret
 | `bun run doctor`                         | Checks the local setup and each environment's config, changes nothing                                                                                                     |
 | `bun run setup:cloudflare`               | Creates D1, R2, queues for an environment, writes the D1 id, R2 jurisdiction and rate-limit namespace_ids into the config                                                 |
 | `bun run setup:secrets`                  | Asks for secrets; writes `.dev.vars` or sets Worker secrets                                                                                                               |
-| `bun run setup:email`                    | Enables Email Sending for a domain and writes the sender into the config                                                                                                  |
+| `bun run setup:email --domain <domain>`  | Enables Email Sending for a domain and writes the sender into the config                                                                                                  |
 | `bun run setup:auth`                     | Asks for the sign-in switches, two-factor and passkey policy, workspace mode, sign-up policy, billing mode and `ADMIN_PORTAL` and writes them into `wrangler.jsonc`       |
 | `bun run setup:admin --email <address>`  | Makes an account a platform admin (`--demote` reverses, `--remote --env <env>` for a deployed database), audited                                                          |
 | `bun run setup:analytics`                | Asks whether an environment collects product events and Web Analytics and writes the settings into `wrangler.jsonc`                                                       |
@@ -158,6 +158,7 @@ The web Worker's environment is chosen at **build** time with `CLOUDFLARE_ENV`; 
 (
   cd apps/web &&
   bunx wrangler d1 migrations apply DB --remote --env production &&
+  bun ../../scripts/check-d1-schema.ts production &&
   bun run deploy:production
 )
 ```

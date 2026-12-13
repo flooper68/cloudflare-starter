@@ -61,6 +61,19 @@ test.describe("docs search", () => {
 });
 
 test.describe("page metadata", () => {
+  test("reviewed pages share their introduction in both descriptions", async ({
+    page,
+  }) => {
+    await page.goto("/docs/features/notes/");
+    const description = await page
+      .locator('meta[name="description"]')
+      .getAttribute("content");
+    expect(description).toMatch(/^Notes is a small, real feature/);
+    await expect(
+      page.locator('meta[property="og:description"]')
+    ).toHaveAttribute("content", description ?? "");
+  });
+
   test("a guide has its title and first paragraph as description", async ({
     page,
   }) => {

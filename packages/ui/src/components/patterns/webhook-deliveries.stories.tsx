@@ -46,6 +46,7 @@ type Story = StoryObj<typeof meta>;
 export const History: Story = {
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
+    await expect(c.getByText(/50 most recent deliveries/)).toBeVisible();
     const refresh = c.getByRole("button", { name: "Refresh" });
     refresh.focus();
     await userEvent.keyboard("{Enter}");

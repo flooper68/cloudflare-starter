@@ -28,10 +28,14 @@ function shorten(text: string, max: number): string {
 export function docDescription(source: string): string | null {
   const lines = source.split("\n");
   let index = 0;
-  // Skip up to and including the title, then blank lines.
+  // The review date is rendered next to the title, outside the introduction.
   const title = lines.findIndex((line) => /^#[ \t]/.test(line));
   if (title !== -1) index = title + 1;
-  while (index < lines.length && lines[index].trim() === "") index++;
+  while (index < lines.length) {
+    const line = lines[index].trim();
+    if (line && !/^::reviewed\{[^}]*\}$/.test(line)) break;
+    index++;
+  }
   const paragraph: string[] = [];
   for (; index < lines.length; index++) {
     const line = lines[index];

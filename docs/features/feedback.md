@@ -30,4 +30,4 @@ Agents see the sender’s name and ID, submission time, message and whether a sc
 - Each account may send ten messages in a rolling 24-hour window. Attempts also share the `upload.user` limit.
 - D1 stores the message in `feedback`. The private `FILES` bucket stores attachments under `users/<userId>/feedback/<id>`. The `feedback.sent` audit event contains identifiers only.
 - An [account export](privacy.md) includes the messages and any images. Account erasure deletes both. Storage reconciliation preserves referenced attachments and delayed cleanup covers uploads racing with erasure.
-- A fresh project gets the table in `0000_init`. For an existing installation, [apply the new table and its three indexes](../guides/how-to-setup-d1.md#changing-the-schema) before deploying.
+- A fresh project gets the feedback table in the initial migration. For an existing installation, [apply all pending D1 migrations and check the schema](../guides/how-to-setup-d1.md#upgrading-from-the-november-demo) before deploying.

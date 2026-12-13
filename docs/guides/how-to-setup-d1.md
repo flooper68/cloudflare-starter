@@ -63,9 +63,12 @@ Add `--jurisdiction eu` (or `--location <hint>`) if the data must stay in a regi
 Apply migrations before the code that needs them:
 
 ```bash
-cd apps/web
-bunx wrangler d1 migrations apply DB --remote --env production
-bun run deploy:production
+(
+  cd apps/web &&
+  bunx wrangler d1 migrations apply DB --remote --env production &&
+  bun ../../scripts/check-d1-schema.ts production &&
+  bun run deploy:production
+)
 ```
 
-Drop `--env` and use `bun run deploy` for the default (develop) environment. If the migration fails, do not deploy. D1 Time Travel can restore the database to a point in the last 30 days: `bunx wrangler d1 time-travel restore DB --env production --timestamp <iso>`.
+For develop, omit `--env production`, pass `develop` to the schema check and use `bun run deploy`. Stop if migration or verification fails. D1 Time Travel can restore the database to a point in the last 30 days: `bunx wrangler d1 time-travel restore DB --env production --timestamp <iso>`.

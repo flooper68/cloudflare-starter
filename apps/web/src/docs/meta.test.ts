@@ -26,7 +26,18 @@ describe("docDescription", () => {
     expect(docDescription("# T\n")).toBeNull();
   });
 
-  it("describes every guide of the real docs", () => {
+  it("skips the review date and keeps the first paragraph", () => {
+    expect(
+      docDescription(
+        '# Notes\n\n::reviewed{date="2026-12-13"}\n\nA **shared** note.'
+      )
+    ).toBe("A shared note.");
+    expect(
+      docDescription('# Notes\n\n::reviewed{date="2026-12-13"}\n')
+    ).toBeNull();
+  });
+
+  it("describes the D1 guide", () => {
     const source = readFileSync(
       new URL("../../../../docs/guides/how-to-setup-d1.md", import.meta.url),
       "utf8"
