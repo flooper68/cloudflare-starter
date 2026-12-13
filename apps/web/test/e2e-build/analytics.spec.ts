@@ -1,3 +1,4 @@
+import { product } from "@cloudflare-starter/ui/product";
 /**
  * Analytics under the built app's real policies (`_headers` and Astro's <meta> on the
  * prerendered pages, the per-request page policy elsewhere): the Cloudflare Web Analytics
@@ -46,7 +47,7 @@ function addScript(page: Page, src: string) {
 }
 
 test.describe("Web Analytics beacon", () => {
-  for (const path of ["/", "/docs/"]) {
+  for (const path of product.showcase ? ["/", "/docs/"] : ["/"]) {
     test(`runs and reports on the prerendered ${path} without a CSP violation`, async ({
       page,
     }) => {
@@ -104,10 +105,15 @@ test.describe("site events", () => {
       .toContain('"event":"site.page_viewed"');
     expect(batches.join("\n")).toContain('"page":"home"');
 
-    await page.getByRole("button", { name: "Copy prompt" }).click();
+    if (product.showcase)
+      await page.getByRole("button", { name: "Copy prompt" }).click();
+    else
+      await page.getByRole("main").locator("a[data-track-cta]").first().click();
     await expect
       .poll(() => batches.join("\n"))
-      .toContain('"cta":"copy_prompt"');
+      .toMatch(
+        product.showcase ? /"cta":"copy_prompt"/ : /"cta":"sign_(in|up)"/
+      );
     // Nothing in a batch names the visitor.
     expect(batches.join("\n")).not.toMatch(/cookie|email|session/i);
   });
@@ -119,7 +125,10 @@ test.describe("site events", () => {
         batches.push(request.postData() ?? "");
     });
     await page.goto("/");
-    await page.getByRole("button", { name: "Copy prompt" }).click();
+    if (product.showcase)
+      await page.getByRole("button", { name: "Copy prompt" }).click();
+    else
+      await page.getByRole("main").locator("a[data-track-cta]").first().click();
     await page.waitForTimeout(1500);
     expect(batches).toEqual([]);
   });

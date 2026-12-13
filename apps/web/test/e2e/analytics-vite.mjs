@@ -29,6 +29,22 @@ export function localAnalyticsPlugins(enabled) {
         return true;
       },
       transform(code, id) {
+        // The shared full-feature journeys exercise invitations and plan limits in
+        // every preset. Only the Playwright server gets this local fixture.
+        if (id.split("?")[0].endsWith("/apps/web/src/lib/env.ts")) {
+          const anchor = "    ...asStrings(runtimeEnv),";
+          if (code.split(anchor).length !== 2)
+            throw new Error(
+              "Review the Playwright workspace fixture in env.ts"
+            );
+          return {
+            code: code.replace(
+              anchor,
+              anchor + '\n    WORKSPACE_MODE: "multi", BILLING: "manual",'
+            ),
+            map: null,
+          };
+        }
         if (
           !id.split("?")[0].endsWith("/apps/web/src/server/analytics-read.ts")
         ) {

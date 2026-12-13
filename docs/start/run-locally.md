@@ -1,6 +1,6 @@
 # Run it locally
 
-::reviewed{date="2026-11-09"}
+::reviewed{date="2026-12-13"}
 
 Install Bun 1.3 or later and Node.js 24.14.1 or later for the Astro CLI. See the [project requirements](README.md#requirements). Local development simulates the database, file storage, job queue, schedules and email. You can sign in without a Cloudflare account and connect one when you [deploy](deploy.md).
 
@@ -8,26 +8,29 @@ Install Bun 1.3 or later and Node.js 24.14.1 or later for the Astro CLI. See the
 
 :::prompt{title="Paste this into your coding agent"}
 ```text
-Run this app locally: install, create apps/web/.dev.vars with setup:secrets, migrate the
-local database, run doctor, start the dev server, and tell me the URL to open.
+Preview bun run setup --local --plan, then run bun run setup --local. Check the
+JSON status, start the dev server and tell me which URL to open.
 ```
 :::
 
 :::byhand
 ```bash
-bun install
-cp apps/web/.dev.vars.example apps/web/.dev.vars   # or: bun run setup:secrets
-bun run db:migrate:local
-bun run doctor
+bun run setup --local
+bun run setup --local --status --json
 bun run dev:web
 ```
 :::
 
-Open `http://localhost:4321` (the port of `APP_URL` in `.dev.vars`; `setup:secrets` proposes one per checkout so worktrees run side by side), create an account at `/sign-up`, and you land on the dashboard.
+The setup command installs pinned dependencies and creates `apps/web/.dev.vars` only if missing. It generates local keys, chooses a port for the checkout, applies pending migrations and checks the schema and local settings. No GitHub or Cloudflare login is required. If interrupted, run `bun run setup --local --resume`. Use `bun run doctor --local` for diagnostics or `bun run setup:secrets` to change settings interactively.
+
+Open the printed `APP_URL`, create an account at `/sign-up` and you land on the dashboard. Replace port 4321 in examples with the port setup printed.
 
 ::shot{id="dashboard" alt="Dashboard with workspace tools, Connections and the Get started checklist"}
 
 ## Find your way around
+
+- Choose **Connect AI agent** and **List my notes locally** to try a workspace tool. Use **AI Agents** for connection steps and recent tool calls.
+- The checklist shows steps that apply to your role and sign-in options. You can skip optional steps, restore them, or choose **Dismiss checklist** to see recent work. **Show checklist** brings it back. A first note counts when you create one yourself through the app, an assistant or a scoped script.
 
 - Select **New note** on the dashboard to start writing. Open **Search** or press ⌘K (Ctrl+K on Windows and Linux) to find a page or search the text of a note.
 - Under **Connections**, review [connected agents](../features/agents.md). Workspace owners can also create [API keys](../guides/how-to-use-api-keys.md) and try the [webhook simulator](../features/webhooks.md).

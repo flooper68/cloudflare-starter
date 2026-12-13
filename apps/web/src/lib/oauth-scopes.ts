@@ -25,4 +25,4 @@ export function describeScopes(scope: string): string[] {
 
 /** Where the consent page tells the user they can take the access back. */
 export const REVOKE_HINT =
-  "Disconnect it any time in Settings › Connected agents.";
+  "The agent can read and change data across your workspaces using your roles. Creating API keys and deleting your account require your browser. Access ends when this session ends or you disconnect it in AI Agents or Settings › Connected agents.";

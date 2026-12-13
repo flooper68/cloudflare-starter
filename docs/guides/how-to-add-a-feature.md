@@ -6,6 +6,12 @@ Add a product feature end to end, with the placeholder **Notes** app as the work
 
 ::flow[Table -> Use cases with permissions -> API and agent tools -> Screens -> Tests]{title="A feature, end to end: the table, use cases that check permissions, the API and agent tools, the screens, the tests"}
 
+## Add or replace
+
+Use the [add-feature skill](../../.claude/skills/add-feature/SKILL.md) with one brief. Describe the data, who may act, the plan limit, events and first success. Choose whether to keep Notes. For example, try “Replace Notes with team bookmarks. Require a title and web URL. Members can save and search. Free workspaces get 100 bookmarks. Include scoped script reads, a creation webhook, AI prompts and a checklist step.” The [worked contract](../../.claude/skills/add-feature/references/bookmarks.md) walks through this change. A project with existing data needs a reviewed migration plan before replacement.
+
+The app builds its checklist from `apps/web/src/components/app/onboarding.ts`. Check the role, workspace and enabled methods before offering a step. Register the successful procedure in `packages/features/src/accounts/domain/onboarding.ts`. This records a personal milestone for browser, script and assistant actions. A seed job never advances it. Register the tool permission and example prompts in [AI Agents](../features/agents.md). Refresh onboarding tests and add an integration case using the new operation.
+
 ## The one prompt
 
 :::prompt{title="Paste this into your coding agent"}

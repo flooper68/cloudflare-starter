@@ -348,6 +348,7 @@ export {
   type WebhookDeliveriesProps,
 } from "../components/patterns/webhook-deliveries";
 export {
+  CreateWorkspaceDialog,
   type WorkspaceOption,
   WorkspaceSwitcher,
   type WorkspaceSwitcherProps,

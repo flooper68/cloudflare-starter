@@ -7,6 +7,7 @@ import {
   Input,
   Label,
 } from "@cloudflare-starter/ui";
+import { product } from "@cloudflare-starter/ui/product";
 import { useState } from "react";
 import { BillingLimitPrompt } from "@/components/app/billing/BillingLimitPrompt";
 import { useWorkspace } from "@/components/shared/spa/workspace-context";
@@ -69,17 +70,25 @@ export function UploadDemoClient({
   return (
     <Card className="space-y-5">
       <div className="space-y-2">
-        <CardTitle>Direct to R2 (presigned URL)</CardTitle>
+        <CardTitle>
+          {product.showcase ? "Direct to R2 (presigned URL)" : "Direct upload"}
+        </CardTitle>
         <CardDescription>
-          The browser sends the file directly to R2 using a short-lived URL.
-          This requires{" "}
-          <a
-            className="text-accent-text underline"
-            href="/docs/guides/how-to-setup-r2/"
-          >
-            R2 keys and bucket CORS
-          </a>
-          .
+          {product.showcase ? (
+            <>
+              The browser sends the file directly to R2 using a short-lived URL.
+              This requires{" "}
+              <a
+                className="text-accent-text underline"
+                href="/docs/guides/how-to-setup-r2/"
+              >
+                R2 keys and bucket CORS
+              </a>
+              .
+            </>
+          ) : (
+            "Send large files directly to your workspace storage."
+          )}
         </CardDescription>
       </div>
 

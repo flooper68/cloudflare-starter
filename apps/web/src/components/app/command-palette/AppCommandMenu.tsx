@@ -6,6 +6,7 @@ import {
   toast,
   useCommandPalette,
 } from "@cloudflare-starter/ui";
+import { product } from "@cloudflare-starter/ui/product";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
   BookOpen,
@@ -17,11 +18,11 @@ import {
   UserPlus,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-
 import { useAppearance } from "@/components/shared/spa/AppearanceProvider";
 import { useWorkspace } from "@/components/shared/spa/workspace-context";
 import { trackClientEvent } from "@/lib/analytics";
 import { clientCan } from "@/lib/workspace-permissions";
+import { copyEndpoint } from "../agents/Prompts";
 
 import { navIcons } from "../nav-icons";
 import { paletteDestinations } from "../navigation";
@@ -197,37 +198,63 @@ export function AppCommandMenu() {
         ),
     });
   }
-  actions.push(
-    {
-      id: "theme",
-      label: `Switch to the ${nextTheme} theme`,
-      icon: <SunMoon />,
-      keywords: ["theme", "dark", "light", "appearance", "toggle"],
-      onSelect: () => pick("action", toggleTheme, false),
-    },
-    {
-      id: "docs",
-      label: "Open the docs",
-      icon: <BookOpen />,
-      keywords: ["documentation", "help", "guide"],
-      onSelect: () => pick("action", () => window.location.assign("/docs/")),
-    },
-    {
-      id: "changelog",
-      label: "Open the changelog",
-      icon: <FileText />,
-      keywords: ["release notes", "what's new", "changes"],
-      onSelect: () =>
-        pick("action", () => window.location.assign("/docs/changelog/")),
-    },
-    {
-      id: "sign-out",
-      label: "Sign out",
-      icon: <LogOut />,
-      keywords: ["log out", "logout"],
-      onSelect: () => pick("action", signOut),
-    }
-  );
+  if (!navContext.impersonating)
+    actions.push(
+      {
+        id: "connect-agent",
+        label: "Connect AI agent",
+        icon: navIcons.agents,
+        keywords: ["MCP", "assistant", "Claude", "ChatGPT"],
+        onSelect: () =>
+          pick("action", () =>
+            navigate({ to: "/app/agents", search: { connect: true } })
+          ),
+      },
+      {
+        id: "copy-mcp",
+        label: "Copy MCP URL",
+        icon: navIcons.agents,
+        keywords: ["assistant", "endpoint", "connector"],
+        onSelect: () =>
+          pick(
+            "action",
+            () => copyEndpoint(new URL("/mcp", window.location.origin).href),
+            false
+          ),
+      }
+    );
+  actions.push({
+    id: "theme",
+    label: `Switch to the ${nextTheme} theme`,
+    icon: <SunMoon />,
+    keywords: ["theme", "dark", "light", "appearance", "toggle"],
+    onSelect: () => pick("action", toggleTheme, false),
+  });
+  if (product.showcase)
+    actions.push(
+      {
+        id: "docs",
+        label: "Open the docs",
+        icon: <BookOpen />,
+        keywords: ["documentation", "help", "guide"],
+        onSelect: () => pick("action", () => window.location.assign("/docs/")),
+      },
+      {
+        id: "changelog",
+        label: "Open the changelog",
+        icon: <FileText />,
+        keywords: ["release notes", "what's new", "changes"],
+        onSelect: () =>
+          pick("action", () => window.location.assign("/docs/changelog/")),
+      }
+    );
+  actions.push({
+    id: "sign-out",
+    label: "Sign out",
+    icon: <LogOut />,
+    keywords: ["log out", "logout"],
+    onSelect: () => pick("action", signOut),
+  });
   groups.push({
     type: "commands",
     id: "actions",

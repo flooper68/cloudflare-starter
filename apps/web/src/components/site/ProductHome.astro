@@ -1,0 +1,30 @@
+---
+import { env } from "cloudflare:workers";
+import { buttonVariants, LogoMark } from "@cloudflare-starter/ui";
+import { product } from "@cloudflare-starter/ui/product";
+import { ArrowRight } from "lucide-react";
+import PublicLayout from "@/layouts/PublicLayout.astro";
+import ProductFooter from "./ProductFooter.astro";
+import ProductHeader from "./ProductHeader.astro";
+
+const inviteOnly = env.SIGN_UP === "invite";
+---
+<PublicLayout title={product.name} description={product.description}>
+  <ProductHeader slot="header" />
+  <main id="main" class="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-6 px-6 py-20 text-center">
+    <LogoMark className="size-14" />
+    <h1 class="text-balance text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">{product.tagline || product.name}</h1>
+    <p class="max-w-xl text-pretty text-lg leading-relaxed text-fg-muted">{product.description}</p>
+    <a
+      href={inviteOnly ? "/sign-in" : "/sign-up"}
+      class={buttonVariants({ variant: "primary", size: "lg" })}
+      data-track-cta={inviteOnly ? "sign_in" : "sign_up"}
+      data-track-placement="hero"
+    >
+      {inviteOnly ? "Sign in" : "Get started"}
+      <ArrowRight aria-hidden="true" />
+    </a>
+    {inviteOnly && <p class="text-sm text-fg-muted">Ask your workspace owner for an invitation to join.</p>}
+  </main>
+  <ProductFooter />
+</PublicLayout>

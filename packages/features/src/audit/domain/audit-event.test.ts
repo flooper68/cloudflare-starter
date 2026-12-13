@@ -176,6 +176,11 @@ const VALID: Record<AuditAction, AuditEventInput> = {
     target: user,
     metadata: { type: "workspaces.member-joined", channel: "email" },
   },
+  "mcp.tool.completed": {
+    action: "mcp.tool.completed",
+    target: user,
+    metadata: { clientId: "assistant", tool: "list_notes" },
+  },
   "mcp.client.authorized": {
     action: "mcp.client.authorized",
     target: user,

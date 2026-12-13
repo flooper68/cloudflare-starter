@@ -8,10 +8,12 @@
  * every page's policy allows (docs/reference/docs-site.md#theme).
  */
 import { Badge, buttonVariants, cn, LogoMark } from "@cloudflare-starter/ui";
+import { product } from "@cloudflare-starter/ui/product";
 
 import { DOCS } from "@/docs/docs.config";
 import { LINKS } from "@/landing/content";
 
+import ProductHeader from "./ProductHeader.astro";
 import SiteMenu from "./SiteMenu.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 
@@ -31,6 +33,7 @@ const link =
   "rounded-sm font-medium text-fg-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus";
 ---
 
+{!product.showcase && !docs ? <ProductHeader signedIn={signedIn} /> : (
 <header class="relative border-b border-line bg-canvas">
   <div
     class={cn(
@@ -89,3 +92,4 @@ const link =
     </div>
   </div>
 </header>
+)}

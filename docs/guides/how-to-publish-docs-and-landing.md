@@ -2,9 +2,11 @@
 
 ::reviewed{date="2026-11-09"}
 
-The Worker serves a landing page at `/`, a docs site at `/docs` built from the repository's own Markdown, and a public 404, all prerendered at build time. Use this guide to add or move a doc, write one with screenshots and the docs components, change the landing page, or fix a failing docs check.
+The showcase Worker serves a landing page at `/`, a docs site at `/docs` built from the repository's own Markdown, and a public 404, all prerendered at build time. Use this guide to add or move a doc, write one with screenshots and the docs components, change the landing page, or fix a failing docs check.
 
 ::flow[Markdown in the repository -> Build -> Static pages with search -> /docs]{title="Docs pipeline: the repository's Markdown is built into static pages with a search index, served at /docs"}
+
+Minimal and SaaS use `ProductHome.astro` for the landing page. They keep the docs and component library available to developers locally. At build time, the generated [asset exclusions](https://developers.cloudflare.com/workers/static-assets/binding/#ignoring-assets) omit the docs, their Pagefind index and Storybook from uploads. The sitemap only lists the product home.
 
 ## Add, move or remove a doc
 

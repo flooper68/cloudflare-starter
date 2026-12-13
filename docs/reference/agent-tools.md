@@ -123,6 +123,10 @@ The parity test (`apps/web/src/server/mcp/parity.test.ts`) fails when a procedur
 
 | Procedure                       | Why it has no tool                                                                                                                   |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `account.onboarding.get`        | Checklist preferences for the browser dashboard. Tool calls already advance milestones automatically.                                |
+| `account.onboarding.update`     | Personal layout and dismissal controls are changed directly on the browser dashboard.                                                |
+| `account.agents.experience`     | Personal connection wizard, activity and capabilities for the browser managing the connection.                                       |
+| `account.agents.preview`        | Local browser walkthrough of the existing list_notes tool. Agents call list_notes directly.                                          |
 | `webhooks.create`               | Creates a signing key shown once to the owner in Settings. Signing material stays out of agent conversations.                        |
 | `webhooks.rotate`               | Replaces the endpoint signing key. Only the owner's browser receives signing material.                                               |
 | `apiKeys.create`                | A new credential must be shown only in a recently authenticated browser session.                                                     |

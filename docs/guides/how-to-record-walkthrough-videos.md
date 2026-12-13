@@ -2,6 +2,16 @@
 
 The home page and the docs show short videos of the app at work: walkthroughs of 30 to 90 seconds with chapters and captions, and muted loops of 6 to 10 seconds in the home page's cards. They are recorded by script from the app itself, so they are re-recorded with one command whenever the UI changes, and served by the app from R2, so no Content-Security-Policy changes. Use when you re-record the videos after a UI change, script a new video, upload videos to an environment, put a video on a page or in a doc, or a video does not play.
 
+## Make a release film
+
+For a standalone MP4, ask a coding assistant to follow the [walkthrough-video skill](../../.claude/skills/walkthrough-video/SKILL.md). The tools in `apps/web/media/film` capture a local browser at high resolution, then render a 1080p film with title cards, camera moves, a visible pointer, burned-in captions and original instrumental music. You can provide narration as individual WAV files. The renderer also produces a chapter list, a contact sheet and a check report for timing, audio and flicker.
+
+1. Prepare local settings with `bun run setup --local`. Install Playwright Chromium, ffmpeg and ffprobe. Write a shot table and one or more ignored `*.film.ts` specs in `apps/web/tmp/film/`. The skill has an example. Use fictional data.
+2. Run `bun run film:rehearse` and inspect the scene before capturing. Stop other browser runs. Then run `bun run film:record`. The two commands start and stop a local dev server with its own local database. Each clears its own output directory.
+3. Run `bun run film:render "<path-to-film.json>" --out apps/web/tmp/release.mp4` using the JSON from `apps/web/tmp/film-takes`. Pass multiple JSON files in playback order. Add `--stills apps/web/tmp/stills` for screenshots. Review the sheet, full-size frames and report before sharing. Only render trusted local recordings, markup and artwork.
+
+The following sections cover the separate website player and R2 media bundles.
+
 ## Overview
 
 | Step      | Command or file                             | What happens                                                                                                                                                     |

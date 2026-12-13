@@ -5,7 +5,9 @@
  * (the rendered Markdown of a docs page) is indexed. The search dialog loads
  * /pagefind/pagefind.js the first time it opens (src/docs/search.ts).
  */
+import { appendFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { product } from "@cloudflare-starter/ui/product";
 
 import type { AstroIntegration } from "astro";
 import * as pagefind from "pagefind";
@@ -34,6 +36,14 @@ export function docsSearch(): AstroIntegration {
         if (written.errors.length > 0)
           throw new Error(`Pagefind: ${written.errors.join("; ")}`);
         await pagefind.close();
+        // Keep local docs and Storybook available to developers. Wrangler uses
+        // .assetsignore to exclude these static trees from generated deployments.
+        if (!product.showcase) {
+          await appendFile(
+            new URL(".assetsignore", dir),
+            "\n/docs/\n/pagefind/\n/_storybook/\n"
+          );
+        }
         logger.info(`Indexed ${added.page_count} docs pages into /pagefind/`);
       },
     },

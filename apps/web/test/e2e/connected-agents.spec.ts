@@ -1,12 +1,76 @@
 import { createHash, randomBytes } from "node:crypto";
 
-import { expect, test } from "./fixtures";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { expect, type Page, test } from "./fixtures";
 import { open, sharedSession } from "./helpers";
 
 // Settings › Connected agents as the shared user: connect a test MCP client through the
 // real OAuth flow and consent page, see it listed, disconnect it, and check its token is
 // refused. No sign-up here.
-test.use({ storageState: sharedSession });
+test.use({
+  storageState: sharedSession,
+  video: process.env.AGENTS_EVIDENCE_DIR ? "on" : "retain-on-failure",
+});
+
+async function capture(page: Page, state: string) {
+  const dir = process.env.AGENTS_EVIDENCE_DIR;
+  if (!dir) return;
+  mkdirSync(dir, { recursive: true });
+  for (const theme of ["dark", "light"] as const) {
+    await page.evaluate((value) => {
+      document.documentElement.dataset.theme = value;
+    }, theme);
+    await page.screenshot({
+      path: join(dir, `${state}-${theme}.png`),
+      animations: "disabled",
+    });
+  }
+}
+
+test("the dashboard opens an in-app guide with local preview and contextual prompts", async ({
+  page,
+}) => {
+  await open(page, "/app/dashboard");
+  const connect = page
+    .getByRole("link", { name: "Connect AI agent", exact: true })
+    .first();
+  await expect(connect).toBeVisible();
+  await capture(page, "dashboard");
+  await connect.click();
+  await expect(
+    page.getByRole("heading", { name: "Choose your AI assistant" })
+  ).toBeVisible();
+  await capture(page, "chooser");
+  await page.getByRole("button", { name: "List my notes locally" }).click();
+  await expect(page.getByRole("link", { name: "Open Notes" })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: /^Claude/ }).click();
+  await expect(
+    page.getByRole("button", { name: "Copy MCP URL" })
+  ).toBeVisible();
+  await expect(page.getByText("Waiting for authorization…")).toBeVisible();
+  await capture(page, "mobile-instructions");
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth)
+  ).toBeLessThanOrEqual(390);
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(
+    page.getByRole("heading", { name: "What agents can do" })
+  ).toBeVisible();
+  await capture(page, "empty");
+  await open(page, "/app/notes");
+  await page.getByRole("button", { name: "Try with AI" }).click();
+  const dialog = page.getByRole("dialog", { name: "Try with AI" });
+  await expect(
+    dialog.getByText("List my most recent notes in this workspace.")
+  ).toBeVisible();
+  await capture(page, "prompts");
+  await dialog.getByRole("link", { name: "Connect AI agent" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Choose your AI assistant" })
+  ).toBeVisible();
+});
 
 const CALLBACK = "https://client.example.test/e2e-callback";
 
@@ -15,6 +79,10 @@ test("connect an MCP client, see it in Settings › Connected agents, disconnect
   baseURL,
 }) => {
   const clientName = `E2E agent ${Date.now()}`;
+  const guide = await page.context().newPage();
+  await open(guide, "/app/agents?connect=true");
+  await guide.getByRole("button", { name: /Other MCP client/ }).click();
+  await expect(guide.getByText("Waiting for authorization…")).toBeVisible();
   const mcp = `${baseURL}/mcp`;
 
   // The client registers itself (RFC 7591), as Claude does.
@@ -92,6 +160,19 @@ test("connect an MCP client, see it in Settings › Connected agents, disconnect
       },
     });
   expect((await callMcp()).status()).toBe(200);
+
+  await guide.bringToFront();
+  await expect(
+    guide.getByRole("heading", { name: `${clientName} is authorized` })
+  ).toBeVisible();
+  await expect(guide.getByText("Who am I succeeded")).toBeVisible();
+  await capture(guide, "success");
+  await guide.getByRole("button", { name: "View activity" }).click();
+  await expect(
+    guide.getByRole("list", { name: "Recent agent actions" })
+  ).toContainText("Who am I");
+  await capture(guide, "activity");
+  await guide.close();
 
   // Listed, with the consent page's words and this browser as the approver.
   await open(page, "/app/settings/connected-agents");

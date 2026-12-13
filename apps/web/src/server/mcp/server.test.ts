@@ -99,6 +99,15 @@ function context(overrides: Partial<Context> = {}): Context {
     browser: null,
     adminAuth: {} as Context["adminAuth"],
     accountAuth: { revokeSession: async () => {} },
+    agentGuide: {
+      experience: async () => ({
+        local: true,
+        endpoint: "http://localhost:4321/mcp",
+        activity: [],
+        capabilities: [],
+      }),
+      preview: async () => ({ items: [] }),
+    },
     readiness: async () => {
       throw new Error("not used by these tests");
     },

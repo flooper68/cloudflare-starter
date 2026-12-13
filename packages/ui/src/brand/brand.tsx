@@ -1,4 +1,5 @@
 import type { SVGProps } from "react";
+import { product } from "./product";
 
 /**
  * The brand: name, tagline and logo used by the app and Storybook. Edit together with
@@ -6,13 +7,16 @@ import type { SVGProps } from "react";
  * product's (docs/guides/how-to-define-branding.md).
  */
 export const brand = {
-  name: "Starter",
+  name:
+    product.showcase && product.name === "Cloudflare Starter"
+      ? "Starter"
+      : product.name,
   /** One line under the name: what the product does, for whom. */
-  tagline: "Everything a new app needs on day one.",
+  tagline: product.tagline,
   /** Used in <title> and emails: "Page · Starter". */
   titleSeparator: " · ",
   /** Support address shown in footers and error pages. */
-  supportEmail: "support@starter.example",
+  supportEmail: product.links.support.replace(/^mailto:/, ""),
   /**
    * Reference values for docs, emails and Storybook; the CSS variables are the source.
    * The light-theme values (white text on the deep teal); the dark theme uses a lighter

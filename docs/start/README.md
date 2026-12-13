@@ -100,14 +100,11 @@ Queue consumer and Cron Triggers run in the web Worker ([apps/web/src/worker.ts]
 ## Install and first run
 
 ```bash
-bun install
-cp apps/web/.dev.vars.example apps/web/.dev.vars   # or: bun run setup:secrets
-bun run db:migrate:local
-bun run doctor
+bun run setup --local
 bun run dev:web
 ```
 
-Open `APP_URL` from `apps/web/.dev.vars` (`http://localhost:4321` by default; the dev server listens on its port) and create an account at `/sign-up`. D1, R2 (binding), email, the queue and cron all run locally inside Wrangler; nothing else to start. Mail is logged by the dev server instead of sent. Trigger a cron schedule with `curl "http://localhost:4321/cdn-cgi/local/scheduled?cron=17+3+*+*+*"`.
+Open `APP_URL` from `apps/web/.dev.vars` (setup prints a URL for this checkout) and create an account at `/sign-up`. D1, R2 (binding), email, the queue and cron all run locally inside Wrangler; nothing else to start. Mail is logged by the dev server instead of sent. Trigger a cron schedule with `curl "http://localhost:4321/cdn-cgi/local/scheduled?cron=17+3+*+*+*"`.
 
 ## Environment
 
@@ -135,6 +132,7 @@ Secrets for the web app come from `apps/web/.dev.vars` locally and Worker secret
 | `bun run db:generate`                    | Generates a SQL migration from the Drizzle schema                                                                                                                         |
 | `bun run db:migrate:local`               | Applies pending migrations to the local D1 database                                                                                                                       |
 | `bun run starter:strip`                  | Dry run of removing the starter-only parts (`starter-only.json`) from a new project; `--apply` does it ([how-to-start-a-project.md](../guides/how-to-start-a-project.md)) |
+| `bun run setup`                          | [Prepare local development](run-locally.md) or [a first deployment](deploy.md). Supports `--plan`, `--status --json` and `--resume`                                       |
 | `bun run doctor`                         | Checks the local setup and each environment's config, changes nothing                                                                                                     |
 | `bun run setup:cloudflare`               | Creates D1, R2, queues for an environment, writes the D1 id, R2 jurisdiction and rate-limit namespace_ids into the config                                                 |
 | `bun run setup:secrets`                  | Asks for secrets; writes `.dev.vars` or sets Worker secrets                                                                                                               |

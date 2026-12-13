@@ -2,19 +2,30 @@ import {
   accountSettingsSchema,
   disconnectAgent,
   getAccountSettings,
+  getOnboarding,
   listAccountSessions,
   listConnectedAgents,
+  onboardingPreferenceSchema,
   removeAccountAvatar,
   revokeAccountSession,
   updateAccountSettings,
+  updateOnboarding,
 } from "@cloudflare-starter/features";
 import { z } from "zod";
-import { protectedProcedure, router } from "./init";
+import { protectedProcedure, router, workspaceInput } from "./init";
 import { securityRouter } from "./security-router";
 
 /** Personal settings and sessions are independent of workspace membership. */
 export const accountRouter = router({
   security: securityRouter,
+  onboarding: router({
+    get: protectedProcedure.query(({ ctx }) => getOnboarding(ctx, ctx.user.id)),
+    update: protectedProcedure
+      .input(onboardingPreferenceSchema)
+      .mutation(({ ctx, input }) =>
+        updateOnboarding(ctx, ctx.user.id, input.flag, input.value)
+      ),
+  }),
   settings: router({
     get: protectedProcedure.query(({ ctx }) =>
       getAccountSettings(ctx, { userId: ctx.user.id })
@@ -43,6 +54,16 @@ export const accountRouter = router({
   }),
   /** OAuth (MCP) clients the person allowed: Settings › Connected agents. */
   agents: router({
+    experience: protectedProcedure
+      .input(workspaceInput.optional())
+      .query(({ ctx, input }) =>
+        ctx.agentGuide.experience(ctx, ctx.user.id, input?.workspaceId)
+      ),
+    preview: protectedProcedure
+      .input(workspaceInput.optional())
+      .query(({ ctx, input }) =>
+        ctx.agentGuide.preview(ctx, input?.workspaceId)
+      ),
     list: protectedProcedure.query(async ({ ctx }) => ({
       items: await listConnectedAgents(ctx, {
         userId: ctx.user.id,

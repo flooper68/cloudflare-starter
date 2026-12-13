@@ -28,6 +28,7 @@ export {
   passwordChangedNotification,
   securityFactorChangedNotification,
 } from "./notifications";
+export { onboardingMilestones, onboardingPreferenceSchema } from "./onboarding";
 export {
   type AccountSettingsInput,
   accountSettingsSchema,

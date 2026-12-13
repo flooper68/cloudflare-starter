@@ -131,7 +131,7 @@ export function WorkspaceSwitcher({
   );
 }
 
-function CreateWorkspaceDialog({
+export function CreateWorkspaceDialog({
   open,
   onOpenChange,
   onCreate,

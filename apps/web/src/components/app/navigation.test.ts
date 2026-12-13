@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { product } from "@cloudflare-starter/ui/product";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -85,13 +86,17 @@ describe("the app's navigation source", () => {
   });
 
   it("builds the sidebar sections in their order", () => {
-    expect(ids(sidebarDestinations(owner, "main"))).toEqual(["dashboard"]);
+    expect(ids(sidebarDestinations(owner, "main"))).toEqual([
+      "dashboard",
+      "agents",
+    ]);
     expect(ids(sidebarDestinations(owner, "workspace"))).toEqual([
       "notes",
       "tasks",
       "members",
       "billing",
       "trash",
+      ...(product.showcase ? [] : ["upload-demo"]),
     ]);
     expect(ids(sidebarDestinations(owner, "account"))).toEqual([
       "feedback",
@@ -104,9 +109,12 @@ describe("the app's navigation source", () => {
           "workspace"
         )
       )
-    ).toEqual(["notes", "tasks", "trash"]);
+    ).toEqual([
+      ...["notes", "tasks", "trash"],
+      ...(product.showcase ? [] : ["upload-demo"]),
+    ]);
     expect(ids(sidebarDestinations(owner, "demos"))).toEqual([
-      "upload-demo",
+      ...(product.showcase ? ["upload-demo"] : []),
       "queue-demo",
       "email-demo",
       ...CONTAINER_DEMO,
@@ -117,6 +125,7 @@ describe("the app's navigation source", () => {
   it("lists every page an owner may open in the palette, settings section by section", () => {
     expect(ids(paletteDestinations(owner))).toEqual([
       "dashboard",
+      "agents",
       "notes",
       "tasks",
       "notifications",
@@ -159,6 +168,7 @@ describe("the app's navigation source", () => {
 describe("permission filtering", () => {
   it("omits integration controls during impersonation without hiding personal settings", () => {
     const seen = ids(paletteDestinations({ ...owner, impersonating: true }));
+    expect(seen).not.toContain("agents");
     expect(seen).not.toContain("settings-api-keys");
     expect(seen).not.toContain("settings-webhooks");
     expect(seen).toContain("settings-account");
@@ -219,10 +229,9 @@ describe("the sidebar's menus", () => {
   const PROFILE = [
     "settings-account",
     "settings-security",
-    "settings-connected-agents",
+    "agents",
     "settings-appearance",
-    "component-library",
-    "docs",
+    ...(product.showcase ? ["component-library", "docs"] : []),
   ];
 
   it("gives the workspace menu the workspace's settings and members, as the role and mode allow", () => {
@@ -264,12 +273,17 @@ describe("the sidebar's menus", () => {
       document: true,
     });
     const byId = Object.fromEntries(admin.map((entry) => [entry.id, entry]));
-    expect(byId["component-library"]).toMatchObject({
-      to: "/_storybook/",
-      document: true,
-      newTab: true,
-    });
-    expect(byId.docs).toMatchObject({ to: "/docs/", document: true });
+    if (product.showcase) {
+      expect(byId["component-library"]).toMatchObject({
+        to: "/_storybook/",
+        document: true,
+        newTab: true,
+      });
+      expect(byId.docs).toMatchObject({ to: "/docs/", document: true });
+    } else {
+      expect(byId["component-library"]).toBeUndefined();
+      expect(byId.docs).toBeUndefined();
+    }
     expect(byId["settings-account"]).toMatchObject({
       label: "Account settings",
       to: "/app/settings/account",

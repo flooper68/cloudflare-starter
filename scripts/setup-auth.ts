@@ -19,10 +19,10 @@
  * docs/guides/how-to-configure-workspaces.md, docs/guides/how-to-use-admin-portal.md
  */
 import { parseArgs } from "node:util";
-
 import { securitySettingsSchema } from "../packages/features/src/accounts/domain/security-policy";
 import { billingSettingsSchema } from "../packages/features/src/billing/domain/settings";
 import { workspaceSettingsSchema } from "../packages/features/src/workspaces/domain/config";
+import { product } from "../packages/ui/src/brand/product";
 import {
   ask,
   envBlock,
@@ -110,13 +110,18 @@ const BOOLEAN_SETTINGS = [
   "AUTH_REQUIRE_EMAIL_VERIFICATION",
 ] as const;
 
+const preset: Record<string, string> = {
+  WORKSPACE_MODE: product.defaults.workspace,
+  BILLING: product.defaults.billing,
+};
 const config = readWranglerConfig();
 for (const env of environments) {
   const vars = (envBlock(config, env).vars ?? {}) as Record<string, string>;
   console.log(`\nSign-in, security, workspaces and sign-up for ${env}:`);
   const next: Record<string, string> = {};
   for (const setting of SETTINGS) {
-    const current = vars[setting.name] ?? "";
+    const current =
+      vars[setting.name] ?? (dryRun ? "" : (preset[setting.name] ?? ""));
     const answer = dryRun
       ? ""
       : await ask(`${setting.name}: ${setting.prompt} [${current}]\n> `);

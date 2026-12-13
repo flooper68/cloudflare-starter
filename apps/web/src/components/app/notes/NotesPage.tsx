@@ -18,6 +18,7 @@ import { type LimitRefusal, limitRefusalOf } from "@/lib/billing-prompts";
 import { trpc } from "@/lib/trpc/client";
 import { usePagedList } from "@/lib/use-paged-list";
 
+import { TryWithAI } from "../agents/Prompts";
 import { PlaceholderHeader } from "./PlaceholderHeader";
 
 /** Waits until typing pauses before searching. */
@@ -98,6 +99,7 @@ export function NotesPage() {
     <section className="space-y-6">
       <PlaceholderHeader
         title="Notes"
+        actions={<TryWithAI feature="notes" />}
         description={`Shared notes for everyone in ${active?.name ?? "the workspace"}.`}
       />
 

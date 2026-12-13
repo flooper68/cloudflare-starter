@@ -22,6 +22,7 @@ import { readManifest } from "./starter-strip-lib";
 
 const { values } = parseArgs({
   options: {
+    preset: { type: "string" },
     only: { type: "string" },
     keep: { type: "string" },
     each: { type: "boolean", default: false },
@@ -62,6 +63,7 @@ const runs: { label: string; args: string[] }[] = values.each
         {
           label: values.only ?? "default",
           args: [
+            ...(values.preset ? ["--preset", values.preset] : []),
             ...(values.only ? ["--only", values.only] : []),
             ...(values.keep ? ["--keep", values.keep] : []),
           ],

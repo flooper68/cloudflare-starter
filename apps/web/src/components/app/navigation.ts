@@ -1,3 +1,4 @@
+import { product } from "@cloudflare-starter/ui/product";
 /**
  * Every destination of the signed-in app: the one list the sidebar, the top bar title and
  * the command palette read, so they cannot drift. A new page adds its route in routes.tsx
@@ -90,6 +91,24 @@ export const appDestinations: readonly AppDestination[] = [
     palette: true,
     keywords: ["home", "overview", "getting started"],
     visible: always,
+  },
+  {
+    id: "agents",
+    label: "AI Agents",
+    title: "AI Agents",
+    to: "/app/agents",
+    icon: "agents",
+    sidebar: "main",
+    palette: true,
+    keywords: [
+      "Manage agents",
+      "MCP",
+      "assistant",
+      "Claude",
+      "ChatGPT",
+      "activity",
+    ],
+    visible: (context) => !context.impersonating,
   },
   {
     id: "notes",
@@ -236,11 +255,11 @@ export const appDestinations: readonly AppDestination[] = [
   },
   {
     id: "upload-demo",
-    label: "Upload",
-    title: "Upload demo",
+    label: product.showcase ? "Upload" : "Files",
+    title: product.showcase ? "Upload demo" : "Files",
     to: "/app/upload-demo",
     icon: "upload",
-    sidebar: "demos",
+    sidebar: product.showcase ? "demos" : "workspace",
     palette: true,
     keywords: ["demo", "files", "r2"],
     visible: always,
@@ -399,13 +418,13 @@ export function profileMenuEntries(context: NavContext): MenuEntry[] {
       { id: "settings-account", label: "Account settings", icon: "account" },
       { id: "settings-security", label: "Security", icon: "security" },
       {
-        id: "settings-connected-agents",
+        id: "agents",
         label: "Connected agents",
         icon: "agents",
       },
       { id: "settings-appearance", label: "Appearance", icon: "appearance" },
     ]),
-    ...PROFILE_DOCUMENTS,
+    ...(product.showcase ? PROFILE_DOCUMENTS : []),
     ...pickMenu(context, [{ id: "admin", label: "Admin portal" }]),
   ];
 }

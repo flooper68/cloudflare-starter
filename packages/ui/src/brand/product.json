@@ -1,0 +1,12 @@
+{
+  "name": "Cloudflare Starter",
+  "preset": "showcase",
+  "tagline": "Everything a new app needs on day one.",
+  "description": "Build an agent-native app on Cloudflare.",
+  "links": {
+    "support": "",
+    "privacy": "",
+    "terms": "",
+    "status": ""
+  }
+}

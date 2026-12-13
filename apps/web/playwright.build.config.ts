@@ -1,3 +1,4 @@
+import { product } from "@cloudflare-starter/ui/product";
 import { defineConfig, devices } from "@playwright/test";
 
 import { devPort } from "./dev-port.mjs";
@@ -16,6 +17,13 @@ const ci = Boolean(process.env.CI);
 
 export default defineConfig({
   testDir: "./test/e2e-build",
+  // The product build excludes developer pages. Its companion contract in
+  // landing.spec.ts verifies that those routes actually return 404 on deploy.
+  testIgnore: product.showcase
+    ? []
+    : [
+        /\/(architecture|changelog|docs-kit|docs|search|video-player)\.spec\.ts$/,
+      ],
   workers: 1,
   fullyParallel: false,
   forbidOnly: ci,

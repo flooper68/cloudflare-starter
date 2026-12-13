@@ -44,6 +44,26 @@ function routeContext(
 }
 
 describe("account settings API and MCP", () => {
+  it("keeps product milestones personal and driven by successful calls", async () => {
+    const user = await signUp("Progress", "progress@example.test");
+    await expect(
+      callerFor(null).account.onboarding.update({
+        flag: "dismissed",
+        value: true,
+      })
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    const caller = callerFor(user);
+    expect(await caller.account.onboarding.get()).toEqual({});
+    await caller.account.onboarding.update({ flag: "dismissed", value: true });
+    await caller.notes.create({ title: "My first note" });
+    expect(await caller.account.onboarding.get()).toMatchObject({
+      dismissed: true,
+      note: true,
+    });
+    await expect(
+      callerFor(null).account.onboarding.get()
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
   it("updates only the current user's valid personal preferences", async () => {
     const user = await signUp("Settings Person", "settings@example.test");
     const other = await signUp("Other Settings", "settings-other@example.test");

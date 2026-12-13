@@ -6,29 +6,30 @@ The detail behind [the guide](../guides/how-to-define-branding.md) on branding: 
 
 ## What Is Brand And What Is System
 
-| Layer                                                                                                           | File                                            | Who changes it                                |
-| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------- |
-| **Brand**: name, tagline, logo, accent colour, fonts, corner radius                                             | `src/brand/brand.tsx`, `src/brand/brand.css`    | Every project                                 |
-| **System**: neutral surfaces, text and line colours, status colours, elevation, type scale, motion, both themes | `src/styles/tokens.css`, `src/styles/theme.css` | Rarely; changes the feel of the whole library |
-| **Components**                                                                                                  | `src/components/**`                             | Never for branding; they use tokens only      |
+| Layer                                                                                                           | File                                                                   | Who changes it                                |
+| --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------- |
+| **Brand**: name, tagline, logo, accent colour, fonts, corner radius                                             | `src/brand/product.json`, `src/brand/brand.tsx`, `src/brand/brand.css` | Every project                                 |
+| **System**: neutral surfaces, text and line colours, status colours, elevation, type scale, motion, both themes | `src/styles/tokens.css`, `src/styles/theme.css`                        | Rarely; changes the feel of the whole library |
+| **Components**                                                                                                  | `src/components/**`                                                    | Never for branding; they use tokens only      |
 
 The split keeps a brand to a handful of decisions. If a brand change seems to need a component
 edit, the component is missing a token; add the token instead.
 
 ## Step 1: Name, Tagline, Logo
 
-Edit [`brand.tsx`](../../packages/ui/src/brand/brand.tsx):
+Edit [`product.json`](../../packages/ui/src/brand/product.json) in a generated project. The configuration is public.
 
-```ts
-export const brand = {
-  name: "Northwind",
-  tagline: "Inventory that keeps up with you.",
-  titleSeparator: " · ",
-  supportEmail: "support@northwind.example",
-  colors: { accent: "#0f9d76", accentForeground: "#ffffff" },
-  fonts: { sans: "Geist Variable", mono: "Geist Mono" },
-} as const;
+```json
+{
+  "name": "Northwind",
+  "preset": "saas",
+  "tagline": "Inventory that keeps up with you.",
+  "description": "View stock and organize deliveries.",
+  "links": { "support": "", "privacy": "", "terms": "", "status": "" }
+}
 ```
+
+In [`brand.tsx`](../../packages/ui/src/brand/brand.tsx), keep display colors and fonts in sync with `brand.css`.
 
 Replace the SVG in `LogoMark` with your mark. Keep it square (24×24 viewBox) and colour it
 with `var(--brand-accent)` / `var(--brand-accent-fg)` or `currentColor`, so it follows the
@@ -38,7 +39,7 @@ variables, so give it the hex values, with a `prefers-color-scheme: dark` block 
 accent differs per theme (the shipped one does). Delete the **Foundations › Mark Options**
 story, which shows the candidates sketched for the Starter mark.
 
-Other places that carry the name: `DOCS.siteName` (`apps/web/src/docs/docs.config.ts`, the
+The same configuration supplies `DOCS.siteName` (`apps/web/src/docs/docs.config.ts`, the
 docs header, the landing page and page titles) and `APP_NAME` (`apps/web/src/server/auth.ts`,
 the name in emails and the shared workspace).
 
@@ -128,13 +129,13 @@ The default theme follows the OS; the app can force one with `<html data-theme="
 
 ## Checklist
 
-- [ ] `brand.tsx`: name, tagline, support email, `LogoMark` SVG; the Mark Options story deleted
+- [ ] `product.json` name, tagline and support link, `brand.tsx` mark, the Mark Options story deleted
 - [ ] `brand.css`: accent (+ light-theme tweak), accent foreground, accent text (4.5:1 in both
   themes), fonts, radius
 - [ ] Font package installed and imported in `globals.css`
 - [ ] `apps/web/public/favicon.svg` replaced
 - [ ] `DOCS.siteName` (`apps/web/src/docs/docs.config.ts`) and the landing page copy
-  (`apps/web/src/landing/content.ts`) use the new name
+  use the new name
 - [ ] Contrast checked in both themes: `bun run test:components` passes
 - [ ] Email sender name (`EMAIL_FROM_NAME` in `apps/web/wrangler.jsonc`) and `APP_NAME`
   (`apps/web/src/server/auth.ts`, Better Auth's `appName` and the name in emails) use the

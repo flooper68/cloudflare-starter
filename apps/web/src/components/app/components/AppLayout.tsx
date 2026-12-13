@@ -8,6 +8,7 @@ import {
   SkeletonCard,
   Toaster,
 } from "@cloudflare-starter/ui";
+import { product } from "@cloudflare-starter/ui/product";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { FolderX } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -153,7 +154,7 @@ export function AppLayout() {
               >
                 Notes
               </Link>
-            ) : pathname.endsWith("-demo") ? (
+            ) : product.showcase && pathname.endsWith("-demo") ? (
               "Developer demos"
             ) : undefined
           }
@@ -163,6 +164,7 @@ export function AppLayout() {
         />
         <PageBody wide={pathname === "/app/dashboard"}>
           {pathname.startsWith("/app/settings") ||
+          pathname === "/app/agents" ||
           pathname === "/app/feedback" ? (
             <Outlet />
           ) : (

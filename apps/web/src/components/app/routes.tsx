@@ -1,4 +1,9 @@
-import { createRoute, createRouter, redirect } from "@tanstack/react-router";
+import {
+  createRoute,
+  createRouter,
+  lazyRouteComponent,
+  redirect,
+} from "@tanstack/react-router";
 
 import { adminLayoutRoute, adminRoutes } from "@/components/admin/routes";
 import {
@@ -36,6 +41,17 @@ const dashboardRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "/app/dashboard",
   component: DashboardPage,
+});
+
+const agentsRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "/app/agents",
+  validateSearch: (search: Record<string, unknown>): { connect?: true } =>
+    search.connect === true ? { connect: true } : {},
+  component: lazyRouteComponent(
+    () => import("./agents/AgentsPage"),
+    "AgentsPage"
+  ),
 });
 
 const profileRoute = createRoute({
@@ -145,6 +161,7 @@ const routeTree = rootRoute.addChildren([
     settingsLayoutRoute.addChildren(settingsRoutes),
     appIndexRoute,
     dashboardRoute,
+    agentsRoute,
     profileRoute,
     membersRoute,
     billingRoute,

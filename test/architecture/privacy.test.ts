@@ -1,10 +1,30 @@
+import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { DATA_CATALOG } from "../../packages/features/src";
 import { filesUnder, read } from "./repo";
 
 const sql = filesUnder("packages/features/migrations", /\.sql$/)
+  .sort()
   .map(read)
   .join("\n");
+function migratedColumns() {
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(sql);
+    return new Map(
+      DATA_CATALOG.map(({ table }) => [
+        table,
+        db
+          .prepare("SELECT name FROM pragma_table_info(?)")
+          .all(table)
+          .map((row) => row.name),
+      ])
+    );
+  } finally {
+    db.close();
+  }
+}
+const columns = migratedColumns();
 describe("privacy data catalog", () => {
   it("covers every persistent table with export and erasure treatment", () => {
     const tables = [...sql.matchAll(/CREATE TABLE `([^`]+)`/g)].map(
@@ -22,18 +42,14 @@ describe("privacy data catalog", () => {
   });
   it("uses only actual projected columns, never authentication secrets", () => {
     for (const entity of DATA_CATALOG) {
-      const table = sql
-        .split("CREATE TABLE `" + entity.table + "` (")[1]
-        ?.split("\n);")[0];
-      if (entity.optional && !table) continue;
-      expect(table, entity.table).toBeTruthy();
+      const table = columns.get(entity.table);
+      if (entity.optional && !table?.length) continue;
+      expect(table?.length, entity.table).toBeGreaterThan(0);
       for (const column of entity.columns) {
         expect(column).not.toMatch(
           /password|token|secret|backup|private_key|public_key|credential_id|counter/
         );
-        expect(table, `${entity.table}.${column}`).toContain(
-          "`" + column + "`"
-        );
+        expect(table, `${entity.table}.${column}`).toContain(column);
       }
     }
   });

@@ -6,7 +6,7 @@
  *  - an environment: Worker secrets via `wrangler secret bulk` (JSON on stdin, never in
  *    arguments or files). Note that this deploys a new version with the secrets.
  * Press Enter to skip a value (keep what is there). BETTER_AUTH_SECRET is generated
- * when left empty, and an existing local one is never rotated. ANALYTICS_ID_SECRET is
+ * only if absent. Enter keeps a previously configured value. ANALYTICS_ID_SECRET is
  * generated only for a local .dev.vars without one; for a deployed environment it is
  * typed in once and Enter keeps it (a new key starts every pseudonymous id afresh).
  */
@@ -29,6 +29,7 @@ import {
 
 const { values } = parseArgs({
   options: {
+    defaults: { type: "boolean" },
     env: { type: "string", default: "local" },
     "dry-run": { type: "boolean", default: false },
   },
@@ -36,7 +37,27 @@ const { values } = parseArgs({
 const dryRun = values["dry-run"] ?? false;
 const target = values.env as string;
 const local = target === "local";
+if (values.defaults && !local)
+  fail("--defaults is only available for local development.");
 const existing = local ? readDevVars() : new Map<string, string>();
+// A resumed first deployment can still need other settings. Never rotate a
+// previously saved signing secret just because the owner presses Enter.
+if (!local && !dryRun) {
+  const environments = parseEnvironments(target);
+  if (environments.length !== 1) fail("Select one deployed environment.");
+  const listed = wrangler([
+    "secret",
+    "list",
+    "--format",
+    "json",
+    ...envFlag(environments[0]),
+  ]);
+  if (!listed.ok)
+    fail("Deploy the Worker first. Could not check existing setting names.");
+  for (const { name } of JSON.parse(listed.stdout) as { name: string }[]) {
+    if (name === "BETTER_AUTH_SECRET") existing.set(name, "set");
+  }
+}
 
 /** Cloudflare's published always-pass test secret; accepts only the test widget's token. */
 const TURNSTILE_TEST_SECRET = "1x0000000000000000000000000000000AA";
@@ -67,10 +88,11 @@ const SECRETS: readonly Secret[] = [
   },
   {
     name: "BETTER_AUTH_SECRET",
-    prompt: "Better Auth secret (32+ chars; Enter generates one)",
+    prompt:
+      "Better Auth secret (32+ chars; Enter keeps the current value or generates one if missing)",
     hidden: true,
     fallback: () =>
-      local && existing.get("BETTER_AUTH_SECRET")
+      existing.get("BETTER_AUTH_SECRET")
         ? undefined
         : randomBytes(32).toString("base64"),
   },
@@ -142,9 +164,10 @@ console.log(
 for (const secret of SECRETS) {
   const current = existing.get(secret.name);
   const hint = current ? (secret.hidden ? " [set]" : ` [${current}]`) : "";
-  const answer = dryRun
-    ? ""
-    : await ask(`${secret.name}: ${secret.prompt}${hint}\n> `, secret.hidden);
+  const answer =
+    dryRun || values.defaults
+      ? ""
+      : await ask(`${secret.name}: ${secret.prompt}${hint}\n> `, secret.hidden);
   const value = answer || secret.fallback?.();
   if (value) collected[secret.name] = value;
 }

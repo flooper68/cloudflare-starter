@@ -1,4 +1,5 @@
 import { Badge } from "@cloudflare-starter/ui";
+import { product } from "@cloudflare-starter/ui/product";
 import type { ReactNode } from "react";
 
 /** Keep the sample status visible without pushing the tools below a second banner. */
@@ -20,7 +21,7 @@ export function PlaceholderHeader({
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-semibold text-fg">{title}</h2>
-            <Badge tone="info">Example</Badge>
+            {product.showcase && <Badge tone="info">Example</Badge>}
           </div>
           <aside
             aria-label="Placeholder app"

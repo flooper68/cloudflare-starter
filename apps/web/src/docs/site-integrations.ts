@@ -5,6 +5,7 @@
  * Graph URLs are then left out too (layouts/PublicLayout.astro).
  */
 import sitemap from "@astrojs/sitemap";
+import { product } from "@cloudflare-starter/ui/product";
 import type { AstroIntegration } from "astro";
 
 import { docsSearch } from "./search-integration";
@@ -28,5 +29,13 @@ const missingSite: AstroIntegration = {
 };
 
 export function siteIntegrations(site: string | undefined): AstroIntegration[] {
-  return [docsSearch(), site ? sitemap({ filter: inSitemap }) : missingSite];
+  return [
+    docsSearch(),
+    site
+      ? sitemap({
+          filter: (url) =>
+            product.showcase ? inSitemap(url) : new URL(url).pathname === "/",
+        })
+      : missingSite,
+  ];
 }

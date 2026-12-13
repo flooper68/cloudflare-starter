@@ -17,6 +17,7 @@ import {
   SkeletonCard,
   toast,
 } from "@cloudflare-starter/ui";
+import { product } from "@cloudflare-starter/ui/product";
 import { KeyRound, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/shared/spa/auth-context";
@@ -125,12 +126,14 @@ function WorkspaceKeys({
           Connect a script or MCP client to Notes in{" "}
           <strong className="text-fg">{workspaceName}</strong>. Keys act as
           their creator and cannot delete notes.{" "}
-          <a
-            className="text-accent-text underline"
-            href="/docs/guides/how-to-use-api-keys/"
-          >
-            View setup guide
-          </a>
+          {product.showcase && (
+            <a
+              className="text-accent-text underline"
+              href="/docs/guides/how-to-use-api-keys/"
+            >
+              View setup guide
+            </a>
+          )}
         </>
       }
     >

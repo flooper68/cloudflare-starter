@@ -313,6 +313,14 @@ export const auditEventSchema = z.discriminatedUnion("action", [
     metadata: noMetadata,
   }),
 
+  z.object({
+    ...common,
+    action: z.literal("mcp.tool.completed"),
+    target: target("user"),
+    metadata: z
+      .object({ clientId: text, tool: z.string().regex(/^[a-z0-9_]{1,100}$/) })
+      .strict(),
+  }),
   // Connected agents (OAuth/MCP clients). Never a token: the client id and name only.
   z.object({
     ...common,

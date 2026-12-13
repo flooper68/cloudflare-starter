@@ -28,6 +28,12 @@
   </a>
 </p>
 
+## New in 1.1
+
+Choose **Connect AI agent** on the dashboard for the in-app guide. Try a prompt from Notes, Members or Billing, then check **AI Agents → Recent activity**. [Watch the release walkthrough](https://github.com/flooper68/cloudflare-starter/blob/pr-evidence/v1.1.0/walkthrough.mp4).
+
+Use `bun run setup --local` to install dependencies and prepare a checkout. Resume with `bun run setup --resume`. For a new product, choose the [minimal, SaaS or showcase preset](docs/guides/how-to-start-a-project.md) and describe the [first feature](docs/guides/how-to-add-a-feature.md) you want to build.
+
 ## Try a complete workflow
 
 1. Sign up for the [demo](https://starter.flooper.me/sign-up) and select **New note** on the dashboard. Use sample data. Demo accounts expire after seven days.

@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
+import { product } from "@cloudflare-starter/ui/product";
 
 import { expect, type Page, test } from "./fixtures";
 import { open, openProfileMenu, sharedSession } from "./helpers";
@@ -21,8 +22,7 @@ const PROFILE_ITEMS = [
   "Security",
   "Connected agents",
   "Appearance",
-  "Component library",
-  "Docs",
+  ...(product.showcase ? ["Component library", "Docs"] : []),
   "Sign out",
 ];
 
@@ -144,13 +144,17 @@ test("the menus' app pages open client-side, with the page in the tab's title", 
 
   // The component library opens in a new tab, the docs in this one.
   await openProfileMenu(page);
-  await expect(
-    page.getByRole("menuitem", { name: "Component library" })
-  ).toHaveAttribute("target", "_blank");
-  await expect(page.getByRole("menuitem", { name: "Docs" })).toHaveAttribute(
-    "href",
-    "/docs/"
-  );
+  if (product.showcase) {
+    await expect(
+      page.getByRole("menuitem", { name: "Component library" })
+    ).toHaveAttribute("target", "_blank");
+    await expect(page.getByRole("menuitem", { name: "Docs" })).toHaveAttribute(
+      "href",
+      "/docs/"
+    );
+  } else {
+    await expect(page.getByRole("menuitem", { name: "Docs" })).toHaveCount(0);
+  }
   await page.keyboard.press("Escape");
 });
 
@@ -181,7 +185,7 @@ test("on a phone, the profile menu works inside the drawer and closes it", async
   await expect(menuItems(page)).toHaveText(PROFILE_ITEMS);
   await expectMenuAccessible(page, "profile-menu-mobile");
   await page.getByRole("menuitem", { name: "Connected agents" }).click();
-  await expect(page).toHaveURL(/\/app\/settings\/connected-agents$/);
+  await expect(page).toHaveURL(/\/app\/agents$/);
   await expect(drawer).toHaveCount(0);
   await expectSameDocument(page);
 });

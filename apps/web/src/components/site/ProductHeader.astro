@@ -1,0 +1,27 @@
+---
+import { env } from "cloudflare:workers";
+import { buttonVariants, Logo } from "@cloudflare-starter/ui";
+import ThemeToggle from "./ThemeToggle.astro";
+
+interface Props {
+  signedIn?: boolean;
+}
+const { signedIn } = Astro.props;
+const inviteOnly = env.SIGN_UP === "invite";
+---
+<header class="border-b border-line">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4">
+    <a class="min-w-0 break-words" href="/"><Logo /></a>
+    <div class="flex items-center gap-3">
+      <ThemeToggle />
+      {signedIn ? (
+        <a class={buttonVariants({ variant: "primary", size: "sm" })} href="/app/dashboard">Open app</a>
+      ) : (
+        <>
+          <a class={buttonVariants({variant: "ghost", size:"sm"})} href="/sign-in">Sign in</a>
+          {!inviteOnly && <a class={buttonVariants({ variant: "primary", size: "sm" })} href="/sign-up">Get started</a>}
+        </>
+      )}
+    </div>
+  </div>
+</header>

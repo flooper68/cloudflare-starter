@@ -13,6 +13,10 @@ export const userSettings = sqliteTable(
       .default("system"),
     timezone: text("timezone").notNull().default("UTC"),
     locale: text("locale").notNull().default("en"),
+    onboarding: text("onboarding", { mode: "json" })
+      .$type<Record<string, boolean>>()
+      .notNull()
+      .default({}),
     avatarKey: text("avatar_key"),
   },
   (table) => [index("user_settings_avatar_key_idx").on(table.avatarKey)]

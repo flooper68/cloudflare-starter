@@ -1,3 +1,4 @@
+import { product } from "@cloudflare-starter/ui/product";
 /**
  * The public docs site: from the landing page into the docs, through the navigation to a
  * guide, with links rewritten for the site, the outline, the edit link and the theme
@@ -8,10 +9,16 @@ import { expect, test } from "./fixtures";
 test.describe("docs site", () => {
   test("landing → docs → a guide", async ({ page }) => {
     await page.goto("/");
-    await page
-      .getByRole("banner")
-      .getByRole("link", { name: "Docs", exact: true })
-      .click();
+    if (!product.showcase) {
+      await expect(
+        page.getByRole("banner").getByRole("link", { name: "Docs" })
+      ).toHaveCount(0);
+      await page.goto("/docs/");
+    } else
+      await page
+        .getByRole("banner")
+        .getByRole("link", { name: "Docs", exact: true })
+        .click();
 
     await expect(page).toHaveURL(/\/docs\/$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -81,6 +88,12 @@ test.describe("docs site", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "This page doesn't exist"
     );
+    if (!product.showcase) {
+      await expect(
+        page.getByRole("link", { name: "Read the docs" })
+      ).toHaveCount(0);
+      return;
+    }
     await expect(
       page.getByRole("link", { name: "Read the docs" })
     ).toHaveAttribute("href", "/docs/");

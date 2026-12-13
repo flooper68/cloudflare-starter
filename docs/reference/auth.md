@@ -41,7 +41,7 @@ Pages:
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional, see below.                                                                                                                                                      |
 | `TURNSTILE_SECRET_KEY`                     | Required while `TURNSTILE=on` ([how-to-configure-abuse-protection.md](../guides/how-to-configure-abuse-protection.md)). Locally the test secret from `.dev.vars.example`. |
 
-Set them with the script, which asks for each value (Enter skips; an empty `BETTER_AUTH_SECRET` is generated):
+Set them with the script, which asks for each value (Enter keeps the current value and generates `BETTER_AUTH_SECRET` only if missing):
 
 ```bash
 bun run setup:secrets                      # apps/web/.dev.vars

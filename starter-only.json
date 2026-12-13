@@ -405,35 +405,51 @@
           "content": "## Starting from the starter\n\nHow this project was made from the template, what was stripped and what to keep or replace: [how-to-start-a-project.md](../guides/how-to-start-a-project.md)."
         },
         {
-          "file": "docs/guides/how-to-publish-docs-and-landing.md",
-          "action": "rewrite",
-          "note": "replace the starter's landing page with the product's (copy in apps/web/src/landing/content.ts, sections in apps/web/src/pages/index.astro): see Replace the landing page"
-        },
-        {
           "file": "docs/README.md",
           "action": "remove",
           "heading": "Start a project"
         }
       ],
       "manual": [
-        "Replace the landing page at / with the product's: docs/reference/docs-site.md#replace-the-landing-page (its copy, apps/web/src/landing/content.ts, and the feature list there describe the starter).",
-        "Decide what /docs becomes: keep publishing the repository's docs, point DOCS.sources at product docs, or remove it (same guide)."
+        "Choose whether to retain the starter's developer documentation locally. Generated product deployments exclude it by default."
       ]
     },
     {
       "id": "home-page-v2",
       "title": "Home page v2",
-      "why": "The landing page (#56) markets the starter: its hero scene, the feature map and pillars from one feature data module (apps/web/src/landing/content.ts), the What's new strip and the footer. A product replaces it with its own; the strip does not write a landing page for you, it prints the steps.",
+      "why": "Use a neutral product home, branded account pages and product navigation. Keep the starter pages in the showcase preset.",
       "status": "active",
       "default": true,
       "manual": [
-        "Replace the home page with the product's: the copy and feature data in apps/web/src/landing/content.ts, the sections of apps/web/src/pages/index.astro and its components (HeroScene.astro, FeatureMap.astro), and apps/web/test/e2e-build/landing.spec.ts with them (docs/reference/docs-site.md#replace-the-landing-page). Its analytics hooks go with it: the `data-track-cta` attributes of the calls to action (index.astro, SiteHeader.astro, SiteMenu.astro, CopyPrompt's `track`) and the feature map's `site.feature_map_used`; tag your own calls to action the same way (docs/reference/product-analytics.md#site-events)."
+        "Set product copy and support links in packages/ui/src/brand/product.json and run bun run starter:check."
       ],
-      "docs": [
+      "json": [
         {
-          "file": "docs/guides/how-to-publish-docs-and-landing.md",
-          "action": "rewrite",
-          "note": "The landing page section describes the starter's home page; rewrite it for the product's"
+          "file": "packages/ui/src/brand/product.json",
+          "path": ["preset"],
+          "value": "{{preset}}"
+        },
+        {
+          "file": "packages/ui/src/brand/product.json",
+          "path": ["tagline"],
+          "value": "Welcome to {name}"
+        },
+        {
+          "file": "packages/ui/src/brand/product.json",
+          "path": ["description"],
+          "value": "Open your workspace to get started."
+        }
+      ],
+      "text": [
+        {
+          "file": "apps/web/.dev.vars.example",
+          "find": "WORKSPACE_MODE=multi",
+          "replace": "WORKSPACE_MODE={{workspace}}"
+        },
+        {
+          "file": "apps/web/.dev.vars.example",
+          "find": "BILLING=manual",
+          "replace": "BILLING={{billing}}"
         }
       ]
     },
@@ -478,26 +494,6 @@
       "default": true,
       "text": [
         {
-          "file": "apps/web/src/server/auth.ts",
-          "find": "Cloudflare Starter",
-          "replace": "{{name}}"
-        },
-        {
-          "file": "apps/web/src/server/auth-security.ts",
-          "find": "Cloudflare Starter",
-          "replace": "{{name}}"
-        },
-        {
-          "file": "apps/web/src/server/mcp/server.ts",
-          "find": "Cloudflare Starter",
-          "replace": "{{name}}"
-        },
-        {
-          "file": "apps/web/src/docs/docs.config.ts",
-          "find": "Cloudflare Starter",
-          "replace": "{{name}}"
-        },
-        {
           "file": "apps/web/wrangler.jsonc",
           "find": "\"EMAIL_FROM_NAME\": \"Cloudflare Starter\"",
           "replace": "\"EMAIL_FROM_NAME\": \"{{name}}\""
@@ -513,16 +509,6 @@
           "replace": "{{name}}"
         },
         {
-          "file": "apps/web/test/api/modes.test.ts",
-          "find": "Cloudflare Starter",
-          "replace": "{{name}}"
-        },
-        {
-          "file": "apps/web/test/e2e-build/search.spec.ts",
-          "find": "Cloudflare Starter",
-          "replace": "{{name}}"
-        },
-        {
           "file": "packages/features/src/platform/test-email.ts",
           "find": "Cloudflare Starter",
           "replace": "{{name}}"
@@ -534,8 +520,15 @@
         }
       ],
       "manual": [
-        "Give the project its own brand: name, tagline, mark, accent, fonts and radius in packages/ui/src/brand/ (docs/guides/how-to-define-branding.md). The short name Starter is brand.name there.",
+        "Customize the tagline, description and public links in packages/ui/src/brand/product.json, then the mark, accent and fonts in packages/ui/src/brand.",
         "Rename the cloudflare-starter-* resources in apps/web/wrangler.jsonc (Worker, databases, buckets, queues, datasets) before setup:cloudflare creates them, and the @cloudflare-starter/* package scope if you like."
+      ],
+      "json": [
+        {
+          "file": "packages/ui/src/brand/product.json",
+          "path": ["name"],
+          "value": "{{name}}"
+        }
       ]
     },
     {
@@ -597,8 +590,8 @@
         },
         {
           "file": "apps/web/src/components/app/navigation.test.ts",
-          "find": "\"demos\"))).toEqual([\n      \"upload-demo\",\n      \"queue-demo\",\n      \"email-demo\",\n      ...CONTAINER_DEMO,\n    ]);",
-          "replace": "\"demos\"))).toEqual([\n      \"upload-demo\",\n      ...CONTAINER_DEMO,\n    ]);"
+          "find": "\"demos\"))).toEqual([\n      ...(product.showcase ? [\"upload-demo\"] : []),\n      \"queue-demo\",\n      \"email-demo\",\n      ...CONTAINER_DEMO,\n    ]);",
+          "replace": "\"demos\"))).toEqual([\n      ...(product.showcase ? [\"upload-demo\"] : []),\n      ...CONTAINER_DEMO,\n    ]);"
         },
         {
           "file": "apps/web/src/components/app/navigation.test.ts",
@@ -607,7 +600,7 @@
         },
         {
           "file": "apps/web/src/components/app/pages/DashboardPage.tsx",
-          "find": "        <Button asChild variant=\"ghost\">\n          <Link to=\"/app/demos\">{navIcons.demos}Open demos</Link>\n        </Button>\n",
+          "find": "      <Button asChild variant=\"ghost\">\n        <Link to=\"/app/demos\">{navIcons.demos}Open demos</Link>\n      </Button>\n",
           "replace": ""
         },
         {
@@ -1138,9 +1131,9 @@
     {
       "id": "tasks",
       "title": "Tasks sample board",
-      "why": "Tasks (/app/tasks) is a sample kanban board with fixed data, a placeholder for where a product's own pages go. Kept by default as an example of a page; strip it once the product has its own.",
+      "why": "Tasks is a sample board with fixed data. The showcase preset keeps it.",
       "status": "active",
-      "default": false,
+      "default": true,
       "delete": ["apps/web/src/components/app/tasks"],
       "text": [
         {
@@ -1187,6 +1180,11 @@
           "file": "apps/web/test/e2e/spa-navigation.spec.ts",
           "find": "    [\"Tasks\", /\\/app\\/tasks$/],\n",
           "replace": ""
+        },
+        {
+          "file": "apps/web/test/e2e/command-palette.spec.ts",
+          "find": "name: \"Tasks\"",
+          "replace": "name: \"Notes\""
         }
       ]
     },
