@@ -32,6 +32,7 @@ import {
 } from "@/lib/billing-prompts";
 import { trpc } from "@/lib/trpc/client";
 import { useAsync } from "@/lib/use-async";
+import { TryWithAI } from "../agents/Prompts";
 
 /**
  * `/app/billing`: the active workspace's plan, usage against its limits, and the billing
@@ -91,7 +92,10 @@ function WorkspaceBilling() {
         <p className="text-xs font-semibold uppercase tracking-[0.3em] text-accent-text">
           {active?.name}
         </p>
-        <h2 className="text-3xl font-semibold text-fg">Billing</h2>
+        <div className="flex flex-wrap justify-between gap-2">
+          <h2 className="text-3xl font-semibold text-fg">Billing</h2>
+          <TryWithAI feature="billing" />
+        </div>
         <p className="max-w-3xl text-sm leading-6 text-fg-muted">
           This workspace's plan and how much of it is used.
         </p>

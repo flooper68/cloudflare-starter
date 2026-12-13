@@ -24,6 +24,7 @@ export interface ConnectedAgentItem {
   /** Where it returns to after consent, as the consent page showed it. */
   readonly host: string | null;
   readonly connectedAt: Date | string;
+  readonly lastUsedAt?: number;
   /** What it may do, in the consent page's plain words. */
   readonly permissions: readonly string[];
   /** The browser session that approved it, when known. */
@@ -41,7 +42,7 @@ export interface ConnectedAgentsProps {
   /** Disconnects after the person confirmed; reject to keep the row (report it yourself). */
   readonly onDisconnect: (clientId: string) => Promise<void>;
   /** The guide on connecting an agent, linked from the empty state. */
-  readonly docsHref: string;
+  readonly docsHref?: string;
   /** Formats the connection date; defaults to the browser's medium date. */
   readonly formatDate?: (date: Date) => string;
 }
@@ -127,7 +128,9 @@ export function ConnectedAgents({
               title="No agents connected"
               description="Connecting an agent such as Claude lets it use this app's tools as you. It asks on a consent page first, and every agent you allow shows up here so you can disconnect it."
               primaryAction={
-                <Link href={docsHref}>How to connect an agent</Link>
+                docsHref ? (
+                  <Link href={docsHref}>How to connect an agent</Link>
+                ) : undefined
               }
             />
           }
@@ -155,6 +158,9 @@ export function ConnectedAgents({
                       <p className="break-words text-xs text-fg-muted">
                         {[
                           agent.host,
+                          agent.lastUsedAt
+                            ? `Last used ${formatDate(new Date(agent.lastUsedAt))}`
+                            : null,
                           `Connected ${formatDate(new Date(agent.connectedAt))}`,
                           agent.session
                             ? `approved from ${agent.session.device || "an unknown browser"}`

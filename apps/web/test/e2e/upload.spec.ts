@@ -1,3 +1,4 @@
+import { product } from "@cloudflare-starter/ui/product";
 import { expect, test } from "./fixtures";
 
 import { open, sharedSession } from "./helpers";
@@ -12,7 +13,10 @@ test("upload a file through the FILES binding and read it back", async ({
 
   await open(page, "/app/upload-demo");
   await expect(
-    page.getByRole("heading", { name: "Two ways into R2" })
+    page.getByRole("heading", {
+      name: product.showcase ? "Two ways into R2" : "Files",
+      exact: true,
+    })
   ).toBeVisible();
 
   // The binding card's input (the presigned card has its own "Choose a file").

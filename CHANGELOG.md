@@ -4,6 +4,21 @@ What changed in each release of the starter, for people evaluating it or buildin
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-13
+
+### Added
+
+- **AI Agents.** Connect an assistant directly from the dashboard, sidebar or command palette. Choose a client, copy the endpoint and see when authorization and the first tool call succeed. Explore available tools, try prompts in Notes, Members and Billing, preview locally and review the last 50 successful calls. [Watch the walkthrough](https://github.com/flooper68/cloudflare-starter/blob/pr-evidence/v1.1.0/walkthrough.mp4).
+- **Personal onboarding.** The checklist adapts to available methods and workspace roles. Skip, restore or dismiss steps and return to recently updated notes. Existing installations must apply `0004_onboarding_progress.sql` before deploying. It adds an account preference with an empty default.
+- **New projects.** Choose minimal, SaaS or showcase during generation. Set the name, copy and public links in `packages/ui/src/brand/product.json` and check a generated app with `bun run starter:check`. The add-feature skill can build a new resource or replace Notes.
+- **Resumable setup.** Run `bun run setup --local` to get started. Use `--plan`, `--status --json` and `--resume` to inspect and continue setup for a chosen environment.
+- **Release films.** The walkthrough-video skill and film commands support rehearsals, high-resolution takes, captions, camera moves, music, optional narration and render checks.
+
+### Changed
+
+- **Template defaults.** New SaaS and minimal projects keep developer resources out of customer navigation and public builds. The showcase keeps the examples. Leaving the remote authentication secret blank during setup preserves an existing value.
+- **Activity and adoption.** Successful assistant calls record a tool name and client ID in the audit log. Personal activity lists exclude arguments and results. New analytics distinguish connection, tool success, a first workspace action and checklist progress.
+
 ## [1.0.2] - 2026-12-13
 
 ### Fixed
@@ -149,7 +164,8 @@ The first release: a Cloudflare-first SaaS starter with auth, workspaces, billin
 - Pages whose URL carries a token (invitations, password reset, unsubscribe) never load the Web Analytics beacon.
 - Dependency advisories resolved by updates and exact overrides; every remaining accepted advisory has a documented reason.
 
-[Unreleased]: https://github.com/flooper68/cloudflare-starter/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/flooper68/cloudflare-starter/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/flooper68/cloudflare-starter/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/flooper68/cloudflare-starter/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/flooper68/cloudflare-starter/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/flooper68/cloudflare-starter/compare/v0.1.0...v1.0.0

@@ -1,3 +1,4 @@
+import { product } from "@cloudflare-starter/ui/product";
 /**
  * The public docs site (/docs): which repository files it publishes, where their source
  * lives on GitHub, and which docs may stay out of the navigation. Read by the content
@@ -7,7 +8,7 @@
  */
 export const DOCS = {
   /** Site name in the docs header and the page titles. */
-  siteName: "Cloudflare Starter",
+  siteName: product.name,
   /** Where "Edit this page" and links to non-published repository files point. */
   repoUrl: "https://github.com/flooper68/cloudflare-starter",
   /** The branch those links use. */

@@ -12,6 +12,18 @@ Create a new agent-native app called <name> from the template https://github.com
 
 The agent follows the `start-project` skill ([.claude/skills/start-project/SKILL.md](../../.claude/skills/start-project/SKILL.md)): it checks the prerequisites (Bun, the GitHub CLI signed in, Wrangler logged in), creates your repository from the template with `gh`, strips the starter-only parts (`bun run starter:strip`), brands the app, runs the setup scripts (Cloudflare resources, auth and product settings, email, D1, secrets) and makes the first deploy. It asks you only for the decisions it needs (the name, what to keep, the product settings) and, before each one, for every change to your GitHub or Cloudflare account, listing what it will create or change. You type secrets yourself; the agent never sees them.
 
+## Choose a preset
+
+Use the preset closest to the product. Confirm features, data handling and deployed settings with the owner before deployment.
+
+| Preset           | Local defaults                    | Public application                                       |
+| ---------------- | --------------------------------- | -------------------------------------------------------- |
+| `saas` (default) | Multiple workspaces, manual plans | Branded home, sign-in and Files, without developer links |
+| `minimal`        | Personal workspaces, billing off  | The same product pages with a personal workspace         |
+| `showcase`       | Multiple workspaces, manual plans | Starter landing, demos, Tasks, public docs and Storybook |
+
+All presets retain accounts, MCP, the admin portal, Notes, API keys and webhooks. Replace Notes with your first resource when you know what people will use the app for. The showcase keeps the container demo and needs Docker for deployment. No preset carries the starter’s live account settings or automated QA by default. Local preset defaults apply when creating a fresh `.dev.vars`, leaving existing files alone.
+
 ## What the strip removes
 
 The template carries parts that exist only for the starter's public instance at `starter.flooper.me` and its repository. They are listed, with why each exists, in [starter-only.json](../../starter-only.json):
@@ -25,8 +37,8 @@ The template carries parts that exist only for the starter's public instance at 
 | `developer-demos`         | strip   | The Developer demos page and the queue and email demos; the upload demo stays as the file storage UI                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `containers`              | strip   | `apps/container`, its guide and its scripts; the container step of the deploy scripts and the `PI_CONTAINER_SERVICE` binding; the container workflow demo switches to the fake runner                                                                                                                                                                                                                                                                                                                              |
 | `starter-repo`            | strip   | The CI job that tests the strip; prints the repository conventions to adopt or drop (the `pr-evidence` branch, the runner label, the authorship rule)                                                                                                                                                                                                                                                                                                                                                              |
-| `home-page-v2`            | strip   | Nothing automatic: prints the steps to replace the starter's home page (hero, feature map, pillars, What's new) with the product's                                                                                                                                                                                                                                                                                                                                                                                 |
-| `tasks`                   | keep    | The Tasks sample board (`/app/tasks`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `home-page-v2`            | strip   | Uses a neutral landing page and hides the showcase navigation. Production assets exclude the developer docs, Pagefind and Storybook.                                                                                                                                                                                                                                                                                                                                                                               |
+| `tasks`                   | strip   | The Tasks sample board (`/app/tasks`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `notes`                   | keep    | Nothing: Notes is the worked example ([step 7](#7-keep-or-replace-the-placeholders))                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `demo-mode`               | strip   | Demo mode: the notice and banner, the sample workspace seed, the retention jobs and cron entries, its notifications, admin overview and settings, `DEMO_*` and its tests, and the public demo guide                                                                                                                                                                                                                                                                                                                |
 | `container-workflow-demo` | strip   | The container workflow demo: the container-runs feature and its tables (`0000_init` regenerated), its Workflow, page, tRPC procedures and MCP tools, the `PiComputer` port, `CONTAINER_DEMO*`, `RL_CONTAINER_RUN` and its guide                                                                                                                                                                                                                                                                                    |
@@ -65,57 +77,52 @@ The template carries parts that exist only for the starter's public instance at 
 
 ```bash
 bun run starter:strip --list                                   # the components, their status and default
-bun run starter:strip --name "Acme" --repo-url https://github.com/acme/acme   # dry run: what it would change
-bun run starter:strip --name "Acme" --repo-url https://github.com/acme/acme --apply
+bun run starter:strip --preset saas --yes --name "Acme" --repo-url https://github.com/acme/acme   # dry run: what it would change
+bun run starter:strip --preset saas --yes --name "Acme" --repo-url https://github.com/acme/acme --apply
 ```
 
 Without flags it asks about each component (Enter keeps the default). For an agent or a script: `--yes` takes the defaults, `--only <ids>` strips exactly those, `--keep <ids>` keeps some of the defaults. It is a dry run until `--apply`, and it is idempotent: run it again and it finds nothing to do. When a stripped part had tables, it regenerates `packages/features/migrations/0000_init` with `drizzle-kit generate --name init`, as the D1 guide does before a first real deploy. It edits `apps/web/wrangler.jsonc` the way the setup scripts do, keeping every comment, and turns links to the docs and sections it removed into plain text. After `--apply` it runs `bun install`, `lint:fix`, `typecheck` and `lint`, marks the components `stripped` in the manifest, and prints the next steps, including the secrets to delete (it never contacts Cloudflare or GitHub).
 
-Without `--name` and `--repo-url` (and no GitHub `origin` remote to read it from), the renames are left to you and printed. Commit the strip on its own, so the diff of what was removed stays readable.
+Without `--name` the strip uses “My app” until you choose a name. Without `--repo-url` the strip reads the GitHub origin or prints instructions. Commit the strip on its own, so the diff of what was removed stays readable.
 
 ### 3. Brand it
+
+Edit the public name, tagline, description and optional support, privacy, terms and status links in `packages/ui/src/brand/product.json`. Use `{name}` in the tagline to follow a rename. Run `bun run starter:check` to validate the product and `bun run starter:check --production` after choosing a hostname to catch leftover example domains and mismatched routes. The checks run locally. External links are checked for format only.
 
 Give the project its own name, tagline, mark, accent, fonts and radius in `packages/ui/src/brand/`: [how-to-define-branding.md](how-to-define-branding.md). Rename the `cloudflare-starter-*` resources in `apps/web/wrangler.jsonc` (Worker, databases, buckets, queues, datasets) now, before the next step creates them.
 
 ### 4. Set up Cloudflare, auth, email, the database and secrets
 
-Preview each `setup:*` command with `--dry-run` and review the plan. Some scripts only edit local configuration. Others can change your Cloudflare account immediately when you remove `--dry-run`.
+First run `bun run setup --local` and `bun run dev:web`. Confirm that you can sign up locally. No hosting account is needed. Use `bun run setup --local --status --json` to inspect progress. You can stop here and work on your first feature.
 
-1. From the repository root, sign in with `(cd apps/web && bunx wrangler login)`. Run the following setup commands from the root.
-2. Resources per environment, and the project's own rate-limit namespace block: `bun run setup:cloudflare --env all --dry-run`, then without `--dry-run` ([Deploy](../start/deploy.md), [how-to-setup-d1.md](how-to-setup-d1.md), [how-to-configure-abuse-protection.md](../reference/abuse-protection.md#namespace-ids)). Create a Turnstile widget per deployed environment and put its site key in the vars (the script prints how).
-3. Product settings per environment: `bun run setup:auth --env <env>` (sign-in methods, two-factor and passkeys, workspace mode, sign-up, billing, admin portal; a deploy refuses to start until it ran: [how-to-setup-auth.md](how-to-setup-auth.md), [how-to-configure-workspaces.md](how-to-configure-workspaces.md)), `bun run setup:analytics --env <env>`, `bun run setup:storage`.
-4. Email: `bun run setup:email --domain <domain> --from <address> --env <env>` onboards the sender domain and writes `EMAIL_FROM` ([how-to-setup-email.md](how-to-setup-email.md)).
-5. Run `bun run db:migrate:local` for local development. For production, run `(cd apps/web && bunx wrangler d1 migrations apply DB --remote --env production && bun ../../scripts/check-d1-schema.ts production)`. See [D1 setup](how-to-setup-d1.md) for other environments.
-6. Use `bun run setup:secrets` for the local `.dev.vars` file. Set Worker secrets after the first deployment in step 5 below.
-7. Domain: put the production hostname in `routes` of `env.production` (the strip left `app.example.com`) and in `SITE_URL` of `deploy:production` in `apps/web/package.json`.
-8. `bun run doctor` until it is clean.
-
-The agent skills do these steps with you: `setup-d1`, `setup-auth` and `setup-email` in `.claude/skills/`.
+When ready to host, choose the hostname, resource names and sender. Follow [Guided setup](../start/deploy.md#guided-setup-for-a-generated-product) for the custom domain, production `SITE_URL`, Turnstile widget and Wrangler login. Review the [database upgrade notes](how-to-setup-d1.md#changing-the-schema) before applying changes to existing data.
 
 ### 5. First deploy
 
 ```bash
-bun run verify && bun run build
-(cd apps/web && CLOUDFLARE_ENV=production bun run deploy:dry-run)
+bun run setup --env production --plan
+bun run setup --env production
 ```
 
-After the checks pass, review the Worker and bindings in the dry run. Verify the hostname in `apps/web/dist/server/wrangler.json`. Deploy and set the Worker secrets from the repository root. A new Worker may return HTTP 500 until these are set.
+Approve only the operations you reviewed. This interactive path checks your selected account and settings, provisions missing resources, applies migrations and checks the schema. Review the dry build and target before approving publication. The owner sets Worker secrets after the first deployment. A new Worker may return HTTP 500 until these are set.
 
 ```bash
-(cd apps/web && bun run deploy:production) &&
+bun run setup:secrets --env production --dry-run
 bun run setup:secrets --env production
+bun run setup --resume --env production
+bun run test:smoke -- --env production
 ```
 
-Then run the production smoke suite with `bun run test:smoke -- --env production` ([how-to-qa-a-deployment.md](how-to-qa-a-deployment.md)). For deploys from CI, set up the Deploy workflow and its GitHub environments: [how-to-setup-ci.md](../reference/ci.md#deploy-workflow). Make yourself a platform admin with `bun run setup:admin --email <you> --remote --env production`.
+Use [Deploy](../start/deploy.md) for all manual steps and the [CI guide](../reference/ci.md#deploy-workflow) for later releases. If needed, use `bun run setup:admin --email <you> --remote --env production --dry-run` after signing up, then remove `--dry-run` once reviewed.
 
 ### 6. Decide what the starter's pages become
 
-The landing page at `/` still describes the starter: replace it ([how-to-publish-docs-and-landing.md](../reference/docs-site.md#replace-the-landing-page)). The docs at `/docs` now carry your name and repository; keep publishing them for the project's developers, point them at product docs, or remove them (same guide).
+For minimal and SaaS, customize `apps/web/src/components/site/ProductHome.astro`. The built app keeps the developer reference locally and excludes `/docs/`, `/pagefind/` and `/_storybook/` from deployment. The showcase retains the full landing and developer site ([publish docs and landing](../reference/docs-site.md#replace-the-landing-page)).
 
 ### 7. Keep or replace the placeholders
 
 - **Notes** is the worked example: a complete feature with its table, use cases, tRPC procedures, MCP tools, pages and tests. Build the first real feature by copying its shape ([how-to-add-a-feature.md](how-to-add-a-feature.md)), then remove Notes ([Removing Notes from a project](../reference/adding-a-feature.md#removing-notes-from-a-project)).
-- **Tasks** is a sample board with fixed data; strip it when the product has its own pages: `bun run starter:strip --only tasks --apply`.
+- **Tasks** stays with the showcase. Remove the sample board separately with `bun run starter:strip --only tasks --apply`.
 - The example plans, roles and the dashboard's getting-started steps are the starter's: replace them ([how-to-configure-plans-and-billing.md](how-to-configure-plans-and-billing.md), [how-to-configure-workspaces.md](how-to-configure-workspaces.md)).
 - Record the project's performance targets ([performance.md](../architecture/performance.md#targets)) and decide which ADRs it keeps ([decisions/README.md](../decisions/README.md)). From the first real deploy, migrations are additive only.
 

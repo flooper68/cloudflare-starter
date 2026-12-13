@@ -1,3 +1,4 @@
+import { product } from "@cloudflare-starter/ui/product";
 /**
  * Docs search and page metadata on the build as deployed (astro build + astro preview,
  * `bun run build && bun run test:e2e:build`): the Pagefind index exists only in a build,
@@ -54,6 +55,16 @@ test.describe("docs search", () => {
   test("the 404 page offers search too", async ({ page }) => {
     const response = await page.goto("/docs/old-link/");
     expect(response?.status()).toBe(404);
+    if (!product.showcase) {
+      await expect(
+        page.getByRole("button", { name: "Search docs" })
+      ).toHaveCount(0);
+      await expect(page.getByRole("link", { name: "Go home" })).toHaveAttribute(
+        "href",
+        "/"
+      );
+      return;
+    }
     await page.getByRole("button", { name: "Search docs" }).click();
     await page.getByRole("combobox", { name: "Search docs" }).fill("trash");
     await expect(page.getByRole("option").first()).toBeVisible();
@@ -79,7 +90,7 @@ test.describe("page metadata", () => {
   }) => {
     await page.goto("/docs/guides/how-to-setup-d1/");
     await expect(page).toHaveTitle(
-      "How to set up the D1 database · Cloudflare Starter docs"
+      `How to set up the D1 database · ${product.name} docs`
     );
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       "content",

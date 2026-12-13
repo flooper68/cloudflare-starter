@@ -8,6 +8,8 @@ export {
   isNewSignIn,
   newSignInNotification,
   type OtherSession,
+  onboardingMilestones,
+  onboardingPreferenceSchema,
   passwordChangedNotification,
   type SecurityDecision,
   type SecuritySettings,
@@ -26,6 +28,7 @@ export { SecondFactorRequiredError } from "./domain/security-error";
 export { findReferencedAvatarKeys } from "./find-referenced-avatar-keys";
 export { type AccountUser, findUserById } from "./find-user-by-id";
 export { getAccountSettings } from "./get-account-settings";
+export { getOnboarding } from "./get-onboarding";
 export { getSecurityState } from "./get-security-state";
 export { hasAgentGrant } from "./has-agent-grant";
 export { listAccountSessions } from "./list-account-sessions";
@@ -39,4 +42,5 @@ export { removeAccountAvatar } from "./remove-account-avatar";
 export { revokeAccountSession } from "./revoke-account-session";
 export { setAccountAvatar } from "./set-account-avatar";
 export { updateAccountSettings } from "./update-account-settings";
+export { updateOnboarding } from "./update-onboarding";
 export { userSettings } from "./user-settings.schema";

@@ -29,6 +29,7 @@ import {
   type Metrics,
   mutationPolicy,
   type Notify,
+  onboardingMilestones,
   type ProductAnalytics,
   type R2Config,
   type RateLimiter,
@@ -40,6 +41,7 @@ import {
   SecondFactorRequiredError,
   type Tracer,
   type TriedFeature,
+  updateOnboarding,
 } from "@cloudflare-starter/features";
 import { initTRPC, TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -113,6 +115,22 @@ export interface Context {
    * Runs the readiness checks of this deployment now, with the admin detail
    * (server/health.ts): a live check, nothing stored.
    */
+  readonly agentGuide: {
+    experience: (
+      ctx: Context,
+      userId: string,
+      workspaceId?: string
+    ) => Promise<{
+      local: boolean;
+      endpoint: string;
+      activity: { clientId: string; tool: string; at: number; title: string }[];
+      capabilities: { name: string; title: string; kind: string }[];
+    }>;
+    preview: (
+      ctx: Context,
+      workspaceId?: string
+    ) => Promise<{ items: { title: string }[] }>;
+  };
   readonly readiness: () => Promise<HealthResponseBody>;
   /** DEMO_MODE with its retention policy (server/demo.ts). */
   readonly demo: DemoRuntime;
@@ -249,6 +267,14 @@ const limitMutations = t.middleware(async ({ ctx, type, path, next }) => {
 const recordFeatureTrials = t.middleware(async ({ ctx, type, path, next }) => {
   const result = await next();
   if (!result.ok || !ctx.user) return result;
+  const flag = onboardingMilestones[path];
+  if (type === "mutation" && flag && !ctx.session?.impersonatedBy) {
+    try {
+      await updateOnboarding(ctx, ctx.user.id, flag, true);
+    } catch (error) {
+      ctx.logger.warn("onboarding.progress_failed", { error });
+    }
+  }
   const features = new Set<TriedFeature>();
   const feature = type === "mutation" ? FEATURE_TRIAL_PROCEDURES[path] : null;
   if (feature) features.add(feature);

@@ -40,6 +40,12 @@ The settings are not shipped in `apps/web/wrangler.jsonc`: whether an environmen
 
 Locally `.dev.vars` (from `.dev.vars.example`) sets `ANALYTICS=analytics-engine` with a local `ANALYTICS_ID_SECRET` and `WEB_ANALYTICS=none`. Wrangler simulates the dataset: writes are accepted and nothing is stored, so locally you see events only in tests. The API tests pin the same values in `apps/web/test/api-bindings.ts`.
 
+## Agent adoption and onboarding
+
+The connection guide emits `app.agent_guide_opened` and a successful copy emits `app.agent_endpoint_copied`. The existing agents milestone covers consent or first use. Distinguish that from `app.agent_tool_succeeded` and `app.agent_action_succeeded`, once per person for the first successful OAuth tool and the first workspace feature write. These two milestones have no tool arguments or record identifiers. Query them by event name in the product dataset.
+
+The dashboard reports `onboarding.started`, `onboarding.step_completed`, `onboarding.step_skipped`, `onboarding.completed` and `onboarding.dismissed`. Step events carry a fixed step category. A person’s checklist flags persist with their account settings independently of analytics. A skipped step is separate from a completed one.
+
 ## The Event Catalog
 
 Every event is declared once, in the feature that owns it, and registered in one composition root:

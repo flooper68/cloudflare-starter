@@ -1,3 +1,4 @@
+import { product } from "@cloudflare-starter/ui/product";
 import { expect, test } from "./fixtures";
 
 import {
@@ -37,8 +38,7 @@ test.describe("invite a teammate into a workspace", () => {
     await expect(
       page.getByRole("button", { name: `${team} workspace menu` })
     ).toBeVisible();
-
-    {
+    if (product.showcase) {
       const demos = page.getByRole("button", {
         name: "Developer demos",
         exact: true,
@@ -46,7 +46,7 @@ test.describe("invite a teammate into a workspace", () => {
       if ((await demos.getAttribute("aria-expanded")) === "false")
         await demos.click();
       await page.getByRole("link", { name: "Upload", exact: true }).click();
-    }
+    } else await page.getByRole("link", { name: "Files", exact: true }).click();
     await page.locator("#binding-upload-file").setInputFiles({
       name: "shared-plan.txt",
       mimeType: "text/plain",
@@ -138,8 +138,7 @@ test("the invitee signs up from the link, joins and opens the shared file", asyn
   await page.keyboard.press("Escape");
   await expect(palette).toBeHidden();
   await expect(page.getByRole("link", { name: "Admin" })).toHaveCount(0);
-
-  {
+  if (product.showcase) {
     const demos = page.getByRole("button", {
       name: "Developer demos",
       exact: true,
@@ -147,7 +146,7 @@ test("the invitee signs up from the link, joins and opens the shared file", asyn
     if ((await demos.getAttribute("aria-expanded")) === "false")
       await demos.click();
     await page.getByRole("link", { name: "Upload", exact: true }).click();
-  }
+  } else await page.getByRole("link", { name: "Files", exact: true }).click();
   const file = page
     .getByRole("list", { name: "Workspace files" })
     .getByRole("link", { name: "shared-plan.txt" });

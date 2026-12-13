@@ -69,7 +69,7 @@ export const DATA_CATALOG: readonly DataEntity[] = [
   {
     table: "user_settings",
     scope: "user",
-    columns: ["theme", "timezone", "locale", "avatar_key"],
+    columns: ["theme", "timezone", "locale", "avatar_key", "onboarding"],
     userColumn: "user_id",
     erase: "user-cascade",
     reason: "Own preferences and current avatar reference.",

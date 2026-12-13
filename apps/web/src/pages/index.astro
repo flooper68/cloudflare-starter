@@ -10,6 +10,7 @@
  */
 import { getCollection } from "astro:content";
 import { Badge, buttonVariants, cn } from "@cloudflare-starter/ui";
+import { product } from "@cloudflare-starter/ui/product";
 import {
   ArrowRight,
   Bot,
@@ -26,6 +27,7 @@ import VideoPlayer from "@/components/media/VideoPlayer.astro";
 import CopyPrompt from "@/components/site/CopyPrompt.astro";
 import FeatureMap from "@/components/site/FeatureMap.astro";
 import HeroScene from "@/components/site/HeroScene.astro";
+import ProductHome from "@/components/site/ProductHome.astro";
 import SiteFooter from "@/components/site/SiteFooter.astro";
 import SiteHeader from "@/components/site/SiteHeader.astro";
 import { PILLARS, type PillarId, roadmap } from "@/content/features";
@@ -82,6 +84,7 @@ const inlineLink =
   "rounded-sm text-accent-text underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus";
 ---
 
+{!product.showcase ? <ProductHome /> : (
 <PublicLayout title={`${DOCS.siteName}: ${HERO.title}`} description={HERO.description}>
   <SiteHeader slot="header" />
   <main id="main" class="home flex-1">
@@ -120,6 +123,15 @@ const inlineLink =
             <span class="font-mono text-xs tabular-nums text-fg-muted">{formatDuration(tour.duration)}</span>
           </a>
         )}
+        <details class="rounded-lg border border-line bg-surface-raised px-4 py-3 text-sm">
+          <summary class="cursor-pointer rounded-sm font-medium text-accent-text focus-visible:outline-2 focus-visible:outline-focus">How to connect your AI assistant</summary>
+          <ol class="my-3 list-decimal space-y-2 pl-5 text-fg-muted">
+            <li>Sign up and choose <strong>AI Agents</strong> in the sidebar.</li>
+            <li>Select your assistant, copy the MCP URL and approve access.</li>
+            <li>Ask “List my notes” and check your recent activity.</li>
+          </ol>
+          <a class={inlineLink} href="/sign-up?next=%2Fapp%2Fagents%3Fconnect%3Dtrue">Connect an agent in the demo</a>
+        </details>
         <p class="text-xs text-fg-muted">
           {HERO.demoLine}{" "}
           <a class={inlineLink} href={LINKS.signIn}>Sign in</a>
@@ -389,6 +401,7 @@ const inlineLink =
   </main>
   <SiteFooter />
 </PublicLayout>
+)}
 
 <style>
 

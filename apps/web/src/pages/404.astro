@@ -5,6 +5,7 @@
  * the docs search, the usual reason someone lands here being an old docs link.
  */
 import { brand, buttonVariants } from "@cloudflare-starter/ui";
+import { product } from "@cloudflare-starter/ui/product";
 import { BookOpen } from "lucide-react";
 
 import DocsSearch from "@/components/site/DocsSearch.astro";
@@ -29,14 +30,13 @@ export const prerender = true;
         This page doesn't exist
       </h1>
       <p class="text-sm text-fg-muted">
-        The link may be old, or the address mistyped. The docs and the app are one
-        click away.
+        The link may be old, or the address mistyped.
       </p>
       <div class="mt-2 flex flex-wrap justify-center gap-2">
         <a class={buttonVariants({ variant: "primary" })} href="/">Go home</a>
-        <a class={buttonVariants({ variant: "secondary" })} href="/docs/">
+        {product.showcase && <a class={buttonVariants({ variant: "secondary" })} href="/docs/">
           <BookOpen aria-hidden="true" />Read the docs
-        </a>
+        </a>}
       </div>
     </div>
   </main>

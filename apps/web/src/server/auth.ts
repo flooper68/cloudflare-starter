@@ -22,6 +22,7 @@ import {
   systemClock,
   verifyHuman,
 } from "@cloudflare-starter/features";
+import { product } from "@cloudflare-starter/ui/product";
 import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import {
@@ -77,7 +78,7 @@ export const AUTH_BASE_PATH = "/api/auth";
 export const MCP_PATH = "/mcp";
 export const SIGN_IN_PAGE = "/sign-in";
 export const CONSENT_PAGE = "/consent";
-export const APP_NAME = "Cloudflare Starter";
+export const APP_NAME = product.name;
 
 /** The header the browser sends the Turnstile token in (Better Auth's captcha convention). */
 export const HUMAN_CHECK_HEADER = "x-captcha-response";

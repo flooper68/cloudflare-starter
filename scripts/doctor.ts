@@ -302,12 +302,27 @@ if (!existsSync(DEV_VARS)) {
   checkSecurity("local", Object.fromEntries(vars));
 }
 
+// setup has already checked migration history and schema using SELECT.
+if (
+  process.argv.includes("--local") &&
+  process.argv.includes("--settings-only")
+)
+  process.exit(errors ? 1 : 0);
 const migrations = wrangler(["d1", "migrations", "list", "DB", "--local"]);
 if (!migrations.ok)
   error(`local D1 check failed: ${migrations.stderr.trim().split("\n")[0]}`);
 else if (/No migrations to apply/i.test(migrations.stdout))
   ok("local D1 migrations applied");
 else error("local D1 has pending migrations: bun run db:migrate:local");
+
+if (process.argv.includes("--local")) {
+  console.log(
+    errors
+      ? `\n${errors} local problem(s) to fix.`
+      : "\nLocal settings verified."
+  );
+  process.exit(errors ? 1 : 0);
+}
 
 console.log("\nDeploy config (apps/web/wrangler.jsonc)");
 const config = readWranglerConfig();

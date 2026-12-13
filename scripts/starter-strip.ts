@@ -1,6 +1,6 @@
 /**
  * `bun run starter:strip [--apply] [--yes] [--only <ids>] [--keep <ids>] [--name <name>]
- * [--repo-url <url>] [--list] [--skip-checks]`
+ * [--preset saas|minimal|showcase] [--repo-url <url>] [--list] [--skip-checks]`
  *
  * Removes the parts of the starter that exist only for its own public instance (its QA
  * automation, demos, marketing, production config, ...), as listed in starter-only.json.
@@ -10,11 +10,17 @@
  * Never contacts Cloudflare or GitHub; secrets to delete are printed as commands.
  * docs/guides/how-to-start-a-project.md
  */
+
 import { spawnSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
-
+import { defineProduct, product } from "../packages/ui/src/brand/product";
 import { ask, ROOT } from "./lib";
+import {
+  presetManifest,
+  projectPreset,
+  validProjectName,
+} from "./product-presets";
 import {
   type Action,
   type Component,
@@ -33,6 +39,7 @@ const { values } = parseArgs({
   options: {
     apply: { type: "boolean", default: false },
     yes: { type: "boolean", short: "y", default: false },
+    preset: { type: "string" },
     only: { type: "string" },
     keep: { type: "string" },
     name: { type: "string" },
@@ -51,7 +58,16 @@ const ids = (value: string | undefined) =>
     .map((id) => id.trim())
     .filter(Boolean) ?? [];
 
-const manifest = readManifest(root);
+const initial = readManifest(root);
+const generated = initial.components.some(
+  (c) => c.id === "brand-name" && c.status === "stripped"
+);
+const preset = projectPreset(
+  values.preset ?? (generated ? product.preset : undefined),
+  product.preset
+);
+const defaults = defineProduct({ ...product, preset }).defaults;
+const manifest = presetManifest(initial, preset);
 const problems = validateManifest(manifest);
 if (problems.length) {
   console.error(`starter-only.json is not valid:\n- ${problems.join("\n- ")}`);
@@ -108,7 +124,9 @@ if (interactive) {
   selected = chosen;
 }
 
-const params: { name?: string; repoUrl?: string } = {
+const params = {
+  preset,
+  ...defaults,
   name: values.name,
   repoUrl: values["repo-url"] ?? originUrl(),
 };
@@ -127,9 +145,25 @@ if (interactive && needs("repoUrl") && !params.repoUrl)
       "Repository URL, https://github.com/<owner>/<repo> (Enter skips) > "
     )) || undefined;
 
+if (params.name && !validProjectName(params.name)) {
+  console.error(
+    "Use a product name up to 63 characters, starting with a letter or number and containing letters, numbers, spaces or simple punctuation."
+  );
+  process.exit(1);
+}
+if (
+  !params.name &&
+  selected.some(
+    (component) =>
+      component.id === "brand-name" && component.status === "active"
+  )
+)
+  params.name = "My app";
 const plans: { component: Component; actions: Action[]; skipped: string[] }[] =
   [];
 for (const component of selected) {
+  // A later strip must preserve the owner's edits, including product copy.
+  if (component.status === "stripped") continue;
   if (component.status === "pending") {
     console.log(
       `- ${component.id}: pending (${component.pending}); not on main yet, nothing to strip`
@@ -210,7 +244,7 @@ function printNextSteps() {
   console.log("\nNext steps (docs/guides/how-to-start-a-project.md):");
   for (const step of [
     ...steps,
-    "Run the setup scripts: bun run setup:cloudflare, setup:auth, setup:email, setup:secrets, then bun run doctor.",
+    "Run bun run starter:check and bun run setup --local. Preview deployment with bun run setup --plan --env production.",
     "Run bun run verify && bun run build, and commit the strip on its own.",
   ])
     console.log(`- ${step}`);

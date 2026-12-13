@@ -1,0 +1,17 @@
+---
+import { product } from "@cloudflare-starter/ui/product";
+
+const { support, privacy, terms, status } = product.links;
+const links = [
+  ["Support", support],
+  ["Privacy", privacy],
+  ["Terms", terms],
+  ["Status", status],
+].filter(([, href]) => Boolean(href));
+---
+<footer class="border-t border-line text-sm text-fg-muted">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-5 px-5 py-6">
+    <span class="mr-auto">{product.name}</span>
+    {links.map(([label, href]) => <a class="text-accent-text hover:underline" href={href}>{label}</a>)}
+  </div>
+</footer>

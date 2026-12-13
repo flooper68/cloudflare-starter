@@ -7,6 +7,7 @@ import {
   Input,
   Label,
 } from "@cloudflare-starter/ui";
+import { product } from "@cloudflare-starter/ui/product";
 import { useState } from "react";
 import { BillingLimitPrompt } from "@/components/app/billing/BillingLimitPrompt";
 import { useWorkspace } from "@/components/shared/spa/workspace-context";
@@ -97,10 +98,13 @@ export function BindingUploadDemo({
   return (
     <Card className="space-y-5">
       <div className="space-y-2">
-        <CardTitle>Through the Worker (binding)</CardTitle>
+        <CardTitle>
+          {product.showcase ? "Through the Worker (binding)" : "Upload a file"}
+        </CardTitle>
         <CardDescription>
-          The Worker stores the file in R2 and checks membership on every
-          download. You can try this locally without R2 credentials.
+          {product.showcase
+            ? "The Worker stores the file in R2 and checks membership on every download. You can try this locally without R2 credentials."
+            : "Share a file with your workspace."}
         </CardDescription>
       </div>
 

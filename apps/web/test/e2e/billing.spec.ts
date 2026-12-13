@@ -1,3 +1,4 @@
+import { product } from "@cloudflare-starter/ui/product";
 import { expect, type Page, test } from "./fixtures";
 
 import { open, readAdminAccounts, sharedSession, signIn } from "./helpers";
@@ -61,9 +62,7 @@ test("a storage limit shows the upgrade prompt; the admin raises it and the uplo
   ).toBeVisible();
   await expect(admin.getByText("Manual billing")).toBeVisible();
   await setStorageOverride(admin, "0", "E2E: a small test plan");
-
-  // The owner's upload is refused: the prompt says what happened and whom to ask.
-  {
+  if (product.showcase) {
     const demos = owner.getByRole("button", {
       name: "Developer demos",
       exact: true,
@@ -71,7 +70,7 @@ test("a storage limit shows the upgrade prompt; the admin raises it and the uplo
     if ((await demos.getAttribute("aria-expanded")) === "false")
       await demos.click();
     await owner.getByRole("link", { name: "Upload", exact: true }).click();
-  }
+  } else await owner.getByRole("link", { name: "Files", exact: true }).click();
   await upload(owner);
   await expect(
     owner.getByText("You've reached the storage limit")
@@ -87,9 +86,7 @@ test("a storage limit shows the upgrade prompt; the admin raises it and the uplo
   // The admin raises the limit (the server records it in the audit log).
   await setStorageOverride(admin, "10", "E2E: raised after the owner asked");
   await expect(admin.getByText("10 MB", { exact: true })).toBeVisible();
-
-  // The same upload now succeeds.
-  {
+  if (product.showcase) {
     const demos = owner.getByRole("button", {
       name: "Developer demos",
       exact: true,
@@ -97,7 +94,7 @@ test("a storage limit shows the upgrade prompt; the admin raises it and the uplo
     if ((await demos.getAttribute("aria-expanded")) === "false")
       await demos.click();
     await owner.getByRole("link", { name: "Upload", exact: true }).click();
-  }
+  } else await owner.getByRole("link", { name: "Files", exact: true }).click();
   await upload(owner);
   await expect(owner.getByText(/Status: Stored as /)).toBeVisible();
   await expect(owner.getByText("You've reached the storage limit")).toHaveCount(

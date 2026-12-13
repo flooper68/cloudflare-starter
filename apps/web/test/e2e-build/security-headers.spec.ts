@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { product } from "@cloudflare-starter/ui/product";
 
 import {
   NON_HTML_CSP,
@@ -160,17 +161,18 @@ test("the app cannot be framed by another origin", async ({ page }) => {
   }
 });
 
-test("Storybook renders under its own policy", async ({ page }) => {
-  const response = await page.request.get("/_storybook/");
-  expect(response.ok()).toBe(true);
-  const policy = response.headers()["content-security-policy"] ?? "";
-  expect(policy).toContain("frame-ancestors 'self'");
-  expect(policy).toContain("object-src 'none'");
-  expect(response.headers()["x-frame-options"]).toBe("SAMEORIGIN");
-  await page.goto("/_storybook/?path=/story/actions-button--playground");
-  const preview = page.frameLocator("#storybook-preview-iframe");
-  await expect(preview.getByRole("button").first()).toBeVisible();
-});
+if (product.showcase)
+  test("Storybook renders under its own policy", async ({ page }) => {
+    const response = await page.request.get("/_storybook/");
+    expect(response.ok()).toBe(true);
+    const policy = response.headers()["content-security-policy"] ?? "";
+    expect(policy).toContain("frame-ancestors 'self'");
+    expect(policy).toContain("object-src 'none'");
+    expect(response.headers()["x-frame-options"]).toBe("SAMEORIGIN");
+    await page.goto("/_storybook/?path=/story/actions-button--playground");
+    const preview = page.frameLocator("#storybook-preview-iframe");
+    await expect(preview.getByRole("button").first()).toBeVisible();
+  });
 
 test("static assets, API and health answers carry the headers", async ({
   request,
@@ -201,11 +203,23 @@ test("every HTML response says no-transform; other responses keep their Cache-Co
   const html: readonly (readonly [string, number, string])[] = [
     // Prerendered pages and Storybook (public/_headers): the assets' caching, plus no-transform.
     ["/", 200, `${revalidate}, no-transform`],
-    ["/docs/", 200, `${revalidate}, no-transform`],
-    ["/docs/changelog/", 200, `${revalidate}, no-transform`],
+    ["/docs/", product.showcase ? 200 : 404, `${revalidate}, no-transform`],
+    [
+      "/docs/changelog/",
+      product.showcase ? 200 : 404,
+      `${revalidate}, no-transform`,
+    ],
     ["/no-such-page", 404, `${revalidate}, no-transform`],
-    ["/_storybook/", 200, `${revalidate}, no-transform`],
-    ["/_storybook/iframe", 200, `${revalidate}, no-transform`],
+    [
+      "/_storybook/",
+      product.showcase ? 200 : 404,
+      `${revalidate}, no-transform`,
+    ],
+    [
+      "/_storybook/iframe",
+      product.showcase ? 200 : 404,
+      `${revalidate}, no-transform`,
+    ],
     // Rendered per request (the middleware): no-transform alone, never public.
     ["/sign-in", 200, "no-transform"],
     ["/forgot-password", 200, "no-transform"],

@@ -1,3 +1,4 @@
+import { product } from "@cloudflare-starter/ui/product";
 /** Better Auth 1.7.14 adapter: policies and assurance run at the verified endpoint boundary. */
 
 import { passkey } from "@better-auth/passkey";
@@ -74,7 +75,7 @@ export function securityError(
 export function securityPlugins(env: AppEnv, settings: SecuritySettings) {
   const config = buildRequiredConfig(env);
   const factors = twoFactor({
-    issuer: "Cloudflare Starter",
+    issuer: product.name,
     allowPasswordless: true,
     trustDeviceMaxAge: settings.trustedDeviceDays * 86_400,
     accountLockout: {
@@ -133,7 +134,7 @@ export function securityPlugins(env: AppEnv, settings: SecuritySettings) {
   };
   const keys = passkey({
     rpID: new URL(config.APP_URL).hostname,
-    rpName: "Cloudflare Starter",
+    rpName: product.name,
     origin: config.APP_URL,
   });
   return { factors: guardedFactors, keys };

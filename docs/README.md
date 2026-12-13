@@ -21,6 +21,10 @@ Create a new agent-native app called <name> from the template https://github.com
 
 :::
 
+## Connect an assistant
+
+Choose **Connect AI agent** on the dashboard or **AI Agents** in the sidebar. Copy the connector URL for your client, approve access and try a suggested action. Review the result in [Recent activity](features/agents.md). Local development includes a read-only tool preview.
+
 ## Connect a script and send feedback
 
 Choose **New note** on the dashboard. If you own the workspace, use **Connections** on the dashboard to create a [workspace API key](guides/how-to-use-api-keys.md) for a script or subscribe to note updates with [outgoing webhooks](features/webhooks.md). Edit the note, then check **Recent deliveries**. The public demo uses a simulator.

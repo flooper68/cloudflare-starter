@@ -1,10 +1,15 @@
 import {
+  agentActionSucceededEvent,
+  agentToolSucceededEvent,
   findUserById,
   getSecurityState,
   hasAgentGrant,
   type RateLimitedError,
   type RequestContext,
+  reachMilestoneOnce,
+  recordAuditEvent,
   systemClock,
+  trackEvent,
 } from "@cloudflare-starter/features";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { createLocalJWKSet, type JWTPayload, jwtVerify } from "jose";
@@ -215,7 +220,29 @@ async function serveMcp(
   }
 ) {
   const handler = createMcpHandler(
-    () => buildMcpServer(callerInSpan(context), context),
+    () =>
+      buildMcpServer(callerInSpan(context), {
+        ...context,
+        completed: async (tool, businessAction) => {
+          const { agentClientId: clientId, user, requestContext } = context;
+          if (!clientId || !user || context.apiKey) return;
+          await recordAuditEvent(context, requestContext, {
+            action: "mcp.tool.completed",
+            target: { type: "user", id: user.id },
+            actor: { kind: "user", userId: user.id },
+            metadata: { clientId, tool },
+          });
+          if (await reachMilestoneOnce(context, user.id, "agent_tool")) {
+            trackEvent(context, requestContext, agentToolSucceededEvent, {});
+          }
+          if (
+            businessAction &&
+            (await reachMilestoneOnce(context, user.id, "agent_action"))
+          ) {
+            trackEvent(context, requestContext, agentActionSucceededEvent, {});
+          }
+        },
+      }),
     {
       // Protocol-level failures (malformed JSON-RPC, transport); tool errors are results.
       onerror: (error) => context.logger.error("mcp.error", { error }),

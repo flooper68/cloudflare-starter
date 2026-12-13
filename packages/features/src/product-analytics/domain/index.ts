@@ -1,8 +1,17 @@
 export {
+  agentActionSucceededEvent,
+  agentEndpointCopiedEvent,
+  agentGuideOpenedEvent,
+  agentToolSucceededEvent,
   COMMAND_PALETTE_ITEM_KINDS,
   COMMAND_PALETTE_SOURCES,
   commandPaletteItemSelectedEvent,
   commandPaletteOpenedEvent,
+  onboardingCompletedEvent,
+  onboardingDismissedEvent,
+  onboardingStartedEvent,
+  onboardingStepCompletedEvent,
+  onboardingStepSkippedEvent,
   pageViewedEvent,
 } from "./analytics-events";
 export {

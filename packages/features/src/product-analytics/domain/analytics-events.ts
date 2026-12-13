@@ -58,3 +58,77 @@ export const commandPaletteItemSelectedEvent = defineEvent(
     description: "A command palette item was picked (its kind only)",
   }
 );
+
+export const agentGuideOpenedEvent = defineEvent(
+  "app.agent_guide_opened",
+  { strings: [], numbers: [] },
+  z.object({}).strict(),
+  { client: true, description: "A person opened the agent connection guide" }
+);
+
+export const agentEndpointCopiedEvent = defineEvent(
+  "app.agent_endpoint_copied",
+  { strings: [], numbers: [] },
+  z.object({}).strict(),
+  { client: true, description: "A person copied the connector address" }
+);
+
+export const agentToolSucceededEvent = defineEvent(
+  "app.agent_tool_succeeded",
+  { strings: [], numbers: [] },
+  z.object({}).strict(),
+  { client: false, description: "First successful OAuth tool call" }
+);
+
+export const agentActionSucceededEvent = defineEvent(
+  "app.agent_action_succeeded",
+  { strings: [], numbers: [] },
+  z.object({}).strict(),
+  {
+    client: false,
+    description: "First successful agent write to a workspace feature",
+  }
+);
+
+export const onboardingStartedEvent = defineEvent(
+  "onboarding.started",
+  { strings: [], numbers: [] },
+  z.object({}).strict(),
+  { client: true, description: "The checklist appeared" }
+);
+
+export const onboardingStepCompletedEvent = defineEvent(
+  "onboarding.step_completed",
+  { strings: ["step"], numbers: [] },
+  z
+    .object({
+      step: z.enum(["verify-email", "two-factor", "agent", "invite", "note"]),
+    })
+    .strict(),
+  { client: true, description: "A setup step was completed" }
+);
+
+export const onboardingStepSkippedEvent = defineEvent(
+  "onboarding.step_skipped",
+  { strings: ["step"], numbers: [] },
+  z
+    .object({
+      step: z.enum(["verify-email", "two-factor", "agent", "invite", "note"]),
+    })
+    .strict(),
+  { client: true, description: "A setup step was skipped" }
+);
+
+export const onboardingCompletedEvent = defineEvent(
+  "onboarding.completed",
+  { strings: [], numbers: [] },
+  z.object({}).strict(),
+  { client: true, description: "All applicable steps were completed" }
+);
+
+export const onboardingDismissedEvent = defineEvent(
+  "onboarding.dismissed",
+  { strings: [], numbers: [] },
+  z.object({}).strict(),
+  { client: true, description: "The checklist was dismissed" }
+);

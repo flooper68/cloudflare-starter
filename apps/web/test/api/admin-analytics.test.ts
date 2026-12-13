@@ -16,6 +16,8 @@ import type { AppEnv } from "@/server/env";
 import { ANALYTICS_FIXTURE } from "../analytics-fixture";
 import { callerFor, env, signUp, type TestUser } from "./helpers";
 
+import { connectAgent, mcpRequest, rpcBody } from "./oauth";
+
 const points: AnalyticsEngineDataPoint[] = [];
 
 beforeAll(() => {
@@ -149,4 +151,34 @@ describe("the funnel's feature tries", () => {
     await callerFor(qa).notes.create({ title: "QA note", body: "" });
     expect(points).toEqual([]);
   });
+});
+
+it("distinguishes consent, first successful call and first workspace mutation", async () => {
+  const ada = await signUp("First action", "first-action@example.test");
+  const agent = await connectAgent(env, ada);
+  const run = async (name: string, args = {}) =>
+    rpcBody(
+      await mcpRequest(env, agent.access_token, {
+        method: "tools/call",
+        params: { name, arguments: args },
+      })
+    );
+  const milestones = () =>
+    points
+      .map((p) => String(p.blobs?.[0]))
+      .filter(
+        (n) =>
+          n === "app.agent_tool_succeeded" || n === "app.agent_action_succeeded"
+      );
+  expect(milestones()).toEqual([]);
+  await run("create_note", { title: "" });
+  expect(milestones()).toEqual([]);
+  await run("list_notes");
+  expect(milestones()).toEqual(["app.agent_tool_succeeded"]);
+  await run("create_note", { title: "First" });
+  await run("create_note", { title: "Second" });
+  expect(milestones()).toEqual([
+    "app.agent_tool_succeeded",
+    "app.agent_action_succeeded",
+  ]);
 });

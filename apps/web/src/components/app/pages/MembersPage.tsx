@@ -10,14 +10,13 @@ import {
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Users } from "lucide-react";
 import { useEffect, useState } from "react";
-
 import { BillingLimitPrompt } from "@/components/app/billing/BillingLimitPrompt";
-
 import { useAuth } from "@/components/shared/spa/auth-context";
 import { useWorkspace } from "@/components/shared/spa/workspace-context";
 import { type LimitRefusal, limitRefusalOf } from "@/lib/billing-prompts";
 import { trpc } from "@/lib/trpc/client";
 import { useAsync } from "@/lib/use-async";
+import { TryWithAI } from "../agents/Prompts";
 
 /** Placeholder roles, as in packages/features/src/workspaces/domain/permissions.ts. */
 const ROLES = [
@@ -82,38 +81,41 @@ export function MembersPage() {
             change roles and remove members.
           </p>
         </div>
-        {canManage ? (
-          <InviteDialog
-            key={inviteRequests}
-            defaultOpen={inviteRequests > 0}
-            roles={ROLES}
-            defaultRole="member"
-            workspaceName={active?.name}
-            onInvite={async ({ email, role }) => {
-              let sent: Awaited<
-                ReturnType<typeof trpc.workspace.invitations.create.mutate>
-              >;
-              try {
-                sent = await trpc.workspace.invitations.create.mutate({
-                  workspaceId,
-                  email,
-                  role: role as "owner" | "member",
-                });
-              } catch (error) {
-                const refusal = limitRefusalOf(error);
-                if (!refusal) throw error;
-                setSeatRefusal(refusal);
-                return;
-              }
-              toast.success(
-                sent.delivered
-                  ? `Invitation sent to ${sent.email}`
-                  : `Invitation for ${sent.email} created; the link is in the server log`
-              );
-              await data.refetch();
-            }}
-          />
-        ) : null}
+        <div className="flex flex-wrap items-center gap-2">
+          <TryWithAI feature="members" />
+          {canManage ? (
+            <InviteDialog
+              key={inviteRequests}
+              defaultOpen={inviteRequests > 0}
+              roles={ROLES}
+              defaultRole="member"
+              workspaceName={active?.name}
+              onInvite={async ({ email, role }) => {
+                let sent: Awaited<
+                  ReturnType<typeof trpc.workspace.invitations.create.mutate>
+                >;
+                try {
+                  sent = await trpc.workspace.invitations.create.mutate({
+                    workspaceId,
+                    email,
+                    role: role as "owner" | "member",
+                  });
+                } catch (error) {
+                  const refusal = limitRefusalOf(error);
+                  if (!refusal) throw error;
+                  setSeatRefusal(refusal);
+                  return;
+                }
+                toast.success(
+                  sent.delivered
+                    ? `Invitation sent to ${sent.email}`
+                    : `Invitation for ${sent.email} created; the link is in the server log`
+                );
+                await data.refetch();
+              }}
+            />
+          ) : null}
+        </div>
       </div>
       {seatRefusal ? (
         <BillingLimitPrompt

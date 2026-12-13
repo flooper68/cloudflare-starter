@@ -5,6 +5,7 @@
  * the scripted checklist, docs/guides/how-to-qa-a-deployment.md.
  */
 import AxeBuilder from "@axe-core/playwright";
+import { product } from "@cloudflare-starter/ui/product";
 
 import { expect, hydrated, test } from "./fixtures";
 
@@ -17,6 +18,19 @@ test.describe("public pages", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const header = page.getByRole("banner");
     await expect(header.getByRole("link", { name: "Sign in" })).toBeVisible();
+    if (!product.showcase) {
+      await expect(
+        header.getByRole("link", { name: product.name, exact: true })
+      ).toHaveAttribute("href", "/");
+      await expect(
+        page
+          .getByRole("main")
+          .locator('a[href="/sign-in"], a[href="/sign-up"]')
+          .first()
+      ).toBeVisible();
+      await expect(page.getByText("Try the demo")).toHaveCount(0);
+      return;
+    }
     await expect(
       header.getByRole("link", { name: "Try the demo" })
     ).toHaveAttribute("href", "/sign-up");
@@ -112,12 +126,26 @@ test.describe("signed-out access", () => {
 });
 
 test.describe("HTTP endpoints", () => {
-  test("/_storybook/ answers 200", smoke, async ({ request }) => {
-    const response = await request.get("/_storybook/");
-    expect(response.status()).toBe(200);
-    expect(response.headers()["content-type"]).toContain("text/html");
-  });
-
+  if (product.showcase)
+    test("/_storybook/ answers 200", smoke, async ({ request }) => {
+      const response = await request.get("/_storybook/");
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toContain("text/html");
+    });
+  else
+    for (const path of [
+      "/_storybook/",
+      "/docs/",
+      "/docs/changelog/",
+      "/pagefind/pagefind.js",
+    ])
+      test(
+        `generated deployment excludes ${path}`,
+        smoke,
+        async ({ request }) => {
+          expect((await request.get(path)).status()).toBe(404);
+        }
+      );
   test("/api/hello answers 200", smoke, async ({ request }) => {
     const response = await request.get("/api/hello");
     expect(response.status()).toBe(200);
@@ -193,8 +221,7 @@ const BEACON_SCRIPT = /<script\b[^>]*\bsrc=["']?[^"'\s>]*cloudflareinsights/gi;
 test.describe("edge-injected Web Analytics", () => {
   for (const path of [
     "/",
-    "/docs/",
-    "/docs/changelog/",
+    ...(product.showcase ? ["/docs/", "/docs/changelog/"] : []),
     "/no-such-page",
     "/sign-in",
     "/sign-up",
@@ -248,61 +275,69 @@ test.describe("edge-injected Web Analytics", () => {
 });
 
 test.describe("docs", () => {
-  test(
-    "/docs/ renders the index with its navigation",
-    smoke,
-    async ({ page }) => {
-      const response = await page.goto("/docs/");
-      expect(response?.status()).toBe(200);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        "What do you want to do?"
-      );
+  if (product.showcase) {
+    test(
+      "/docs/ renders the index with its navigation",
+      smoke,
+      async ({ page }) => {
+        const response = await page.goto("/docs/");
+        expect(response?.status()).toBe(200);
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+          "What do you want to do?"
+        );
+        await expect(
+          page
+            .getByRole("navigation", { name: "Docs", exact: true })
+            .getByRole("link", { name: "Set up the D1 database" })
+        ).toBeVisible();
+      }
+    );
+
+    test(
+      "/docs/changelog/ renders the release notes",
+      smoke,
+      async ({ page }) => {
+        const response = await page.goto("/docs/changelog/");
+        expect(response?.status()).toBe(200);
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+          "Changelog"
+        );
+        await expect(
+          page.getByRole("heading", { level: 2, name: "Unreleased" })
+        ).toBeVisible();
+        await expect(page.locator("time[datetime]").first()).toBeVisible();
+      }
+    );
+
+    for (const { path, heading } of [
+      { path: "/docs/start/run-locally/", heading: "Run it locally" },
+      { path: "/docs/start/deploy/", heading: "Deploy" },
+      { path: "/docs/start/what-it-costs/", heading: "What it costs" },
+      { path: "/docs/reference/settings/", heading: "Settings" },
+      { path: "/docs/reference/agent-tools/", heading: "Agent tools" },
+    ])
+      test(`${path} renders`, smoke, async ({ page }) => {
+        const response = await page.goto(path);
+        expect(response?.status()).toBe(200);
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+          heading
+        );
+      });
+
+    test("search finds a page", smoke, async ({ page }) => {
+      await page.goto("/docs/");
+      await page.getByRole("button", { name: "Search docs" }).click();
+      await page
+        .getByRole("combobox", { name: "Search docs" })
+        .fill("workspace");
       await expect(
         page
-          .getByRole("navigation", { name: "Docs", exact: true })
-          .getByRole("link", { name: "Set up the D1 database" })
+          .getByRole("listbox", { name: "Results" })
+          .getByRole("option")
+          .first()
       ).toBeVisible();
-    }
-  );
-
-  test(
-    "/docs/changelog/ renders the release notes",
-    smoke,
-    async ({ page }) => {
-      const response = await page.goto("/docs/changelog/");
-      expect(response?.status()).toBe(200);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        "Changelog"
-      );
-      await expect(
-        page.getByRole("heading", { level: 2, name: "Unreleased" })
-      ).toBeVisible();
-      await expect(page.locator("time[datetime]").first()).toBeVisible();
-    }
-  );
-
-  for (const { path, heading } of [
-    { path: "/docs/start/run-locally/", heading: "Run it locally" },
-    { path: "/docs/start/deploy/", heading: "Deploy" },
-    { path: "/docs/start/what-it-costs/", heading: "What it costs" },
-    { path: "/docs/reference/settings/", heading: "Settings" },
-    { path: "/docs/reference/agent-tools/", heading: "Agent tools" },
-  ])
-    test(`${path} renders`, smoke, async ({ page }) => {
-      const response = await page.goto(path);
-      expect(response?.status()).toBe(200);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
     });
-
-  test("search finds a page", smoke, async ({ page }) => {
-    await page.goto("/docs/");
-    await page.getByRole("button", { name: "Search docs" }).click();
-    await page.getByRole("combobox", { name: "Search docs" }).fill("workspace");
-    await expect(
-      page.getByRole("listbox", { name: "Results" }).getByRole("option").first()
-    ).toBeVisible();
-  });
-
+  }
   test("robots.txt answers with crawler rules", smoke, async ({ request }) => {
     const response = await request.get("/robots.txt");
     expect(response.status()).toBe(200);
@@ -323,8 +358,7 @@ test.describe("accessibility", () => {
   for (const colorScheme of ["dark", "light"] as const) {
     for (const path of [
       "/",
-      "/docs/",
-      "/docs/changelog/",
+      ...(product.showcase ? ["/docs/", "/docs/changelog/"] : []),
       "/sign-in",
       "/sign-up",
       "/forgot-password",

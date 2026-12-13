@@ -1,3 +1,4 @@
+import { product } from "@cloudflare-starter/ui/product";
 import { expect, test } from "./fixtures";
 import { open, sharedSession } from "./helpers";
 
@@ -9,13 +10,22 @@ test("the dashboard guides people to work and separates the demos", async ({
   await open(page, "/app/dashboard");
   const navigation = page.getByRole("navigation", { name: "Main" });
   const demo = navigation.getByRole("button", { name: "Developer demos" });
-  await expect(demo).toHaveAttribute("aria-expanded", "true");
-  await expect(navigation.getByRole("link", { name: "Upload" })).toBeVisible();
-  await demo.click();
-  await expect(demo).toHaveAttribute("aria-expanded", "false");
-  await expect(navigation.getByRole("link", { name: "Upload" })).toBeHidden();
-  await demo.click();
-  await expect(navigation.getByRole("link", { name: "Upload" })).toBeVisible();
+  if (product.showcase) {
+    await expect(demo).toHaveAttribute("aria-expanded", "true");
+    await expect(
+      navigation.getByRole("link", { name: "Upload" })
+    ).toBeVisible();
+    await demo.click();
+    await expect(demo).toHaveAttribute("aria-expanded", "false");
+    await expect(navigation.getByRole("link", { name: "Upload" })).toBeHidden();
+    await demo.click();
+    await expect(
+      navigation.getByRole("link", { name: "Upload" })
+    ).toBeVisible();
+  } else {
+    await expect(demo).toHaveCount(0);
+    await expect(navigation.getByRole("link", { name: "Files" })).toBeVisible();
+  }
   await expect(
     page.getByRole("heading", { name: "Explore your workspace" })
   ).toBeVisible();
@@ -38,7 +48,10 @@ test("the same mobile drawer opens and switches settings sections", async ({
   const drawer = page.getByRole("dialog", { name: "Navigation" });
   await toggle.click();
   await expect(
-    drawer.getByRole("link", { name: "Upload", exact: true })
+    drawer.getByRole("link", {
+      name: product.showcase ? "Upload" : "Files",
+      exact: true,
+    })
   ).toBeInViewport();
   await expect(
     drawer.getByRole("link", { name: "Settings", exact: true })

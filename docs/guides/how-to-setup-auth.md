@@ -23,7 +23,7 @@ plus Google sign-in, with email verification on. Show me the dry run first.
 :::
 
 :::byhand
-1. `bun run setup:secrets --env <env>` sets `BETTER_AUTH_SECRET` (32+ characters; an empty answer generates one) and, for Google, the client id and secret. Locally, drop `--env`.
+1. `bun run setup:secrets --env <env>` sets `BETTER_AUTH_SECRET` (32+ characters, Enter keeps an existing value or generates one if missing) and, for Google, the client id and secret. Locally, drop `--env`.
 2. `bun run setup:auth --env <env>` writes the sign-in choices into `apps/web/wrangler.jsonc`.
 3. `bun run doctor`, then deploy.
    :::

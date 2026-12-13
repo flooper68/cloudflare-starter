@@ -1,3 +1,4 @@
+import { product } from "@cloudflare-starter/ui/product";
 import { describe, expect, it } from "vitest";
 
 import { callerFor, env, envWith, signUp } from "./helpers";
@@ -50,7 +51,7 @@ describe("workspace modes", () => {
     const founderList = await callerFor(founder, env).workspace.list();
     expect(earlyList.activeWorkspaceId).toBe(founderList.activeWorkspaceId);
     expect(earlyList.items).toMatchObject([
-      { kind: "shared", name: "Cloudflare Starter", role: "member" },
+      { kind: "shared", name: product.name, role: "member" },
     ]);
     expect(founderList.items).toMatchObject([{ role: "owner" }]);
 

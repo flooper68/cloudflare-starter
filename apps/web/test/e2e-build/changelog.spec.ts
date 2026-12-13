@@ -1,3 +1,4 @@
+import { product } from "@cloudflare-starter/ui/product";
 /**
  * The release notes at /docs/changelog/ as built: rendered from CHANGELOG.md under the
  * prerendered page policy (any CSP violation fails, ../e2e/fixtures.ts), axe in both
@@ -111,6 +112,10 @@ test("the Atom feed lists the released versions", async ({ request }) => {
 
 test("the landing page links to the changelog", async ({ page }) => {
   await page.goto("/");
+  if (!product.showcase) {
+    await expect(page.locator('a[href="/docs/changelog/"]')).toHaveCount(0);
+    return;
+  }
   await expect(
     page.getByRole("banner").getByRole("link", { name: "Changelog" })
   ).toHaveAttribute("href", "/docs/changelog/");

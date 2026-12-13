@@ -4,6 +4,7 @@
  * with inline diagrams, the open video lightbox, and the open search dialog with results.
  */
 import AxeBuilder from "@axe-core/playwright";
+import { product } from "@cloudflare-starter/ui/product";
 import { expect, type Page, test } from "../e2e/fixtures";
 
 async function violations(page: Page): Promise<string[]> {
@@ -20,12 +21,16 @@ for (const colorScheme of ["dark", "light"] as const) {
 
     for (const path of [
       "/",
-      "/docs/",
-      "/docs/guides/how-to-configure-workspaces/",
-      "/docs/processes/agentic-workflow/",
-      "/docs/roadmap/",
-      // A walkthrough player from the docs kit's ::video{id="agents"}.
-      "/docs/features/agents/",
+      ...(product.showcase
+        ? [
+            "/docs/",
+            "/docs/guides/how-to-configure-workspaces/",
+            "/docs/processes/agentic-workflow/",
+            "/docs/roadmap/",
+            // A walkthrough player from the docs kit's ::video{id="agents"}.
+            "/docs/features/agents/",
+          ]
+        : ["/sign-in"]),
     ])
       test(`${path} passes axe`, async ({ page }) => {
         await page.goto(path);
@@ -33,21 +38,27 @@ for (const colorScheme of ["dark", "light"] as const) {
         expect(await violations(page)).toEqual([]);
       });
 
-    test("the open video lightbox passes axe", async ({ page }) => {
-      await page.goto("/");
-      const expand = page.getByRole("button", { name: /^Play full screen: / });
-      test.skip((await expand.count()) === 0, "no clip is recorded yet");
-      await expand.first().click();
-      await expect(page.getByRole("dialog")).toBeVisible();
-      expect(await violations(page)).toEqual([]);
-    });
+    if (product.showcase)
+      test("the open video lightbox passes axe", async ({ page }) => {
+        await page.goto("/");
+        const expand = page.getByRole("button", {
+          name: /^Play full screen: /,
+        });
+        test.skip((await expand.count()) === 0, "no clip is recorded yet");
+        await expand.first().click();
+        await expect(page.getByRole("dialog")).toBeVisible();
+        expect(await violations(page)).toEqual([]);
+      });
 
-    test("the open search dialog passes axe", async ({ page }) => {
-      await page.goto("/docs/");
-      await page.getByRole("button", { name: "Search docs" }).click();
-      await page.getByRole("combobox", { name: "Search docs" }).fill("billing");
-      await expect(page.getByRole("option").first()).toBeVisible();
-      expect(await violations(page)).toEqual([]);
-    });
+    if (product.showcase)
+      test("the open search dialog passes axe", async ({ page }) => {
+        await page.goto("/docs/");
+        await page.getByRole("button", { name: "Search docs" }).click();
+        await page
+          .getByRole("combobox", { name: "Search docs" })
+          .fill("billing");
+        await expect(page.getByRole("option").first()).toBeVisible();
+        expect(await violations(page)).toEqual([]);
+      });
   });
 }

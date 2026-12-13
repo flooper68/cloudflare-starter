@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./product": "./src/brand/product.ts",
     "./globals.css": "./src/globals.css"
   },
   "scripts": {

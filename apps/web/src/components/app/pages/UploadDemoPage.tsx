@@ -1,3 +1,4 @@
+import { product } from "@cloudflare-starter/ui/product";
 import { BindingUploadDemo } from "@/components/BindingUploadDemo";
 import { useWorkspace } from "@/components/shared/spa/workspace-context";
 import { UploadDemoClient } from "@/components/UploadDemoClient";
@@ -17,14 +18,20 @@ export function UploadDemoPage() {
   return (
     <section className="space-y-6">
       <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-accent">
-          Upload Demo
-        </p>
-        <h2 className="text-3xl font-semibold text-fg">Two ways into R2</h2>
-        <p className="max-w-3xl text-sm leading-6 text-fg-muted">
-          Choose a file to start uploading. Both methods add it to the workspace
-          files below.
-        </p>
+        {product.showcase ? (
+          <>
+            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-accent">
+              Upload Demo
+            </p>
+            <h2 className="text-3xl font-semibold text-fg">Two ways into R2</h2>
+            <p className="max-w-3xl text-sm leading-6 text-fg-muted">
+              Choose a file to start uploading. Both methods add it to the
+              workspace files below.
+            </p>
+          </>
+        ) : (
+          <h1 className="text-3xl font-semibold text-fg">Files</h1>
+        )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

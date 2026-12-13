@@ -28,6 +28,7 @@ import { getDb } from "@/server/db";
 import { demoRuntimeFor } from "@/server/demo";
 import type { AppEnv } from "@/server/env";
 import { readinessReport } from "@/server/health";
+import { agentGuide } from "@/server/mcp/guide";
 import { buildPlatform, loggerFor, tracerFor } from "@/server/platform";
 
 import type { Context, SessionInfo } from "./init";
@@ -107,6 +108,7 @@ export function createAppContext(
       email: user?.email ?? null,
       impersonated: Boolean(browser.session?.impersonatedBy),
     }),
+    agentGuide,
     analyticsRead: () => analyticsReadSettings(env),
     user,
     session: browser.session,

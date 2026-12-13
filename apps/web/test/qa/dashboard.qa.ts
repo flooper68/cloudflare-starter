@@ -25,23 +25,24 @@ test.afterAll(async () => {
   await page?.context().close();
 });
 
-test("Get started lists the four steps, each open one with its way to do it, and the count matches", async () => {
+test("Get started lists the five steps, each open one with its way to do it, and the count matches", async () => {
   await open(page, "/app/dashboard");
   const list = page.getByRole("list", { name: "Get started" });
   await expect(list).toContainText("Verify your email (done)");
   await expect(list).toContainText("Invite a teammate (to do)");
   await expect(list).toContainText("Turn on two-factor authentication (to do)");
   await expect(list).toContainText("Write your first note (to do)");
-  // In a personal workspace the invite step says how instead of offering a button.
+  await expect(list).toContainText("Connect an AI agent (to do)");
   await expect(
-    list
-      .getByRole("link", { name: "Invite" })
-      .or(list.getByText("Create a shared workspace from the workspace menu"))
+    list.getByRole("link", { name: "Get connected" })
+  ).toHaveAttribute("href", /\/app\/agents\?connect=true/);
+  await expect(
+    list.getByRole("button", { name: "Create workspace" })
   ).toBeVisible();
   await expect(list.getByRole("link", { name: "Set up" })).toBeVisible();
   await expect(list.getByRole("link", { name: "Open Notes" })).toBeVisible();
   await expect(list.getByRole("link", { name: "Verify" })).toHaveCount(0);
-  await expect(page.getByText("1 of 4 done")).toBeVisible();
+  await expect(page.getByText("1 of 5 done")).toBeVisible();
   await page.getByRole("link", { name: "Open demos" }).click();
   await expect(page).toHaveURL(/\/app\/demos$/);
 });

@@ -93,6 +93,55 @@ describe("connected agents", () => {
       { clientId: agent.clientId, thisConnection: true },
     ]);
 
+    const overview = await caller.account.agents.experience();
+    expect(overview.endpoint).toEqual(new URL("/mcp", APP_URL).href);
+    expect(overview.capabilities.map((t) => t.name)).toContain("list_notes");
+    expect(overview.capabilities.map((t) => t.name)).not.toContain(
+      "invite_member"
+    );
+    expect(overview.activity).toEqual([
+      {
+        clientId: agent.clientId,
+        tool: "list_connected_agents",
+        title: "List connected agents",
+        at: expect.any(Number),
+      },
+    ]);
+    expect(JSON.stringify(overview)).not.toContain(agent.access_token);
+    const local = callerFor(ada, { ...env, APP_ENV: "local" });
+    expect((await local.account.agents.preview()).items).toEqual([]);
+    await expect(
+      callerFor(ada, { ...env, APP_ENV: "production" }).account.agents.preview()
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(
+      callerFor(null).account.agents.experience()
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    await expect(
+      callerFor(null).account.agents.preview()
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    const original = (await local.workspace.list()).activeWorkspaceId;
+    if (!original) throw new Error("Missing personal workspace");
+    await local.workspace.create({ name: "Research" });
+    await local.notes.create({ title: "Only research" });
+    expect(
+      (await local.account.agents.preview({ workspaceId: original })).items
+    ).toEqual([]);
+    expect((await local.account.agents.preview()).items).toEqual([
+      { title: "Only research" },
+    ]);
+    expect(
+      (
+        await local.account.agents.experience({ workspaceId: original })
+      ).capabilities.map((tool) => tool.name)
+    ).not.toContain("invite_member");
+    expect(
+      (await local.account.agents.experience()).capabilities.map(
+        (tool) => tool.name
+      )
+    ).toContain("invite_member");
+    await expect(
+      local.account.agents.experience({ workspaceId: "missing" })
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
     // Still allowed: authorize goes straight back to the client.
     expect(
       (await authorizeAgain(env, ada, agent.clientId)).searchParams.has("code")
@@ -160,6 +209,8 @@ describe("connected agents", () => {
     const asBea = callerFor(bea);
 
     expect((await asBea.account.agents.list()).items).toEqual([]);
+    await callTool(agent.access_token, "list_notes");
+    expect((await asBea.account.agents.experience()).activity).toEqual([]);
     await expect(
       asBea.account.agents.disconnect({ clientId: agent.clientId })
     ).rejects.toMatchObject({

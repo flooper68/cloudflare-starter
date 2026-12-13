@@ -163,6 +163,9 @@ export interface Manifest {
 export interface Params {
   readonly name?: string;
   readonly repoUrl?: string;
+  readonly preset?: string;
+  readonly workspace?: string;
+  readonly billing?: string;
 }
 
 /** One change the strip makes. `run` applies it; `done` means there is nothing to do. */
@@ -252,11 +255,14 @@ function substitute<T>(value: T, params: Params): T | undefined {
   let missing = false;
   const walk = (item: unknown): unknown => {
     if (typeof item === "string")
-      return item.replace(/\{\{(name|repoUrl)\}\}/g, (_, key: keyof Params) => {
-        const given = params[key];
-        if (!given) missing = true;
-        return given ?? "";
-      });
+      return item.replace(
+        /\{\{(name|repoUrl|preset|workspace|billing)\}\}/g,
+        (_, key: keyof Params) => {
+          const given = params[key];
+          if (!given) missing = true;
+          return given ?? "";
+        }
+      );
     if (Array.isArray(item)) return item.map(walk);
     if (item && typeof item === "object")
       return Object.fromEntries(

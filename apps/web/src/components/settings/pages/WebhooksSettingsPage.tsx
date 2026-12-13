@@ -17,6 +17,7 @@ import {
   useConfirm,
   WebhookDeliveries,
 } from "@cloudflare-starter/ui";
+import { product } from "@cloudflare-starter/ui/product";
 import { Plus, Send, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/shared/spa/auth-context";
@@ -120,12 +121,14 @@ function Webhooks({ workspaceId }: { workspaceId: string }) {
         <>
           Notify a service when notes change. Each signed event includes IDs and
           a timestamp. Note text stays private.{" "}
-          <a
-            className="text-accent-text underline"
-            href="/docs/features/webhooks/"
-          >
-            Set up a receiver
-          </a>
+          {product.showcase && (
+            <a
+              className="text-accent-text underline"
+              href="/docs/features/webhooks/"
+            >
+              Set up a receiver
+            </a>
+          )}
         </>
       }
     >
