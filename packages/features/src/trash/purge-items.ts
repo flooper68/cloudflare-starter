@@ -43,19 +43,19 @@ export async function purgeItems(
     )) {
       const { purgedIds } = await entity.purge(deps, ids, {
         trashedOnly: true,
-        onRowsDeleted: async (deletedIds) => {
-          await Promise.all(
-            deletedIds.map((id) =>
-              recordAuditEvent(deps, deps.requestContext, {
-                action: "trash.item_purged",
-                actor: { kind: "user", userId: actor.userId },
-                workspaceId: actor.workspaceId,
-                target: { type: entity.type, id },
-                metadata: { entityType: entity.type, reason: "manual" },
-              })
-            )
-          );
-        },
+        audit: (id, guard) =>
+          recordAuditEvent.statement(
+            deps,
+            deps.requestContext,
+            {
+              action: "trash.item_purged",
+              actor: { kind: "user", userId: actor.userId },
+              workspaceId: actor.workspaceId,
+              target: { type: entity.type, id },
+              metadata: { entityType: entity.type, reason: "manual" },
+            },
+            guard
+          ),
       });
 
       purged.push(...purgedIds.map((id) => ({ type: entity.type, id })));

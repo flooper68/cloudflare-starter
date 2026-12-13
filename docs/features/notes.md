@@ -10,7 +10,7 @@ Choose **New note** on the dashboard or open **Workspace → Notes** in the side
 
 :::screenshot{shot="notes" alt="Workspace notes with the New note action and a title search"}
 - **New note** opens the editor. Enter a title and select **Create note**.
-- **Search notes** filters titles. Open the **command palette** with ⌘K or Ctrl+K to search both titles and bodies.
+- **Search notes** filters titles. Choose **Load more** for the next 50 results. Scripts and agents pass the returned `nextCursor` as `cursor` with the same filters until it is null. Open the **command palette** with ⌘K or Ctrl+K to search both titles and bodies.
 
 :::
 

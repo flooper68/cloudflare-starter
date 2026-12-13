@@ -1,10 +1,10 @@
+import { type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import type { Database } from "../database";
 import type { Clock, Ids, RequestContext } from "../kernel";
 import { auditEvents } from "./audit.schema";
 import {
-  type AuditEvent,
   type AuditEventInput,
   auditEventSchema,
   findSecretKeys,
@@ -12,17 +12,18 @@ import {
   toAuditEvent,
 } from "./domain";
 
-/**
- * Appends one event to the audit log. The origin comes from the request context: its
- * trace id, source (http, queue, cron), IP, and by default its user as the actor and its
- * workspace. Throws InvalidAuditInputError for an action, target or metadata the catalog
- * does not allow, or metadata with a credential-like key.
- */
-export async function recordAuditEvent(
-  deps: { readonly db: Database; readonly clock: Clock; readonly ids: Ids },
+type AuditDeps = {
+  readonly db: Database;
+  readonly clock: Clock;
+  readonly ids: Ids;
+};
+
+function prepare(
+  deps: AuditDeps,
   context: RequestContext,
-  input: AuditEventInput
-): Promise<AuditEvent> {
+  input: AuditEventInput,
+  when?: SQL
+) {
   const parsed = auditEventSchema.safeParse(input);
   if (!parsed.success) {
     throw new InvalidAuditInputError(
@@ -62,6 +63,41 @@ export async function recordAuditEvent(
     ip: context.ip,
     metadata: event.metadata,
   };
-  await deps.db.insert(auditEvents).values(row);
+  // The conditional form uses the schema's column order, just like Drizzle INSERT SELECT.
+  const statement = when
+    ? deps.db.insert(auditEvents).select(sql`SELECT
+       ${row.id}, ${row.occurredAt.getTime()}, ${row.action}, ${row.outcome},
+       ${row.actorUserId}, ${row.actorKind}, ${row.impersonatorUserId}, ${row.targetType},
+       ${row.targetId}, ${row.workspaceId}, ${row.traceId}, ${row.source}, ${row.ip},
+       ${JSON.stringify(row.metadata)} WHERE ${when}`)
+    : deps.db.insert(auditEvents).values(row);
+  return { statement, row };
+}
+
+async function append(
+  deps: AuditDeps,
+  context: RequestContext,
+  input: AuditEventInput
+) {
+  const { statement, row } = prepare(deps, context, input);
+  await statement;
   return toAuditEvent(row);
 }
+
+/**
+ * Appends one event to the audit log. The origin comes from the request context: its
+ * trace id, source (http, queue, cron), IP, and by default its user as the actor and its
+ * workspace. Throws InvalidAuditInputError for an action, target or metadata the catalog
+ * does not allow, or metadata with a credential-like key.
+ */
+export const recordAuditEvent = Object.assign(append, {
+  /** Prepare the validated insert for the same transaction as the business change. */
+  statement(
+    deps: AuditDeps,
+    context: RequestContext,
+    input: AuditEventInput,
+    when?: SQL
+  ) {
+    return prepare(deps, context, input, when).statement;
+  },
+});

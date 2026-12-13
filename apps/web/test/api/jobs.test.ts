@@ -443,3 +443,25 @@ describe("queue consumer (handleQueueBatch)", () => {
     send.mockRestore();
   });
 });
+
+it("defers a locked export beyond the active lease", async () => {
+  const requestId = crypto.randomUUID();
+  await env.DB.prepare(
+    "INSERT INTO data_requests(id,user_id,scope,subject_id,status,created_at,lease_until) VALUES (?,'u','user','u','building',?,?)"
+  )
+    .bind(requestId, Date.now(), Date.now() + 1200000)
+    .run();
+  const outcome = await consume(
+    [
+      {
+        id: "locked",
+        attempts: 1,
+        body: envelope({ type: "privacy.build-export", data: { requestId } }),
+      },
+    ],
+    setup(jobCatalog)
+  );
+  expect(outcome.retryDelays).toEqual([
+    { msgId: "locked", delaySeconds: 1201 },
+  ]);
+});

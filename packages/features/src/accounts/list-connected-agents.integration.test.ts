@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { seedAgentGrant, seedSession } from "../../test/agent-fixtures";
-import { seedUser, useCaseDeps } from "../../test/fixtures";
+import { limitedTestDb, seedUser, useCaseDeps } from "../../test/fixtures";
 import { listConnectedAgents } from "./list-connected-agents";
 
 describe("listConnectedAgents", () => {
@@ -63,4 +63,16 @@ describe("listConnectedAgents", () => {
       await listConnectedAgents(useCaseDeps(), { userId: user.id })
     ).toEqual([]);
   });
+});
+
+it("lists more clients than a D1 parameter list can hold", async () => {
+  const { id: userId } = await seedUser("Many grants");
+  for (let i = 0; i < 101; i++)
+    await seedAgentGrant({ userId, clientId: "many-" + i });
+  expect(
+    await listConnectedAgents(
+      { ...useCaseDeps(), db: limitedTestDb() },
+      { userId }
+    )
+  ).toHaveLength(101);
 });

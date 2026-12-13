@@ -15,7 +15,8 @@ export async function dispatchWebhooks(
   deliveries: readonly { workspaceId: string; id: string }[]
 ) {
   const jobQueue = deps.jobQueue;
-  if (!jobQueue) return;
+  const failed: string[] = [];
+  if (!jobQueue) return failed;
   for (const { workspaceId, id } of deliveries) {
     const context = { ...deps.requestContext, workspaceId };
     try {
@@ -26,9 +27,11 @@ export async function dispatchWebhooks(
         { context }
       );
     } catch (error) {
+      failed.push(id);
       deps.errors?.capture(error, context, {
         "app.job.type": deliverWebhookJob.type,
       });
     }
   }
+  return failed;
 }

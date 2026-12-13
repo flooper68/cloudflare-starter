@@ -12,7 +12,7 @@ import {
 export async function deliverWebhook(
   deps: Pick<JobDeps, "db" | "clock" | "app">,
   input: { workspaceId: string; deliveryId: string },
-  attempts: number,
+  deliveryAttempt: number,
   send: (url: string, options: RequestInit) => Promise<Response> = fetch
 ) {
   const where = and(
@@ -33,6 +33,7 @@ export async function deliverWebhook(
   if (!delivery || !["queued", "retrying"].includes(delivery.row.status))
     return;
   const { row, endpoint } = delivery;
+  const attempts = Math.max(deliveryAttempt, row.attempts + 1);
   if (
     endpoint.url !== SIMULATOR &&
     !deps.app.webhookUrls?.includes(endpoint.url)

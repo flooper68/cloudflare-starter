@@ -16,7 +16,7 @@ import { BillingLimitPrompt } from "@/components/app/billing/BillingLimitPrompt"
 import { useWorkspace } from "@/components/shared/spa/workspace-context";
 import { type LimitRefusal, limitRefusalOf } from "@/lib/billing-prompts";
 import { trpc } from "@/lib/trpc/client";
-import { useAsync } from "@/lib/use-async";
+import { usePagedList } from "@/lib/use-paged-list";
 
 import { PlaceholderHeader } from "./PlaceholderHeader";
 
@@ -53,8 +53,9 @@ export function NotesPage() {
     setCreating(true);
     void navigate({ to: "/app/notes", search: {}, replace: true });
   }, [requestedNew, navigate]);
-  const notes = useAsync(
-    () => trpc.notes.list.query({ workspaceId, query: query || undefined }),
+  const notes = usePagedList(
+    (cursor) =>
+      trpc.notes.list.query({ workspaceId, cursor, query: query || undefined }),
     `notes:${workspaceId}:${query}`
   );
 
@@ -129,10 +130,10 @@ export function NotesPage() {
       </div>
 
       <DataState
-        status={notes.status}
-        data={notes.data}
-        error={notes.error}
-        onRetry={notes.refetch}
+        status={notes.first.status}
+        data={notes.items}
+        error={notes.first.error}
+        onRetry={notes.first.refetch}
         loading={<NoteListSkeleton />}
         empty={
           query ? (
@@ -160,9 +161,11 @@ export function NotesPage() {
           )
         }
       >
-        {(data) => (
+        {(items) => (
           <NoteList
-            notes={data.items.map((note) => ({
+            onLoadMore={notes.loadMore}
+            loadingMore={notes.loadingMore}
+            notes={items.map((note) => ({
               id: note.id,
               title: note.title,
               excerpt: note.excerpt,

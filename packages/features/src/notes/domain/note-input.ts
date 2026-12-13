@@ -40,6 +40,11 @@ export type AddNoteCommentInput = z.input<typeof addNoteCommentInputSchema>;
 export const listNotesInputSchema = z.object({
   query: z.string().trim().max(NOTE_TITLE_MAX).optional(),
   limit: z.number().int().min(1).max(100).default(50),
+  cursor: z
+    .string()
+    .regex(/^\d{1,15}:.{1,100}$/)
+    .optional()
+    .describe("Pass nextCursor from the preceding page with the same filters."),
 });
 export type ListNotesInput = z.input<typeof listNotesInputSchema>;
 

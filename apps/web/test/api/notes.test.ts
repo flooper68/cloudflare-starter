@@ -144,7 +144,10 @@ describe("notes procedures", () => {
         .isError
     ).toBeFalsy();
     expect((await mcpCall(caller, "list_notes", {})).structuredContent).toEqual(
-      { items: [expect.objectContaining({ id, title: "Macros" })] }
+      {
+        items: [expect.objectContaining({ id, title: "Macros" })],
+        nextCursor: null,
+      }
     );
     expect(
       (await mcpCall(caller, "get_note", { noteId: id })).structuredContent
@@ -321,5 +324,29 @@ describe("notes procedures", () => {
       noteId,
       body: "Sneaky",
     });
+  });
+});
+
+it("passes a notes cursor between the API and MCP", async () => {
+  const caller = callerFor(await signUp("Notes paging", "paging@notes.test"));
+  const ids = await Promise.all(
+    ["a", "b"].map((title) => caller.notes.create({ title }))
+  );
+  const first = await caller.notes.list({ limit: 1 });
+  expect(first.nextCursor).toBeTruthy();
+  const result = await mcpCall(caller, "list_notes", {
+    limit: 1,
+    cursor: first.nextCursor,
+  });
+  expect(result.structuredContent).toEqual({
+    items: [
+      expect.objectContaining({
+        id: ids.find((note) => note.id !== first.items[0]?.id)?.id,
+      }),
+    ],
+    nextCursor: null,
+  });
+  await expect(caller.notes.list({ cursor: "bad" })).rejects.toMatchObject({
+    code: "BAD_REQUEST",
   });
 });

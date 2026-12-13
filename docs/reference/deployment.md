@@ -123,6 +123,7 @@ Per environment (`develop`, `staging`, `production`); every script takes `--dry-
    (
      cd apps/web &&
      bunx wrangler d1 migrations apply DB --remote --env production &&
+     bun ../../scripts/check-d1-schema.ts production &&
      bun run deploy:production
    )
    ```

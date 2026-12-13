@@ -68,6 +68,11 @@ describe("updateNote", () => {
     await expect(
       updateNote(useCaseDeps(), actor, { noteId: note.id, title: "Late" })
     ).rejects.toMatchObject({ kind: "not_found" });
+    expect((await auditTrail(actor.workspaceId)).map((e) => e.action)).toEqual([
+      "note.created",
+      "trash.item_trashed",
+    ]);
+    expect(await auditTrail(outsider.workspaceId)).toHaveLength(0);
     expect(await rows("SELECT title FROM notes WHERE id = ?", note.id)).toEqual(
       [{ title: "Mine" }]
     );

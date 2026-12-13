@@ -105,3 +105,53 @@ test("tasks: the sample board switches to a list and filters", async ({
   await page.getByRole("radio", { name: "List" }).click();
   await expect(page.getByRole("grid", { name: "Tasks" })).toBeVisible();
 });
+
+test("notes: load another page and reset pagination on a new search", async ({
+  page,
+}) => {
+  // Controlled pages avoid creating 51 notes in the shared test workspace.
+  await page.route("**/api/trpc/*notes.list*", async (route) => {
+    const url = new URL(route.request().url());
+    const paths = url.pathname.split("/").at(-1)?.split(",") ?? [];
+    const index = paths.indexOf("notes.list");
+    const inputs = JSON.parse(url.searchParams.get("input") ?? "{}");
+    const filter = inputs[index]?.query;
+    const second = inputs[index]?.cursor === "1:n002";
+    const response = await route.fetch();
+    const results = await response.json();
+    results[index] = {
+      result: {
+        data: {
+          items: [
+            {
+              id: second ? "n001" : "n002",
+              title: filter
+                ? "Search result"
+                : second
+                  ? "Earlier page"
+                  : "Latest page",
+              excerpt: "Example",
+              createdBy: null,
+              updatedBy: null,
+              updatedAt: "2026-12-01T10:00:00Z",
+              commentCount: 0,
+            },
+          ],
+          nextCursor: filter || second ? null : "1:n002",
+        },
+      },
+    };
+    await route.fulfill({ response, json: results });
+  });
+  await open(page, "/app/notes");
+  const more = page.getByRole("button", { name: "Load more" });
+  await expect(more).toBeVisible();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await more.click();
+  await expect(page.getByText("Earlier page")).toBeVisible();
+  await expect(page.getByText("Latest page")).toBeVisible();
+  await expect(more).toHaveCount(0);
+  await page.getByLabel("Search notes").fill("Search");
+  await expect(page.getByText("Search result", { exact: true })).toBeVisible();
+  await expect(page.getByText("Earlier page")).toHaveCount(0);
+});

@@ -60,23 +60,25 @@ export async function sendWebhook(
       and(eq(endpoints.workspaceId, workspaceId), eq(endpoints.id, endpointId))
     );
   if (!endpoint) throw new DomainError("not_found", "Endpoint not found.");
-  await deps.db.insert(deliveries).values({
-    id,
-    workspaceId,
-    endpointId,
-    event: original?.event ?? "webhook.test",
-    eventId: original?.eventId ?? deps.ids.uuid(),
-    noteId: original?.noteId ?? null,
-    occurredAt: original?.occurredAt ?? now,
-    createdAt: now,
-  });
-  await recordAuditEvent(deps, deps.requestContext, {
-    action: "webhook.requested",
-    actor: { kind: "user", userId: actor.userId },
-    workspaceId,
-    target: { type: "webhook", id: endpointId },
-    metadata: { operation: original ? "redeliver" : "test", deliveryId: id },
-  });
+  await deps.db.batch([
+    deps.db.insert(deliveries).values({
+      id,
+      workspaceId,
+      endpointId,
+      event: original?.event ?? "webhook.test",
+      eventId: original?.eventId ?? deps.ids.uuid(),
+      noteId: original?.noteId ?? null,
+      occurredAt: original?.occurredAt ?? now,
+      createdAt: now,
+    }),
+    recordAuditEvent.statement(deps, deps.requestContext, {
+      action: "webhook.requested",
+      actor: { kind: "user", userId: actor.userId },
+      workspaceId,
+      target: { type: "webhook", id: endpointId },
+      metadata: { operation: original ? "redeliver" : "test", deliveryId: id },
+    }),
+  ]);
   await dispatchWebhooks(deps, [{ workspaceId, id }]);
   return { id };
 }

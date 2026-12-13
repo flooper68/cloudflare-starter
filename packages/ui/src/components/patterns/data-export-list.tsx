@@ -53,8 +53,9 @@ export function DataExportList({
             )}
             {item.status === "failed" && (
               <p className="text-sm text-danger">
-                Export could not be completed. Request a new export to try
-                again.
+                {item.failure === "EXPORT_TOO_LARGE"
+                  ? "This export exceeds the supported size or record count. Contact support for a larger export."
+                  : "Export could not be completed. Request a new export to try again."}
               </p>
             )}
             {item.status === "expired" && (

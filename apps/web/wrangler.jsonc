@@ -146,7 +146,7 @@
     "consumers": [
       {
         "queue": "cloudflare-starter-develop",
-        "max_batch_size": 10,
+        "max_batch_size": 1,
         "max_batch_timeout": 5,
         "max_retries": 5,
         "retry_delay": 30,
@@ -339,7 +339,7 @@
         "consumers": [
           {
             "queue": "cloudflare-starter-staging",
-            "max_batch_size": 10,
+            "max_batch_size": 1,
             "max_batch_timeout": 5,
             "max_retries": 5,
             "retry_delay": 30,
@@ -555,7 +555,7 @@
         "consumers": [
           {
             "queue": "cloudflare-starter-production",
-            "max_batch_size": 10,
+            "max_batch_size": 1,
             "max_batch_timeout": 5,
             "max_retries": 5,
             "retry_delay": 30,

@@ -59,6 +59,12 @@ export const deliverWebhookJob = defineJob({
 });
 export const maintainWebhooksJob = defineJob({
   type: "webhooks.maintain",
-  payload: z.object({}).strict(),
+  payload: z
+    .object({
+      after: z
+        .object({ createdAt: z.number().int(), id: z.string().min(1) })
+        .optional(),
+    })
+    .strict(),
   backoff: { initialDelaySeconds: 60, maxDelaySeconds: 600, jitter: "equal" },
 });

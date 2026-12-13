@@ -1,0 +1,1 @@
+ALTER TABLE `data_requests` ADD `build_attempts` integer DEFAULT 0 NOT NULL;

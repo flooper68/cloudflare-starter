@@ -4,6 +4,8 @@ What changed in each release of the starter, for people evaluating it or buildin
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-13
+
 ### Changed
 
 - **Updated public walkthroughs and docs.** The home page links straight to the tour. The docs overview groups setup tasks and video guides, and the full index opens from section links. The feature map links to individual guides and filters the list as well as the diagram. Pricing examples now separate CPU time, log ingestion and storage.
@@ -11,6 +13,14 @@ What changed in each release of the starter, for people evaluating it or buildin
 - **Find your way around the app and admin portal.** The dashboard and admin overview explain the sections you can open. The sidebar groups workspace tools, shows developer demos by default and remembers its size in the current tab. Settings uses the same sidebar for personal and workspace sections. The bell opens the inbox and notification preferences.
 - **Clearer forms and lists.** Profile and workspace uploads separate the file control from its status. Member actions fit on a phone. Admin lists use one control to load more rows and show a count aligned with the table.
 - **One theme across the app and admin.** The sun or moon in each top bar, the command palette and Appearance settings share your saved theme. Other tabs follow changes. Buttons and keyboard focus are clearer in Notes, API keys, Webhooks and admin tables.
+
+### Fixed
+
+- **Database upgrades.** Apply both numbered D1 migrations before updating an existing installation. They add missing workspace key, feedback and webhook tables from the November demo upgrade and an export attempt counter. Deployments check table, column and index names before publishing.
+- **Reliable writes and deletion.** Notes, workspace creation and trash purges commit their audit records in the same transaction. Interrupted file cleanup retries from saved object keys. Large workspace memberships and connected agent lists stay within D1 parameter limits.
+- **Data exports.** Larger reads and a separate query budget per job let small records export in bulk. Hourly maintenance recovers missed jobs and expired leases.
+- **Webhooks.** Recovery continues past the first 50 queued deliveries and keeps pending work when clearing old history.
+- **Notes.** Choose **Load more** to reach older notes. Scripts and connected clients can page through every result, including full 100-note pages.
 
 ## [1.0.0] - 2026-12-12
 
@@ -130,6 +140,7 @@ The first release: a Cloudflare-first SaaS starter with auth, workspaces, billin
 - Pages whose URL carries a token (invitations, password reset, unsubscribe) never load the Web Analytics beacon.
 - Dependency advisories resolved by updates and exact overrides; every remaining accepted advisory has a documented reason.
 
-[Unreleased]: https://github.com/flooper68/cloudflare-starter/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/flooper68/cloudflare-starter/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/flooper68/cloudflare-starter/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/flooper68/cloudflare-starter/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/flooper68/cloudflare-starter/releases/tag/v0.1.0

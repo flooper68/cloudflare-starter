@@ -4,6 +4,8 @@
 
 The detail behind [the guide](../guides/how-to-use-the-audit-log.md) on the audit log: read it when the guide is not enough.
 
+Use `recordAuditEvent.statement(deps, context, input, guard?)` to validate and prepare an insert for the same D1 batch as its business write. For a conditional mutation, the guard must match the rows changed. Notes uses `changes() > 0` immediately after an update. Trash rechecks eligibility in the delete transaction. An audit failure rolls back the batch. Sign-in and sign-up hooks keep their separate availability policy.
+
 ## What it is
 
 The `audit` feature (`packages/features/src/audit/`) keeps one D1 table, `audit_events`, that is **append-only**: `recordAuditEvent` is the only code that inserts, `purgeAuditEvents` the only code that deletes (past retention), and `redactAuditSubject` is the sole constrained update exception during erasure: subject IP/email identifiers are redacted while action, time and outcome remain unchanged. `test/architecture/audit-coverage.test.ts` enforces these boundaries. Better Auth has no audit log of its own, so its endpoints are recorded from hooks.

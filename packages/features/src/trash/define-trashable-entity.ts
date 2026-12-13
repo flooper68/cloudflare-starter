@@ -1,6 +1,7 @@
+import type { SQL } from "drizzle-orm";
 import type { SQLiteColumn, SQLiteTable } from "drizzle-orm/sqlite-core";
 
-import type { AuditTrashTargetType } from "../audit";
+import type { AuditTrashTargetType, recordAuditEvent } from "../audit";
 import type { Database } from "../database";
 import type { BillingGate } from "../kernel";
 import type { Action, Actor } from "../workspaces";
@@ -72,7 +73,7 @@ export interface TrashableEntity<TRow extends TrashableRow = TrashableRow> {
   ): Promise<void>;
   /**
    * Deletes these rows for good, and whatever they own outside D1: rows first with a
-   * conditional DELETE … RETURNING, then what the deleted rows owned (R2 objects), so a
+   * guarded D1 batch, then what the deleted rows owned (R2 objects), so a
    * row restored meanwhile is neither deleted nor stripped of its bytes; a failure after
    * the rows leaves orphaned objects, never rows without their data. With `trashedOnly`
    * (every trash caller) only rows still in the trash are deleted; erasure passes false
@@ -86,7 +87,12 @@ export interface TrashableEntity<TRow extends TrashableRow = TrashableRow> {
       readonly trashedOnly: boolean;
       /** With trashedOnly: only rows trashed at or before this instant (retention). */
       readonly trashedAtOrBefore?: Date;
-      /** Audit each guarded row deletion before external cleanup, including on failure. */
+      /** Condition the audit insert on the same row predicate, in the delete batch. */
+      readonly audit?: (
+        id: string,
+        guard: SQL
+      ) => ReturnType<typeof recordAuditEvent.statement>;
+      /** Optional observer for the rows that actually committed. */
       readonly onRowsDeleted?: (ids: readonly string[]) => Promise<void>;
     }
   ): Promise<{ readonly purgedIds: readonly string[] }>;

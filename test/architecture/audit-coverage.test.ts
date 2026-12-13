@@ -115,7 +115,7 @@ describe("audit coverage", () => {
     const records =
       /import\s*\{[^}]*\brecordAuditEvent\b[^}]*\}\s*from\s*["']\.\.\/audit["']/.test(
         read(path)
-      ) && /\brecordAuditEvent\(/.test(read(path));
+      ) && /\brecordAuditEvent(?:\.statement)?\(/.test(read(path));
     expect(
       records || path in AUDIT_EXEMPT,
       "call recordAuditEvent (from ../audit) after the change, or add it to AUDIT_EXEMPT with a reason"

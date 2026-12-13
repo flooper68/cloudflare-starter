@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 import { recordAuditEvent } from "../audit";
 import type { Database } from "../database";
@@ -30,20 +30,27 @@ export async function trashNote(
 }> {
   requirePermission(actor, "notes.delete");
   const now = deps.clock.now();
-  const trashed = await deps.db
-    .update(notes)
-    .set({ deletedAt: now, deletedBy: actor.userId })
-    .where(and(eq(notes.id, input.noteId), liveIn(notes, actor)))
-    .returning({ id: notes.id });
+  const [trashed] = await deps.db.batch([
+    deps.db
+      .update(notes)
+      .set({ deletedAt: now, deletedBy: actor.userId })
+      .where(and(eq(notes.id, input.noteId), liveIn(notes, actor)))
+      .returning({ id: notes.id }),
+    recordAuditEvent.statement(
+      deps,
+      deps.requestContext,
+      {
+        action: "trash.item_trashed",
+        actor: { kind: "user", userId: actor.userId },
+        workspaceId: actor.workspaceId,
+        target: { type: "note", id: input.noteId },
+        metadata: { entityType: "note" },
+      },
+      sql`changes()>0`
+    ),
+  ]);
   if (trashed.length === 0) throw new NoteNotFoundError();
 
-  await recordAuditEvent(deps, deps.requestContext, {
-    action: "trash.item_trashed",
-    actor: { kind: "user", userId: actor.userId },
-    workspaceId: actor.workspaceId,
-    target: { type: "note", id: input.noteId },
-    metadata: { entityType: "note" },
-  });
   return {
     type: "note",
     id: input.noteId,

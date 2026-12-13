@@ -14,6 +14,10 @@ import { filesUnder, read } from "./repo";
 
 /** Feature files that read a trashable table without liveIn/trashedIn: path → reason. */
 const UNSCOPED_READS: Readonly<Record<string, string>> = {
+  "packages/features/src/files/trash.ts":
+    "The entity guards trash deletes with deletedAt in the same batch and also supports erasure.",
+  "packages/features/src/notes/trash.ts":
+    "The entity guards trash deletes with deletedAt in the same batch and also supports erasure.",
   "packages/features/src/files/store-file.ts":
     "Post-put ownership check protects live and trashed references alike; an erased exact reference triggers mandatory cleanup.",
   "packages/features/src/files/find-referenced-file-keys.ts":

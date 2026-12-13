@@ -111,8 +111,8 @@ export const jobCatalog = createJobCatalog<JobDeps>([
   registerJob(deliverWebhookJob, (deps: JobDeps, payload, job) =>
     deliverWebhook(deps, payload, job.attempts)
   ),
-  registerJob(maintainWebhooksJob, (deps: JobDeps, _payload, job) =>
-    maintainWebhooks(deps, job.context)
+  registerJob(maintainWebhooksJob, (deps: JobDeps, payload, job) =>
+    maintainWebhooks(deps, job.context, payload)
   ),
   registerJob(helloJob, sayHello),
   // The cutoff comes from the cron run's time, so every retry purges the same mail.

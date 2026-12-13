@@ -1,6 +1,11 @@
+import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-
-import { seedUser, seedWorkspace, useCaseDeps } from "../../test/fixtures";
+import {
+  limitedTestDb,
+  seedUser,
+  seedWorkspace,
+  useCaseDeps,
+} from "../../test/fixtures";
 import { addNoteComment } from "./add-note-comment";
 import { createNote } from "./create-note";
 import { listNotes } from "./list-notes";
@@ -77,6 +82,41 @@ describe("listNotes", () => {
   it("is empty for a workspace without notes", async () => {
     const ada = await seedUser("Ada Empty");
     const actor = await seedWorkspace(ada.id, { id: "ws-notes-empty" });
-    expect(await listNotes(useCaseDeps(), actor, {})).toEqual({ items: [] });
+    expect(await listNotes(useCaseDeps(), actor, {})).toEqual({
+      items: [],
+      nextCursor: null,
+    });
   });
+});
+
+it("pages 101 identical titles and times without missing or repeating a note", async () => {
+  const actor = await seedWorkspace((await seedUser("Notes pages")).id, {
+    id: "pages",
+  });
+  await env.DB.prepare(
+    "WITH RECURSIVE seq(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM seq WHERE i<101) INSERT INTO notes(id,workspace_id,title,created_at,updated_at) SELECT printf('n%03d',i),?,'Same',1,1 FROM seq"
+  )
+    .bind(actor.workspaceId)
+    .run();
+  const input = { query: "Same", limit: 100 };
+  const page = await listNotes(
+    { ...useCaseDeps(), db: limitedTestDb() },
+    actor,
+    input
+  );
+  expect(page.items).toHaveLength(100);
+  expect(page.nextCursor).toBe("1:n002");
+  const last = await listNotes(
+    { ...useCaseDeps(), db: limitedTestDb() },
+    actor,
+    {
+      ...input,
+      cursor: page.nextCursor ?? "",
+    }
+  );
+  expect(last.items.map((n) => n.id)).toEqual(["n001"]);
+  expect(last.nextCursor).toBeNull();
+  expect(new Set([...page.items, ...last.items].map((n) => n.id)).size).toBe(
+    101
+  );
 });

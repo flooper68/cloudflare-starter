@@ -138,3 +138,13 @@ export const LimitReached: Story = {
     </div>
   ),
 };
+
+export const LoadMore: Story = {
+  args: { onLoadMore: fn() },
+  play: async ({ canvasElement, args }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "Load more" })
+    );
+    await expect(args.onLoadMore).toHaveBeenCalledOnce();
+  },
+};
