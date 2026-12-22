@@ -165,6 +165,10 @@ Selected Cloudflare rates checked 12 December 2026. Domain registration and addi
 
 Astro and React on Cloudflare Workers, D1 with Drizzle, R2, Queues, Cron Triggers, Email Service, Analytics Engine, Turnstile, Rate Limiting, Better Auth and tRPC, on Bun.
 
+## Author
+
+Built by [Přemysl Ciompa](https://flooper.me/). [More projects](https://flooper.me/projects/).
+
 ## License
 
 [MIT](LICENSE). Projects made from the template keep this notice for the starter's code and choose their own license for theirs.
