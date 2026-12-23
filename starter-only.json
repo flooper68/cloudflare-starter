@@ -396,6 +396,21 @@
           "replace": ""
         },
         {
+          "file": "apps/web/src/server/security-headers.ts",
+          "find": "  \"/built-by/*\",\n",
+          "replace": ""
+        },
+        {
+          "file": "apps/web/public/_headers",
+          "find": "/built-by/*\n  Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'\n  X-Frame-Options: DENY\n\n",
+          "replace": ""
+        },
+        {
+          "file": "docs/reference/security-headers.md",
+          "find": "`/built-by/*`, ",
+          "replace": ""
+        },
+        {
           "file": "apps/web/src/landing/content.ts",
           "find": "      { label: \"Roadmap\", href: LINKS.roadmap },\n",
           "replace": ""

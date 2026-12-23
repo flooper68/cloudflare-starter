@@ -197,6 +197,7 @@ export const STATIC_ASSET_PATHS = [
   "/_astro/*",
   // public/
   "/favicon.svg",
+  "/built-by/*",
   THEME_SCRIPT_PATH,
   // Prerendered non-HTML routes and the sitemap integration's files.
   "/robots.txt",
