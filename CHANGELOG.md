@@ -4,6 +4,10 @@ What changed in each release of the starter, for people evaluating it or buildin
 
 ## [Unreleased]
 
+### Added
+
+- **Built by.** The home page ends with a section naming the author and three projects made from the starter. `starter:strip` removes it from new projects.
+
 ## [1.1.0] - 2026-12-13
 
 ### Added
