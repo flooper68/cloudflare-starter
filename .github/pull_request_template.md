@@ -1,58 +1,37 @@
 ## What and why
 
-<!-- What changes for users, agents or developers, and why. -->
-
-Closes #
-
-## How to test
-
-<!-- Steps a reviewer can follow, from a clean checkout. -->
-
-## Verification record
-
-<!-- Each command you ran and its result. Failures stay in the list. -->
-
-| Command          | Result |
-| ---------------- | ------ |
-| `bun run verify` |        |
-| `bun run build`  |        |
+<!-- What changes for users, agents or developers, and why. Two to five sentences. Link the plan or issue, and name a change to AGENTS.md or the process pages. -->
 
 ## Evidence
 
-<!-- Drag files into the PR, or (agents) link them from the pr-evidence branch; never commit them to code branches. See docs/processes/development.md#4-evidence. -->
+<!-- A visible change: each changed screen and state, before and after, light and dark, invented data only. An API or agent flow: the captured output. Say how it was made. Otherwise "none: nothing visible changes". Upload with .claude/skills/pr-pictures/push.sh or drag the files here. -->
 
-- [ ] Screenshots of each changed screen and state, in light and dark theme (UI changes)
-- [ ] Short walkthrough video or GIF of each changed flow
-- [ ] Before/after for changes to existing behaviour
-- [ ] API or agent flows: terminal recording or captured output, MCP tool call and result
-- [ ] How the evidence was produced (command, URL, browser, account):
-- [ ] Not applicable because:
+| State | Before | After |
+| ----- | ------ | ----- |
+|       |        |       |
 
-## Docs audit
+## How to test
 
-<!-- What was updated, or "searched: <terms> in <paths>; nothing to update". -->
+<!-- Steps a reviewer can follow from a clean checkout. -->
 
-## New or changed config
+## Verification
 
-<!-- Each env var, secret, binding, Cloudflare resource, script or CI change, with where it is documented. Write "none" if none. -->
+<!-- Each command you ran and its result. Failures stay in the list. Say what you did not check. -->
 
-| Item | Kind | Environments | Documented in |
-| ---- | ---- | ------------ | ------------- |
+| Command | Result |
+| ------- | ------ |
+|         |        |
 
-## Dependencies and performance
+## Docs and configuration
 
-<!-- New or updated dependencies: what for, changelogs read, `bun audit` result (docs/processes/dependencies.md). Changes to queries, bundles or request paths: effect on the project's performance budgets (docs/architecture/performance.md). Write "none" if neither applies. -->
+<!-- Docs and changelog line updated, or "searched: <terms>; nothing to update". New or changed settings, secrets, resources, migrations and dependencies. Decision record, or why none is needed. -->
 
-## ADR
+## Review
 
-<!-- Link to docs/decisions/NNNN-*.md, or "not needed because …". -->
+<!-- Risk tier, and each finding with its severity, file:line and how it was settled, or "none". -->
 
-## Review findings
+## Checklist
 
-<!-- Each finding from self-review or the reviewer agent: severity, file:line, and how it was handled (fixed / refuted: reason / accepted by owner: reason / scope conflict). -->
-
-## Process changes
-
-- [ ] No AI agent is credited in the commits or this description ([attribution policy](../docs/processes/development.md#authorship-and-attribution))
-
-- [ ] This PR changes `docs/processes/` or `AGENTS.md` (describe the change above)
+- [ ] The title is `type(scope): outcome`, at most 72 characters
+- [ ] No AI agent is credited in a commit or in this description
+- [ ] Every line of "done" in the process page holds

@@ -9,7 +9,7 @@
  * lint and test). Without a selection it strips the default set, which
  * CI does on every pull request (job `starter-strip`). --each checks every active
  * component on its own; --all strips everything active at once.
- * docs/processes/development.md#starter-only-parts
+ * docs/processes/project.md#starter-only-parts
  */
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";

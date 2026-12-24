@@ -1,5 +1,5 @@
 {
-  "$comment": "Parts of this repository that exist only for the starter's own public instance (starter.flooper.me) and its repository. `bun run starter:strip` removes them from a project made from the template (docs/guides/how-to-start-a-project.md). A new starter-only part is added here in the same PR (docs/processes/development.md#starter-only-parts); test/architecture/starter-only.test.ts checks every path, setting, job and patch, and the CI job starter-strip applies the default set to a scratch copy and runs typecheck, lint and test.",
+  "$comment": "Parts of this repository that exist only for the starter's own public instance (starter.flooper.me) and its repository. `bun run starter:strip` removes them from a project made from the template (docs/guides/how-to-start-a-project.md). A new starter-only part is added here in the same PR (docs/processes/project.md#starter-only-parts); test/architecture/starter-only.test.ts checks every path, setting, job and patch, and the CI job starter-strip applies the default set to a scratch copy and runs typecheck, lint and test.",
   "components": [
     {
       "id": "qa-automation",
@@ -361,7 +361,7 @@
         },
         {
           "file": "CHANGELOG.md",
-          "content": "# Changelog\n\nWhat changed in each release of {{name}}. The format follows [Keep a Changelog 1.1](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Read it on the docs site at `/docs/changelog/`; how entries are added and releases cut is in [processes/development.md](docs/processes/development.md#changelog).\n\n## [Unreleased]\n\n### Added\n\n- **The project.** Created from the [Cloudflare starter](https://github.com/flooper68/cloudflare-starter) template ([how-to-start-a-project.md](docs/guides/how-to-start-a-project.md)).\n\n[Unreleased]: {{repoUrl}}/commits/HEAD\n"
+          "content": "# Changelog\n\nWhat changed in each release of {{name}}. The format follows [Keep a Changelog 1.1](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Read it on the docs site at `/docs/changelog/`; how entries are added and releases cut is in [processes/release.md](docs/processes/release.md#changelog).\n\n## [Unreleased]\n\n### Added\n\n- **The project.** Created from the [Cloudflare starter](https://github.com/flooper68/cloudflare-starter) template ([how-to-start-a-project.md](docs/guides/how-to-start-a-project.md)).\n\n[Unreleased]: {{repoUrl}}/commits/HEAD\n"
         }
       ],
       "text": [
@@ -1230,7 +1230,7 @@
     {
       "id": "starter-repo",
       "title": "The starter repository's own conventions",
-      "why": "Conventions of the starter's GitHub repository rather than of an app: the CI job that proves this strip, the orphan pr-evidence branch agents push screenshots to, and the self-hosted runner label cloudflare-starter.",
+      "why": "Conventions of the starter's GitHub repository rather than of an app: the CI job that proves this strip, the script that copies the process pages to other repositories, and the self-hosted runner label cloudflare-starter.",
       "status": "active",
       "default": true,
       "ci": [
@@ -1240,16 +1240,27 @@
           "why": "proves the starter's strip; a project has nothing left to strip"
         }
       ],
+      "delete": ["scripts/shared-process.sh", "scripts/shared-process.test.ts"],
       "docs": [
         {
-          "file": "docs/processes/development.md",
+          "file": "docs/processes/project.md",
+          "action": "remove",
+          "heading": "Starter-only parts"
+        },
+        {
+          "file": "docs/processes/project.md",
+          "action": "remove",
+          "heading": "Copies of the shared pages"
+        },
+        {
+          "file": "docs/processes/project.md",
           "action": "rewrite",
-          "note": "4. Evidence: agents push files to the orphan pr-evidence branch; create that branch in the project's repository (git switch --orphan pr-evidence) or change the rule"
+          "note": "the page is the project's own: where plans live, the checks, the title scopes, the risky areas and the deploy"
         }
       ],
       "manual": [
         "If the project uses self-hosted runners, give them its own label: CI_RUNS_ON (docs/reference/ci.md#switch-ci-to-them) names cloudflare-starter in the examples.",
-        "Keep or drop the authorship rule (no AI agent as author or co-author, scripts/check-attribution.ts, the lint job); it is the starter owner's choice."
+        "Keep or drop the rules for pull request titles and authorship (no AI agent as author or co-author): scripts/check-pr.sh and .github/workflows/pull-request.yml. They are the starter owner's choice."
       ]
     }
   ]

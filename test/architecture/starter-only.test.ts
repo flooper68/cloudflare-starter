@@ -1,6 +1,6 @@
 /**
  * starter-only.json, the manifest `bun run starter:strip` works from
- * (docs/processes/development.md#starter-only-parts), stays true to the repository:
+ * (docs/processes/project.md#starter-only-parts), stays true to the repository:
  * - it is well formed, and every component has an id, a title, a why and a default;
  * - for an active component, every file and directory it deletes exists, every setting
  *   it changes is in apps/web/wrangler.jsonc or its JSON file, every CI job and step,

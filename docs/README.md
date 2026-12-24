@@ -160,13 +160,19 @@ The reference half of each guide: the guide shows how, this shows everything.
 
 How work is planned, reviewed, documented and decided, and how dependencies are kept current. How agents run these as a team: [Working with agents](#working-with-agents).
 
-| Doc                                                      | Use when …                                                                                                                          |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| [processes/development.md](processes/development.md)     | you start any change, write a plan for an agent, check whether a change is done, add a changelog entry or release a version         |
-| [processes/code-review.md](processes/code-review.md)     | you review a diff, respond to findings, or decide whether to use an independent reviewer                                            |
-| [processes/documentation.md](processes/documentation.md) | you write, move or delete a doc, or run the docs audit                                                                              |
-| [processes/adrs.md](processes/adrs.md)                   | a change makes or reverses a decision others will build on                                                                          |
-| [processes/dependencies.md](processes/dependencies.md)   | you update dependencies, respond to a security advisory, run `bun audit`, add a package, or set up the daily update and audit agent |
+| Doc                                                              | Use when …                                                                                                                                 |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| [processes/development.md](processes/development.md)             | you start any change, write a plan for an agent, or check whether a change is done                                                         |
+| [processes/project.md](processes/project.md)                     | you need what is special here: the checks to run, title scopes, risky areas, starter-only parts, copying the process to another repository |
+| [processes/git.md](processes/git.md)                             | you commit, name a branch, open or merge a pull request                                                                                    |
+| [processes/code-review.md](processes/code-review.md)             | you review a diff, respond to findings, or decide whether to use an independent reviewer                                                   |
+| [processes/review-checklists.md](processes/review-checklists.md) | you go through a diff and need the questions to ask, or the rules the checks already cover                                                 |
+| [processes/pictures.md](processes/pictures.md)                   | a change is visible and the pull request needs pictures                                                                                    |
+| [processes/release.md](processes/release.md)                     | you add a changelog entry or release a version                                                                                             |
+| [processes/documentation.md](processes/documentation.md)         | you write, move or delete a doc, or decide where a fact belongs                                                                            |
+| [processes/adrs.md](processes/adrs.md)                           | a change makes or reverses a decision others will build on                                                                                 |
+| [processes/dependencies.md](processes/dependencies.md)           | you update dependencies, respond to a security advisory, run `bun audit`, add a package, or set up the daily update and audit agent        |
+| [processes/small-repository.md](processes/small-repository.md)   | you want the same process on one page, for a small repository                                                                              |
 
 ### Code layout
 

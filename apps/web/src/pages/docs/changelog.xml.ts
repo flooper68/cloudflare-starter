@@ -1,7 +1,7 @@
 /**
  * /docs/changelog.xml: an Atom feed of the releases in CHANGELOG.md, prerendered.
  * URLs are absolute with SITE_URL (set for production); without it the feed has no self
- * link and its entries link to the file on GitHub. docs/processes/development.md#changelog
+ * link and its entries link to the file on GitHub. docs/processes/release.md#changelog
  */
 
 import { getCollection } from "astro:content";

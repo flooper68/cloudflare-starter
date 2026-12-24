@@ -6,7 +6,7 @@ The detail behind [the guide](../guides/how-to-use-feature-flags.md) on feature 
 
 ## Flags, entitlements and permissions
 
-Three different questions, three different mechanisms. Mixing them up is a review finding ([code-review.md checklist 1](../processes/code-review.md#1-server-side-architecture)).
+Three different questions, three different mechanisms. Mixing them up is a review finding ([review-checklists.md checklist 1](../processes/review-checklists.md#1-server-side-architecture)).
 
 | Concept      | Answers                                       | Lives                                                                                                        | Lifetime                               |
 | ------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------- |

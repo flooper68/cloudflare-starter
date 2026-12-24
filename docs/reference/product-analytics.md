@@ -107,7 +107,7 @@ The catalog is `analyticsEvents` in [packages/features/src/analytics-events.ts](
 - **Only `product-analytics/` and the platform call the port**; features use `trackEvent` and `identifyUser`.
 - `analytics.track` accepts a batch of 1 to 20 `client: true` events whose properties pass the event's schema; one bad event refuses the batch (`BAD_REQUEST`, `INVALID_ANALYTICS_EVENT`). It is a workspace procedure (events carry the caller's current workspace), limited by `analytics.client` (120 a minute per user, binding `RL_ANALYTICS`), not by `mutation.user`, and has no MCP tool: client telemetry is not an agent capability (`MCP_EXEMPT_PROCEDURES`).
 
-Review checklist 2 asks for the same ([code-review.md](../processes/code-review.md#2-security-and-auth)): no personal data in analytics events.
+Review checklist 2 asks for the same ([review-checklists.md](../processes/review-checklists.md#2-security-and-auth)): no personal data in analytics events.
 
 ## Segment Spec Mapping
 

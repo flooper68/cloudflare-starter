@@ -2,7 +2,7 @@
  * The root CHANGELOG.md (Keep a Changelog 1.1, Semantic Versioning) as data: parsed for
  * the release-notes page (src/pages/docs/changelog.astro) and its Atom feed, and checked
  * by test/architecture/changelog.test.ts. Pure: callers pass the Markdown in.
- * docs/processes/development.md#changelog
+ * docs/processes/release.md#changelog
  */
 
 export const CHANGELOG_PATH = "CHANGELOG.md";

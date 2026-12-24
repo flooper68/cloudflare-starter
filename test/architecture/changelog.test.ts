@@ -1,6 +1,6 @@
 /**
  * CHANGELOG.md keeps the Keep a Changelog 1.1 structure the release-notes page, its
- * feed and the release steps rely on (docs/processes/development.md#changelog):
+ * feed and the release steps rely on (docs/processes/release.md#changelog):
  * headings, SemVer versions, dates, group names and order, link references.
  */
 import { describe, expect, it } from "vitest";
