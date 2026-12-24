@@ -20,9 +20,9 @@ fail() {
 
 # Prints the lines of standard input that credit an agent: a co-author line, a "Generated with"
 # line, a sentence such as "This commit was written by <agent>", or a link to a session. The first
-# two may follow a list mark, a quote mark, an emoji or an HTML tag.
+# two may follow a sentence, a list mark, a quote mark, an emoji or an HTML tag.
 credits() {
-  local lead='^([^[:alnum:]<]|<[^>]*>)*'
+  local lead='(^|[.!?][[:space:]]+)([^[:alnum:]<]|<[^>]*>)*'
   local made='(generated|written|created|authored) (with|by|using) [^[:alnum:]]*((the )?(help|assistance) of )?((github|google) )?[^[:alnum:]]*'
   local work='(pull request|pr|commit|change|patch|code|description|message)s?( (was|were|is|are))?'
   grep -iE "${lead}co-authored-by:.*($agents|[^[:alpha:]]agent([^[:alpha:]]|$))|${lead}${made}($agents)|(^|[^[:alpha:]])${work} ${made}($agents)|^[[:space:]]*(claude|codex)-session:|claude\.ai/code/session|chatgpt\.com/codex/"

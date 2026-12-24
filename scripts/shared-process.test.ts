@@ -35,6 +35,10 @@ it("reports missing files, copies them, then finds no difference", () => {
   });
   expect(run("copy", folder).status).toBe(0);
   expect(run("compare", folder).status).toBe(0);
+  // Without the sections that only the starter's own template has.
+  expect(readFileSync(join(folder, TEMPLATE), "utf8")).toMatch(
+    /<!-- Sections of this repository -->\n$/
+  );
 });
 
 it("reports a page that was changed in the copy", () => {

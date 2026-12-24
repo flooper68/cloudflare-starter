@@ -72,6 +72,9 @@ one() {
     { shared "$from" "$mark"; own "$to" "$mark"; } >"$joined"
     cat "$joined" >"$to"
     rm -f "$joined"
+  elif [ "$mark" = "$template_mark" ]; then
+    # A first copy leaves out the sections of this repository.
+    { shared "$from" "$mark"; echo "$mark"; } >"$to"
   else
     cp -p "$from" "$to"
   fi
