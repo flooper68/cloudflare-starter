@@ -6,7 +6,8 @@ How a visible change is shown. Use when a change can be seen in an app, a site, 
 
 - Each changed screen and state (empty, loading, error, filled), in light and dark when the app has both, and at desktop and phone width where the layout differs.
 - Before and after for a change to something that exists; only after for something new.
-- A short recording only when still pictures cannot show the flow.
+- For a flow of several steps, pictures of each step. A short recording when still pictures cannot show it.
+- Again after a merge of `main` that changed the same screens.
 
 Take them from the running app, not only from a component story.
 
@@ -22,7 +23,7 @@ Pictures never go into a code branch.
 - **From a terminal or an agent:** the `pr-pictures` skill puts them on the separate branch `pr-evidence` under `pr-<number>/` and prints their addresses:
 
   ```bash
-  .claude/skills/pr-pictures/push.sh <pull request number> <picture>...
+  .claude/skills/pr-pictures/push.sh <pull request number> <picture or recording>...
   ```
 
-A picture may be at most 300 KB. Drag recordings into the description instead. In a private repository the pictures show only to people who can open it.
+A picture may be at most 300 KB, a recording at most 10 MB. Files of one pull request need different names, such as `home-before.png` and `home-after.png`. The branch shares no history with the code; when it grows too large, delete the folders of old pull requests from it. In a private repository the pictures show only to people who can open it.

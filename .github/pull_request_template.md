@@ -35,3 +35,9 @@
 - [ ] The title is `type(scope): outcome`, at most 72 characters
 - [ ] No AI agent is credited in a commit or in this description
 - [ ] Every line of "done" in the process page holds
+
+<!-- Sections of this repository -->
+
+## Dependencies and performance
+
+<!-- New or updated dependencies: what for, changelogs read, `bun audit` result (docs/processes/dependencies.md). Changes to queries, bundles or request paths: effect on the budgets (docs/architecture/performance.md). "none" if neither applies. -->

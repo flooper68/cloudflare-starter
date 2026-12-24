@@ -18,13 +18,20 @@ fail() {
   failed=1
 }
 
-# Prints the lines of standard input that credit an agent.
+# Prints the lines of standard input that credit an agent: a co-author line, a "Generated with"
+# line, a sentence such as "This commit was written by <agent>", or a link to a session. The first
+# two may follow a list mark, a quote mark, an emoji or an HTML tag.
 credits() {
-  grep -iE "^[[:space:]]*co-authored-by:.*($agents|[^[:alpha:]]agent([^[:alpha:]]|$))|^[^[:alnum:]]*generated (with|by) .*($agents)|^[[:space:]]*(claude|codex)-session:"
+  local lead='^([^[:alnum:]<]|<[^>]*>)*'
+  local made='(generated|written|created|authored) (with|by|using) [^[:alnum:]]*((the )?(help|assistance) of )?((github|google) )?[^[:alnum:]]*'
+  local work='(pull request|pr|commit|change|patch|code|description|message)s?( (was|were|is|are))?'
+  grep -iE "${lead}co-authored-by:.*($agents|[^[:alpha:]]agent([^[:alpha:]]|$))|${lead}${made}($agents)|(^|[^[:alpha:]])${work} ${made}($agents)|^[[:space:]]*(claude|codex)-session:|claude\.ai/code/session|chatgpt\.com/codex/"
 }
 
 if [ -n "${PR_TITLE:-}" ]; then
-  form='^(feat|fix|docs|refactor|test|chore|ci)(\([a-z0-9-]+(,[a-z0-9-]+)*\))?!?: [a-z0-9`].*[^.]$'
+  PR_TITLE=$(printf '%s' "$PR_TITLE" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+  # The outcome starts in lower case or with a name in capitals, such as MCP or D1.
+  form='^(feat|fix|docs|refactor|test|chore|ci)(\([a-z0-9-]+(,[a-z0-9-]+)*\))?!?: ([a-z0-9`]|[A-Z][A-Z0-9]).*[^.]$'
   if ! printf '%s\n' "$PR_TITLE" | grep -Eq "$form"; then
     fail "The title must look like 'feat(web): the outcome in lower case', without a full stop."
   fi

@@ -1241,6 +1241,13 @@
         }
       ],
       "delete": ["scripts/shared-process.sh", "scripts/shared-process.test.ts"],
+      "text": [
+        {
+          "file": "docs/processes/review-checklists.md",
+          "find": "- [ ] A new part that exists only for the starter's own instance or repository (its QA, demos, marketing, production values) is in `starter-only.json`, so `starter:strip` removes it from new projects ([project.md](project.md#starter-only-parts)); its guide carries the starter-only note.\n",
+          "replace": ""
+        }
+      ],
       "docs": [
         {
           "file": "docs/processes/project.md",

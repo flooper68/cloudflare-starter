@@ -3,7 +3,8 @@
 #
 # Compares the shared process files of this repository with the copies in other repositories, or
 # copies them there (docs/processes/project.md#copies-of-the-shared-pages). "copy" changes only
-# the working copy; it commits nothing. Exits with 1 when "compare" finds a difference.
+# the working copy; it commits nothing. Exits with 1 when "compare" finds a difference, or when
+# "copy" leaves a file alone or the repository still has a page of its own to write.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 
@@ -21,19 +22,25 @@ full=(
   docs/processes/pictures.md
   docs/processes/documentation.md
 )
+# Pages each repository writes itself; the shared pages link to them.
+own_pages=(
+  docs/processes/project.md
+  docs/processes/review-checklists.md
+  docs/processes/release.md
+)
 template=.github/pull_request_template.md
 template_mark='<!-- Sections of this repository -->'
 page_mark='## This repository'
 
 usage() {
-  sed -n '2,6s/^# \{0,1\}//p' "$0" >&2
+  sed -n '2,7s/^# \{0,1\}//p' "$0" >&2
   exit 2
 }
 
 # The part of a file that is shared: everything before the line $2.
-shared() { awk -v mark="$2" '$0 == mark { exit } { print }' "$1"; }
+shared() { awk -v mark="$2" '{ line = $0; sub(/\r$/, "", line) } line == mark { exit } { print }' "$1"; }
 # The part of a file that belongs to the repository: from the line $2 on.
-own() { awk -v mark="$2" '$0 == mark { on = 1 } on { print }' "$1"; }
+own() { awk -v mark="$2" '{ line = $0; sub(/\r$/, "", line) } line == mark { on = 1 } on { print }' "$1"; }
 
 # one <source file> <target file> [<mark>]
 one() {
@@ -54,7 +61,12 @@ one() {
     return
   fi
   mkdir -p "$(dirname "$to")"
-  if [ -n "$mark" ] && [ -f "$to" ] && grep -qxF -- "$mark" "$to"; then
+  if [ -n "$mark" ] && [ -f "$to" ]; then
+    if [ -z "$(own "$to" "$mark")" ]; then
+      echo "  left alone  $name: put the line \"$mark\" before the repository's own part, then copy again"
+      different=1
+      return
+    fi
     local joined
     joined=$(mktemp)
     { shared "$from" "$mark"; own "$to" "$mark"; } >"$joined"
@@ -87,13 +99,16 @@ for folder in "$@"; do
     one "$here/docs/processes/small-repository.md" "$folder/docs/process.md" "$page_mark"
   else
     for file in "${full[@]}"; do one "$here/$file" "$folder/$file"; done
+    for file in "${own_pages[@]}"; do
+      [ -f "$folder/$file" ] || { echo "  to write  $file"; different=1; }
+    done
   fi
-  if [ "$mode" = copy ]; then
-    echo "  copied"
-  elif [ "$different" = 0 ]; then
-    echo "  the same"
-  else
+  if [ "$different" = 1 ]; then
     found=1
+  elif [ "$mode" = copy ]; then
+    echo "  copied"
+  else
+    echo "  the same"
   fi
 done
 exit "$found"

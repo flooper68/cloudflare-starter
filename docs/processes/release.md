@@ -1,4 +1,4 @@
-# Changelog and releases
+# Releases
 
 How changelog entries are written and how a version is released. Use when a change is visible to a user or adopter, or when you cut a release.
 

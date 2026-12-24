@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import {
   appendFileSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -21,6 +22,9 @@ function run(...args: string[]) {
 
 beforeEach(() => {
   folder = mkdtempSync(join(tmpdir(), "shared-process-"));
+  mkdirSync(join(folder, "docs/processes"), { recursive: true });
+  for (const page of ["project", "review-checklists", "release"])
+    writeFileSync(join(folder, `docs/processes/${page}.md`), `# ${page}\n`);
 });
 afterEach(() => rmSync(folder, { recursive: true, force: true }));
 
@@ -44,7 +48,7 @@ it("reports a page that was changed in the copy", () => {
 
 it("keeps the repository's own template sections and own part of the page", () => {
   run("copy", "--small", folder);
-  const own = "<!-- Sections of this repository -->\n\n## Release notes\n";
+  const own = "\n## Release notes\n";
   appendFileSync(join(folder, TEMPLATE), own);
   const page = join(folder, "docs/process.md");
   const filled = readFileSync(page, "utf8").replace(/Fill in: .*/, "Our part.");
@@ -54,4 +58,33 @@ it("keeps the repository's own template sections and own part of the page", () =
   run("copy", "--small", folder);
   expect(readFileSync(join(folder, TEMPLATE), "utf8")).toContain(own);
   expect(readFileSync(page, "utf8")).toBe(filled);
+});
+
+it("copies again when the line before the own part ends with CRLF", () => {
+  run("copy", "--small", folder);
+  const page = join(folder, "docs/process.md");
+  const filled = readFileSync(page, "utf8")
+    .replace(/Fill in: .*/, "Our part.")
+    .replace("## This repository\n", "## This repository\r\n");
+  writeFileSync(page, filled);
+  expect(run("copy", "--small", folder).status).toBe(0);
+  expect(readFileSync(page, "utf8")).toContain("Our part.");
+});
+
+it("leaves a template alone when it cannot tell which part is the repository's", () => {
+  mkdirSync(join(folder, ".github"));
+  writeFileSync(join(folder, TEMPLATE), "## Ours\n");
+  expect(run("copy", folder)).toMatchObject({
+    status: 1,
+    out: expect.stringContaining(`left alone  ${TEMPLATE}`),
+  });
+  expect(readFileSync(join(folder, TEMPLATE), "utf8")).toBe("## Ours\n");
+});
+
+it("names a page the repository has to write itself", () => {
+  rmSync(join(folder, "docs/processes/project.md"));
+  expect(run("copy", folder)).toMatchObject({
+    status: 1,
+    out: expect.stringContaining("to write  docs/processes/project.md"),
+  });
 });

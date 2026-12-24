@@ -25,6 +25,23 @@ What is special about how this repository is worked on. The general process is i
 
 CI runs all of them on every pull request and on `main` ([ci.md](../reference/ci.md#ci-jobs)). For pictures, run `bun run dev:web`.
 
+## Done, in addition
+
+Besides the [definition of done](development.md#definition-of-done), the code follows [architecture/overview.md](../architecture/overview.md), with no new item for "Current state vs target".
+
+## Where docs live
+
+| Kind         | Folder                                                    |
+| ------------ | --------------------------------------------------------- |
+| Guide        | `docs/guides/how-to-*.md`, `docs/start/`                  |
+| Architecture | `docs/architecture/`                                      |
+| Reference    | `docs/reference/`: the detail behind a guide              |
+| Process      | `docs/processes/`                                         |
+| Decision     | `docs/decisions/`, as [adrs.md](adrs.md) says             |
+| README       | next to code (`apps/*/README.md`, `packages/*/README.md`) |
+| Changelog    | `CHANGELOG.md` at the root                                |
+| Skill        | `.claude/skills/<name>/SKILL.md`                          |
+
 ## Titles
 
 Scopes: `web`, `ui`, `features`, `container`, `storybook`, `scripts`, `docs`, `process`, `ci`, `deps`, `release`.
@@ -60,4 +77,4 @@ bash scripts/shared-process.sh compare <folder of a repository>...
 bash scripts/shared-process.sh copy <folder of a repository>...
 ```
 
-`compare` lists the files that differ and changes nothing. `copy` replaces them in the working copy, without a commit. For a small repository, with one process page instead of a folder, add `--small`. It compares [small-repository.md](small-repository.md) with `docs/process.md`.
+`compare` lists the files that differ and changes nothing. `copy` replaces them in the working copy, without a commit, and keeps the part of the template and of the one-page process that belongs to the repository. Both name the pages a repository writes itself (`project.md`, `review-checklists.md`, `release.md`) when one is missing. For a small repository, with one process page instead of a folder, add `--small`. It compares [small-repository.md](small-repository.md) with `docs/process.md`.

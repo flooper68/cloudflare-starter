@@ -7,7 +7,7 @@ The process for a small repository, on one page. Copy it to `docs/process.md` an
 1. **Plan.** A trivial change needs none. For everything else, write down the goal, the approach and what is out of scope, and settle the open questions with the owner in plain text, each with a recommended answer.
 2. **Implement.** Imitate the closest existing code. A fix gets a test that fails without it. When something breaks the plan, stop and ask.
 3. **Verify.** Run the checks below. Record each command and result. Never skip a test or weaken a check to get green, and say what you did not check.
-4. **Show it.** A visible change gets pictures of each changed screen, before and after, in light and dark when both exist, and at desktop and phone width. Look at each one before you upload it: invented data only. Upload with `.claude/skills/pr-pictures/push.sh <pull request number> <picture>...` or drag them into the description. Pictures never go into a code branch.
+4. **Show it.** A visible change gets pictures of each changed screen, before and after, in light and dark when both exist, and at desktop and phone width. Look at each one before you upload it: invented data only. Upload with `.claude/skills/pr-pictures/push.sh <pull request number> <picture or recording>...` or drag them into the description. Pictures never go into a code branch.
 5. **Update the docs** that mention what you changed, in the same pull request.
 6. **Review**, as below.
 7. **Ship.** Commit, push, open a pull request, merge and deploy only on the owner's yes. A request that names the action is that yes.
@@ -28,7 +28,7 @@ The process for a small repository, on one page. Copy it to `docs/process.md` an
 ## Review
 
 - **Small change:** the author reviews the diff.
-- **Risky change:** the independent `reviewer` agent gets the plan and the diff, not the conversation. Risky means sign-in and access, stored data, public interfaces, checks and deployment, this page and `AGENTS.md`, a change across several parts, anything the author is unsure about, and what the last section adds.
+- **Risky change:** the independent `reviewer` agent gets the plan and the diff, not the conversation. Risky means sign-in and access, stored data, money and limits, new resources or permissions, public interfaces, checks and deployment, this page and `AGENTS.md`, a change across several parts, anything the author is unsure about, and what the last section adds.
 - **A finding counts** when the diff caused it, it breaks something stated, it names `file:line` and a concrete case, and its fix is smaller than the problem. Try to disprove it first.
 - **Severities:** Critical and High are fixed before the merge. Medium is fixed, or the owner accepts it with a reason. Low is fixed or listed.
 - **Record** each finding in the pull request, and the result of an independent review as a comment that names the full commit it read.

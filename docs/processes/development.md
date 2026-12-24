@@ -61,7 +61,7 @@ Imitate the closest existing code the plan names. Write the tests with the code,
 Evidence is part of done, before asking to ship.
 
 - A visible change: pictures of each changed screen and state ([pictures.md](pictures.md)).
-- A flow of several steps: a short recording.
+- A flow of several steps: pictures of each step, or a short recording when pictures cannot show it.
 - An API or agent flow: the captured output of the request or the tool call.
 - Say how each piece was made (command, address, browser, kind of account), so the reviewer can repeat it.
 
