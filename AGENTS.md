@@ -10,4 +10,6 @@ Recording a release or product walkthrough: follow the [walkthrough-video skill]
 
 Starting a new app from this template (the start prompt in the README): follow the `start-project` skill, [.claude/skills/start-project/SKILL.md](.claude/skills/start-project/SKILL.md).
 
+Never credit an AI agent as author or co-author: no `Co-Authored-By` trailers and no "Generated with …" lines in commits, pull requests or code. The person who asked for the work is the author ([policy](docs/processes/development.md#authorship-and-attribution)).
+
 Maintaining this template for its owner: plans and current state are in the owner's private wiki, [Brain](https://brain.flooper.me), project `cloudflare-starter`. Publish changes to its pages directly, and leave a draft only when the owner asks for one. Read the current revision first and save with its revision ID. Publishing there makes nothing public. An app made from this template does not use Brain; remove this paragraph there.
