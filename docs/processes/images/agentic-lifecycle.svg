@@ -65,7 +65,7 @@
 <path class="dg-a" d="M252 256H270" marker-end="url(#dg-lifecycle-arrow)"/>
 <rect class="dg-key" x="440" y="228" width="146" height="56" rx="8"/>
 <text class="dg-t" x="513" y="253" text-anchor="middle">Merge</text>
-<text class="dg-s" x="513" y="269" text-anchor="middle">merge commit</text>
+<text class="dg-s" x="513" y="269" text-anchor="middle">squash merge</text>
 <path class="dg-a" d="M420 256H438" marker-end="url(#dg-lifecycle-arrow)"/>
 <rect class="dg-gate" x="608" y="228" width="146" height="56" rx="8"/>
 <text class="dg-t" x="681" y="253" text-anchor="middle">Deploy</text>

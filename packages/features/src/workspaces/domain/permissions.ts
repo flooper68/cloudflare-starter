@@ -20,7 +20,7 @@ export const DEFAULT_MEMBER_ROLE: Role = "member";
 
 /**
  * Every action a use case checks, and the roles allowed to perform it. A new action is
- * added here with a domain test (docs/processes/code-review.md checklist 2).
+ * added here with a domain test (docs/processes/review-checklists.md, 2).
  */
 export const ACTIONS = {
   "apiKeys.manage": ["owner"],

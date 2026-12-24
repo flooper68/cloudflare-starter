@@ -41,7 +41,7 @@ Step 6 of [Update](../../../docs/processes/dependencies.md#update), in each bran
 ## 6. Open pull requests
 
 - Use [the template](../../../.github/pull_request_template.md): the verification record, the triage answers, the changelog notes, "no user-visible change" for a routine pass, and a line under `## [Unreleased]` in `CHANGELOG.md` when adopters notice it (a security fix, a changed requirement).
-- Follow the [attribution policy](../../../docs/processes/development.md#authorship-and-attribution).
+- Follow the [attribution policy](../../../docs/processes/git.md#authorship).
 - Wait for the required checks (`gh pr checks <n> --watch`) and fix what fails.
 - **Never merge a risky update, an override or an accepted advisory on your own**: they wait for the owner's review. A routine pull request is merged only where the owner has said routine passes may be merged once the required checks are green; otherwise it waits too. Never deploy.
 

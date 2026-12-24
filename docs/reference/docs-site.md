@@ -165,7 +165,7 @@ Its script is `feature-map.ts`, the `<feature-map>` custom element. Positions ar
 
 `/docs/changelog.xml` is an Atom feed of the released versions (not Unreleased), prerendered by `src/pages/docs/changelog.xml.ts`. Its URLs use `SITE_URL` (set for production); without it the feed has no self link and its entries point at the file on GitHub. It is served as a static asset, typed `application/xml`. The landing page's header and footer and the dashboard link to the changelog.
 
-What goes into the changelog and how a release is cut: [development.md](../processes/development.md#changelog).
+What goes into the changelog and how a release is cut: [release.md](../processes/release.md#changelog).
 
 ## Theme
 

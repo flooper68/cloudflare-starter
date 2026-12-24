@@ -1,28 +1,33 @@
 # Documentation
 
-Where each kind of knowledge lives and how docs are kept true. Use when you write or move a doc, decide where a fact belongs, or run the docs audit in [development.md](development.md#5-docs-audit).
+Where each kind of knowledge lives and how docs are kept true. Use when you write, move or delete a doc, or decide where a fact belongs. Shared page: change it in the [Cloudflare Starter](https://github.com/flooper68/cloudflare-starter/blob/main/docs/processes/documentation.md) first.
 
-## Doc types
+## Kinds of docs
 
-| Type         | Location                                                  | Test: it belongs here if…                                                                                       |
-| ------------ | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Guide        | `docs/` guides (currently `docs/guides/how-to-*.md`)      | it tells someone how to set up or do X, and is read while doing it                                              |
-| Architecture | `docs/architecture/`                                      | it is a contract or principle that would survive a rewrite of the code                                          |
-| Process      | `docs/processes/`                                         | it describes how we work: plan, review, document, decide                                                        |
-| Decision     | `docs/decisions/`                                         | it records why a choice was made, as an ADR ([adrs.md](adrs.md))                                                |
-| README       | next to code (`apps/*/README.md`, `packages/*/README.md`) | it is a fact that goes stale when that folder changes                                                           |
-| Changelog    | `CHANGELOG.md` at the root                                | it is a change a user or adopter notices, listed under its release ([development.md](development.md#changelog)) |
-| Agent entry  | `AGENTS.md` (read by Claude Code, Codex and other agents) | it points to an index that routes readers to the relevant docs                                                  |
-| Skill        | `.claude/skills/<name>/SKILL.md`                          | it is a short task procedure an agent runs, pointing at the guide                                               |
+[project.md](project.md) names the folders of this repository.
+
+| Kind         | Test: it belongs here if…                                                     |
+| ------------ | ----------------------------------------------------------------------------- |
+| Agent guide  | `AGENTS.md`: a rule that applies to every task, or a link to an index         |
+| Guide        | it tells someone how to set up or do something, and is read while doing it    |
+| Architecture | it is a contract or principle that would survive a rewrite of the code        |
+| Process      | it describes how we work: plan, review, document, release                     |
+| Decision     | it records why a choice was made, and what was rejected                       |
+| README       | it is a fact that goes out of date when that folder changes, next to the code |
+| Changelog    | it is a change a user notices, listed under its release                       |
+| Skill        | it is a short task procedure an agent runs, pointing at the guide             |
+| Plan         | it says what will be built and why. It does not describe the built system     |
+
+What is built and how to work on it is in the repository. What will be built, and why, is where [project.md](project.md) says plans live.
 
 ## Rules
 
-- **One home per fact.** Write it once, where its type says; link to it from elsewhere instead of copying. A skill summarises steps and links the guide.
-- **Agent entry is routing only.** `AGENTS.md` links only to indexes, which route readers to individual documents and skills. Concrete rules and procedures belong in the relevant process, architecture doc, guide or skill.
-- **Index entries are triggers.** Each entry in [docs/README.md](../README.md) says "Use when …", so a reader finds the doc from the task they have.
-- **Current state, not history.** Docs describe what holds now. History lives in the version history, ADRs and the changelog. No "we changed X", no "previously".
-- **Delete obsolete docs.** Do not mark them deprecated; git is the archive. Remove links to them in the same PR.
-- **Docs ship with the change.** A PR that changes behaviour, setup, config or a name updates every doc that mentions it.
-- **Each doc starts with its purpose** in one paragraph and, where relevant, "Use when …".
-- **Plain and specific.** Real paths, commands and names; tables for comparisons; no marketing tone.
-- **Relative links** between files in the repo; no absolute machine paths.
+- **One home per fact.** Write it once, where its kind says, and link to it from elsewhere.
+- **The agent guide is short.** `AGENTS.md` holds what the repository is, the few rules that always apply, and links. `CLAUDE.md` is only a link to it, so every agent reads the same text.
+- **An index says when to read each page.** Each entry has a "Use when …", so a reader finds the page from the task.
+- **Current state, not history.** Docs describe what holds now. History is in git, decision records and the changelog.
+- **Delete what no longer holds,** together with the links to it.
+- **Docs ship with the change** that makes them wrong.
+- **Each page starts with its purpose,** in one paragraph.
+- **Plain and specific.** Real paths, commands and names, tables for comparisons, no sales language.
+- **Relative links** between files of the repository, and no paths of one machine.

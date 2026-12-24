@@ -74,6 +74,14 @@ describe("CI runner choice", () => {
     }
   );
 
+  it("the title check keeps the fork guard", () => {
+    const check = jobs(read(".github/workflows/pull-request.yml"));
+    expect(check.size).toBe(1);
+    expect([...check.values()][0]).toContain(
+      `    runs-on: ${EXPR}{{ (github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest') || `
+    );
+  });
+
   it.each(workflows)("%s has no pull_request_target", (path) => {
     const withoutComments = read(path).replace(/(^|\s)#.*$/gm, "$1");
     expect(withoutComments).not.toMatch(/pull_request_target/);

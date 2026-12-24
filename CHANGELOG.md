@@ -1,12 +1,19 @@
 # Changelog
 
-What changed in each release of the starter, for people evaluating it or building a product on it. The format follows [Keep a Changelog 1.1](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Read it on the docs site at `/docs/changelog/`; how entries are added and releases cut is in [processes/development.md](docs/processes/development.md#changelog).
+What changed in each release of the starter, for people evaluating it or building a product on it. The format follows [Keep a Changelog 1.1](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Read it on the docs site at `/docs/changelog/`; how entries are added and releases cut is in [processes/release.md](docs/processes/release.md#changelog).
 
 ## [Unreleased]
 
 ### Added
 
 - **Built by.** The home page ends with a section naming the author and three projects made from the starter. `starter:strip` removes it from new projects.
+- **A process page per project.** `docs/processes/project.md` holds what is special about a project: its checks, title scopes, risky areas and where plans live. The other process pages are general and can be copied to any repository. `docs/processes/small-repository.md` is the same process on one page.
+- **Pictures in pull requests.** The `pr-pictures` skill uploads screenshots to the separate branch `pr-evidence` and prints their addresses.
+
+### Changed
+
+- **Pull requests.** Titles have the form `type(scope): outcome`, pull requests are squash-merged, and the template has seven sections instead of ten. `.github/workflows/pull-request.yml` checks the title and that no AI agent is credited in a commit or the description. It replaces `scripts/check-attribution.ts`. A project that wants to keep merge commits changes `docs/processes/git.md`.
+- **Code review.** Each finding is challenged before it is fixed, a review has one round, and its result is recorded with the commit it read. The checklists moved to `docs/processes/review-checklists.md` and the release steps to `docs/processes/release.md`.
 
 ## [1.1.0] - 2026-12-13
 

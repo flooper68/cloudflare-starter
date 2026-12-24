@@ -620,7 +620,7 @@ export function planComponent(
     const state = patchState(root, patch);
     if (state !== "applied" && state !== "applicable")
       throw new Error(
-        `${id}: ${patch} no longer applies (the code it edits changed): ${state}. Regenerate it (docs/processes/development.md#starter-only-parts).`
+        `${id}: ${patch} no longer applies (the code it edits changed): ${state}. Regenerate it (docs/processes/project.md#starter-only-parts).`
       );
     const files = patchFiles(root, patch);
     actions.push({

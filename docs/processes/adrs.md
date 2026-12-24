@@ -57,4 +57,4 @@ Agents propose ADRs with status `Proposed` and say so in the PR. Only the owner 
 
 ## Review
 
-Reviewers check that a decision meeting the criteria above has an ADR, that it is listed in the index, and that the architecture doc states the current rule ([code-review.md](code-review.md), checklist 5). A missing ADR for such a decision is a finding.
+Reviewers check that a decision meeting the criteria above has an ADR, that it is listed in the index, and that the architecture doc states the current rule ([review-checklists.md](review-checklists.md#5-documentation-and-retrievable-context)). A missing ADR for such a decision is a finding.

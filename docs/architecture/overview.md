@@ -323,7 +323,7 @@ Spans and metrics are recorded at the edges only, once per unit of work, never i
 
 ### Standards
 
-Prefer an open standard over a format of our own: tools, vendors and people already understand it, and swapping an adapter does not change the wire format. A new wire, log or event format follows the standard listed here, or the PR states why not ([code-review.md](../processes/code-review.md#1-server-side-architecture)).
+Prefer an open standard over a format of our own: tools, vendors and people already understand it, and swapping an adapter does not change the wire format. A new wire, log or event format follows the standard listed here, or the PR states why not ([review-checklists.md](../processes/review-checklists.md#1-server-side-architecture)).
 
 | Concern                              | Standard                                                                                                                                                                       | In this repository                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -455,7 +455,7 @@ Do not cite these as precedent until they are closed. None today. When the code 
 
 ## Extension checklists
 
-Each list is the minimum; [testing.md](testing.md#change--required-test) names the tests and the [review checklist 5](../processes/code-review.md#5-documentation-and-retrievable-context) the docs.
+Each list is the minimum; [testing.md](testing.md#change--required-test) names the tests and the [review checklist 5](../processes/review-checklists.md#5-documentation-and-retrievable-context) the docs.
 
 **A feature** (worked example: Notes, [how-to-add-a-feature.md](../guides/how-to-add-a-feature.md))
 
